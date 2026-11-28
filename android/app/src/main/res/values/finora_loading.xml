@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- T73: tag key holding the LoadingView controller on an included view_loading root. -->
+    <item type="id" name="loading_controller" />
+</resources>

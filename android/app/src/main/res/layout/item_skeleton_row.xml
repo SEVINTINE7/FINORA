@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- T73/D67 one skeleton row: icon circle, two text bars and an amount bar. Hidden from TalkBack by its parent. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Finora.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    app:cardCornerRadius="16dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="14dp">
+        <View
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/finora_circle"
+            android:backgroundTint="@color/finora_card_line" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <View
+                android:layout_width="160dp"
+                android:layout_height="12dp"
+                android:background="@drawable/finora_skeleton_bar" />
+            <View
+                android:layout_width="96dp"
+                android:layout_height="10dp"
+                android:layout_marginTop="8dp"
+                android:alpha="0.6"
+                android:background="@drawable/finora_skeleton_bar" />
+        </LinearLayout>
+        <View
+            android:layout_width="64dp"
+            android:layout_height="12dp"
+            android:background="@drawable/finora_skeleton_bar" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

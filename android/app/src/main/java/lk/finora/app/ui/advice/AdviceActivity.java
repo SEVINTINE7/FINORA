@@ -36,6 +36,7 @@ import lk.finora.app.ui.Money;
 import lk.finora.app.ui.SecureActivity;
 import lk.finora.app.ui.accounts.AccountListActivity;
 import lk.finora.app.ui.accounts.AccountListViewModel.Work;
+import lk.finora.app.ui.common.LoadingView;
 
 /** T66.2/D65/D70 Advice: banner, goal chips, one card per item with its checked figures, 1–5 rating. */
 public final class AdviceActivity extends SecureActivity {
@@ -102,7 +103,13 @@ public final class AdviceActivity extends SecureActivity {
         view.adviceSwitch.switchPrevious.setEnabled(!busy && model.month.minusMonths(1).getYear() >= 1000);
         view.adviceSwitch.switchNext.setEnabled(!busy
                 && model.month.isBefore(YearMonth.now(ZoneId.of("Asia/Colombo"))));
-        int message = busy ? R.string.records_loading : model.work.error;
+        // T73/D67: while advice is being prepared the shared loader shows staged messages (no amounts). The API
+        // answers with rule-based advice when the LLM times out or fails the number check (rule 3), and that
+        // result replaces the loader directly. Submitting a rating keeps the short status line.
+        boolean preparing = busy && model.result == null && !model.reconcile;
+        LoadingView.in(view.adviceLoading.getRoot()).set(preparing, LoadingView.Mode.INDICATOR,
+                R.string.loading_advice_totals, R.string.loading_advice_check);
+        int message = busy ? (preparing ? 0 : R.string.records_loading) : model.work.error;
         view.adviceStatus.setText(message == 0 ? "" : getString(message));
         view.adviceStatus.setVisibility(message == 0 ? View.GONE : View.VISIBLE);
         view.adviceRetry.setText(model.reconcile ? R.string.advice_check_rating : R.string.records_retry);

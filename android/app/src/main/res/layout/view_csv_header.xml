@@ -107,6 +107,10 @@
         android:accessibilityLiveRegion="polite"
         android:visibility="gone" />
 
+    <include
+        android:id="@+id/csv_loading"
+        layout="@layout/view_loading" />
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/csv_refresh"
         style="@style/Widget.Material3.Button.OutlinedButton"

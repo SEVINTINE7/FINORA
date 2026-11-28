@@ -3,6 +3,7 @@ package lk.finora.app.ui.support;
 import android.app.Activity;
 import android.content.res.ColorStateList;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -12,6 +13,7 @@ import androidx.core.view.ViewCompat;
 import com.google.android.material.button.MaterialButton;
 
 import lk.finora.app.R;
+import lk.finora.app.ui.common.LoadingView;
 
 /**
  * T70.3/D72 builds the STAFF and ADMIN (T71) list screens (activity_staff_list): section headings and cards with an icon, title,
@@ -42,7 +44,11 @@ public final class StaffCards {
     /** Loading, error or notice line, retry button and refresh state. */
     public static void status(Activity activity, boolean busy, int error, int notice) {
         TextView status = activity.findViewById(R.id.staff_list_status);
-        int message = busy ? R.string.records_loading : error != 0 ? error : notice;
+        // T73/D67: skeleton cards on a first load, the indicator on a refresh; the status line is for errors and notices.
+        ViewGroup cards = activity.findViewById(R.id.staff_list);
+        LoadingView.in(activity.findViewById(R.id.staff_list_loading)).set(busy,
+                cards.getChildCount() == 0 ? LoadingView.Mode.SKELETON : LoadingView.Mode.INDICATOR, R.string.loading_list);
+        int message = busy ? 0 : error != 0 ? error : notice;
         status.setText(message == 0 ? "" : activity.getString(message));
         status.setVisibility(message == 0 ? View.GONE : View.VISIBLE);
         activity.findViewById(R.id.staff_list_retry).setVisibility(!busy && error != 0 ? View.VISIBLE : View.GONE);

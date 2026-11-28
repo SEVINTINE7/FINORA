@@ -107,6 +107,10 @@
                     android:minHeight="@dimen/finora_touch" />
             </LinearLayout>
 
+            <include
+                android:id="@+id/staff_list_loading"
+                layout="@layout/view_loading" />
+
             <LinearLayout
                 android:id="@+id/staff_list"
                 android:layout_width="match_parent"

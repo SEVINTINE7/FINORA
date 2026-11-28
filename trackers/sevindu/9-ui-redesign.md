@@ -174,13 +174,17 @@ Builds on the T58 Material 3 foundation (theme, colours, fonts, bottom navigatio
 
 ### T73 · Loading animation for slow screens · `UX-12`
 **Lead:** Sevindu · **Support:** Sahan (review), Thilina (advice wording) · **Depends on:** T62 · **Touches:** `and:ui/` shared views, `and:ui/advice/`, `and:ui/insights/`, `and:ui/history/`, `and:ui/importer/`, `res:layout/`, `res:values*/`
-- [ ] T73.1 Mockups of the loading states for AI advice, Insights, CSV import preview and the Sign in button approved by Sevindu
-- [ ] T73.2 Shared loading view: Material 3 `LoadingIndicator` with a short message. It appears only after 300 ms, so fast answers never flash. After 5 s it adds "Still working…". With system animations off it shows a still indicator. TalkBack announces the message once. Lists show skeleton rows instead
-- [ ] T73.3 AI advice: staged messages while waiting ("Reading this month's totals", "Checking the advice numbers"), with no amounts in them. When the LLM times out or fails the number check, rule-based advice replaces the loader without an error flash (rule 3)
-- [ ] T73.4 Use the shared view on Insights, History, CSV import preview, Staff and Admin lists, and as a progress indicator inside the Sign in button
-- [ ] T73.5 Screenshots approved
+- [x] T73.1 Mockups of the loading states for AI advice, Insights, CSV import preview and the Sign in button approved by Sevindu — four boards in the "T73 · Loading states" row of https://claude.ai/artifact/HSXdxkzAczzeM2Q1WS7X14 (2026-11-29), self-approved under D73
+- [x] T73.2 Shared loading view: Material 3 `LoadingIndicator` with a short message. It appears only after 300 ms, so fast answers never flash. After 5 s it adds "Still working…". With system animations off it shows a still indicator. TalkBack announces the message once. Lists show skeleton rows instead
+- [x] T73.3 AI advice: staged messages while waiting ("Reading this month's totals", "Checking the advice numbers"), with no amounts in them. When the LLM times out or fails the number check, rule-based advice replaces the loader without an error flash (rule 3)
+- [x] T73.4 Use the shared view on Insights, History, CSV import preview, Staff and Admin lists, and as a progress indicator inside the Sign in button
+- [x] T73.5 Screenshots approved — 70 PNGs (EN/SI light+dark, EN/SI 130%, EN animations off) self-approved under D73
 
 **Handoff notes:**
+- Kit (2026-11-29): `and:ui/common/LoadingPlan` (300 ms delay, 2.5 s stages, 5 s "Still working…"; `LoadingPlanTest` also checks EN/SI `loading_*` strings hold no figures), `LoadingView` + `res:layout/view_loading.xml`/`item_skeleton_row.xml` (M3 `LoadingIndicator`, still shape when animations are off, skeleton rows that pulse, first message announced once), `LoadingButton` (spinner as start drawable; theme inflates `<Button>` as AppCompatButton).
+- Wired: Advice (staged "Reading this month's totals" → "Checking the advice numbers"; rating keeps the status line), Insights (score card hidden while loading), History + CSV preview + `StaffCards.status` (Staff/Admin lists) skeletons, Login button. Status lines now show only errors/notices while loading. No API change: the API already returns RULE advice on LLM timeout/check failure (rule 3).
+- Checks: 204 unit tests, assemble OK, lint 4 = baseline. Guarded `T73ScreenshotTest` (args `finoraIsolatedEmulator`, `finoraT73Shots`, `finoraT73Role` USER/STAFF/ADMIN/LOGIN; local fixture holds requests open, throwaway tokens) passed 28/28 runs on Pixel_8, incl. 300 ms no-flash check and a slow RULE advice replacing the loader with no error line. T71ScreenshotTest and T70 offline tests still pass.
+- Leftovers: Sign in spinner sits at the button's start edge, not beside the text; Records/Home still use the old "Please wait…" (not in T73.4); native Sinhala read of the 7 new strings.
 
 ---
 

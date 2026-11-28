@@ -28,6 +28,7 @@ import androidx.lifecycle.ViewModelProvider;
 import lk.finora.app.R;
 import lk.finora.app.ui.SecureActivity;
 import lk.finora.app.data.repo.LoginRepository.Result;
+import lk.finora.app.ui.common.LoadingButton;
 import lk.finora.app.ui.common.StateView;
 import lk.finora.app.ui.auth.SessionNavigation;
 import lk.finora.app.ui.register.RegisterActivity;
@@ -244,6 +245,8 @@ public final class LoginActivity extends SecureActivity {
         feedbackView.setClickable(retry);
         feedbackView.setFocusable(retry);
         submit.setEnabled(!state.loading);
+        // T73/D67: the progress indicator sits inside the Sign in button instead of a separate status line.
+        LoadingButton.set(submit, state.loading, R.string.sign_in, R.string.signing_in);
         languageSelector.setEnabled(!state.loading);
         email.setEnabled(!state.loading);
         password.setEnabled(!state.loading);
@@ -252,7 +255,7 @@ public final class LoginActivity extends SecureActivity {
         findViewById(R.id.forgot_password).setEnabled(!state.loading);
         if (state.loading) {
             registered = false;
-            feedback.loading(R.string.signing_in);
+            feedback.clear();
         } else if (passwordReset) {
             showResetSuccess();
         } else if (state.result == null) {

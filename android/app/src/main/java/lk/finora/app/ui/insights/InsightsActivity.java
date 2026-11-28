@@ -28,6 +28,7 @@ import lk.finora.app.ui.SecureActivity;
 import lk.finora.app.ui.accounts.AccountListActivity;
 import lk.finora.app.ui.accounts.AccountListViewModel.Work;
 import lk.finora.app.ui.advice.AdviceActivity;
+import lk.finora.app.ui.common.LoadingView;
 
 /** T66.2/D65/D70 Insights: score first (ring and five parts), then one card per spending pattern. */
 public final class InsightsActivity extends SecureActivity {
@@ -82,8 +83,10 @@ public final class InsightsActivity extends SecureActivity {
 
         int error = 0;
         for (Work work : new Work[]{model.patternsWork, model.scoreWork}) if (error == 0) error = work.error;
-        view.insightsStatus.setVisibility(busy || error != 0 ? View.VISIBLE : View.GONE);
-        view.insightsStatus.setText(busy ? getString(R.string.records_loading) : error != 0 ? getString(error) : "");
+        // T73/D67: the shared loader replaces the old "Please wait…" line; the status line is for errors.
+        LoadingView.in(view.insightsLoading.getRoot()).set(busy, LoadingView.Mode.INDICATOR, R.string.loading_insights);
+        view.insightsStatus.setVisibility(!busy && error != 0 ? View.VISIBLE : View.GONE);
+        view.insightsStatus.setText(!busy && error != 0 ? getString(error) : "");
         view.insightsRetry.setVisibility(!busy && error != 0 ? View.VISIBLE : View.GONE);
 
         renderScore();
@@ -93,7 +96,7 @@ public final class InsightsActivity extends SecureActivity {
     private void renderScore() {
         var score = model.score;
         boolean shown = score != null;
-        view.insightsScoreCard.setVisibility(shown || model.scoreWork.busy() ? View.VISIBLE : View.GONE);
+        view.insightsScoreCard.setVisibility(shown ? View.VISIBLE : View.GONE);
         view.insightsPartsHeader.setVisibility(shown ? View.VISIBLE : View.GONE);
         view.insightsPartsCard.setVisibility(shown ? View.VISIBLE : View.GONE);
         view.insightsParts.removeAllViews();

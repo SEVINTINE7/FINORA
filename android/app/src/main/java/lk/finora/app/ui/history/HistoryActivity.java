@@ -35,6 +35,7 @@ import lk.finora.app.ui.Money;
 import lk.finora.app.ui.SecureActivity;
 import lk.finora.app.ui.accounts.AccountListActivity;
 import lk.finora.app.ui.accounts.AccountListViewModel.Work;
+import lk.finora.app.ui.common.LoadingView;
 import lk.finora.app.ui.insights.InsightRules;
 
 /** T66.3/D65/D70 Monthly history: range toggle, score trend with a summary in words, month cards newest first. */
@@ -107,7 +108,9 @@ public final class HistoryActivity extends SecureActivity {
         view.historySwitch.switchNext.setEnabled(!busy
                 && model.end.isBefore(YearMonth.now(ZoneId.of("Asia/Colombo")).minusMonths(1)));
         for (int i = 0; i < view.historyRange.getChildCount(); i++) view.historyRange.getChildAt(i).setEnabled(!busy);
-        int message = busy ? R.string.records_loading : model.work.error;
+        // T73/D67: skeleton month rows while loading; the status line is for errors.
+        LoadingView.in(view.historyLoading.getRoot()).set(busy, LoadingView.Mode.SKELETON, R.string.loading_history);
+        int message = busy ? 0 : model.work.error;
         view.historyStatus.setText(message == 0 ? "" : getString(message));
         view.historyStatus.setVisibility(message == 0 ? View.GONE : View.VISIBLE);
         boolean pending = model.rows != null && java.util.Arrays.stream(model.rows).anyMatch(Month::refreshPending);

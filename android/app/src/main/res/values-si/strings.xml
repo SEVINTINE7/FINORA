@@ -842,4 +842,12 @@
     <string name="admin_admins_note">නව පරිපාලකයා ඔබ සකසන විද්‍යුත් තැපැල් ලිපිනය සහ මුරපදය සමඟ පිවිසෙයි. පරිපාලකයෙකු අක්‍රිය කිරීමට පෙර තහවුරු කිරීමට ඔබෙන් අසයි.</string>
     <string name="admin_categories_note">පෙරනිමි කාණ්ඩ සෑම පරිශීලකයෙකුටම ඉංග්‍රීසි සහ සිංහල භාෂාවෙන් පෙනේ. එකක් ඉවත් කළත් පැරණි වාර්තා රැකේ.</string>
     <string name="admin_staff_note">නව කාර්ය මණ්ඩල සාමාජිකයා ඔබ සකසන විද්‍යුත් තැපැල් ලිපිනය සහ මුරපදය සමඟ සාමාන්‍ය පිවිසුම් පිටුවෙන් පිවිසෙයි. කාර්ය මණ්ඩලය කිසි විටෙක පරිශීලකයන්ගේ ගනුදෙනු නොදකියි.</string>
+    <!-- T73/D67 loading messages: never put amounts or other figures in them. -->
+    <string name="loading_still_working">තවමත් කරමින් පවතී…</string>
+    <string name="loading_advice_totals">මෙම මාසයේ එකතු කියවමින්</string>
+    <string name="loading_advice_check">උපදෙස්වල අංක පරීක්ෂා කරමින්</string>
+    <string name="loading_insights">ඔබේ ලකුණු ගණනය කරමින්</string>
+    <string name="loading_history">ඔබේ මාස පූරණය කරමින්</string>
+    <string name="loading_csv">ඔබේ ගොනුව කියවමින්…</string>
+    <string name="loading_list">ලැයිස්තුව පූරණය කරමින්…</string>
 </resources>

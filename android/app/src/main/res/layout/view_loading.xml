@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- T73/D67 shared loading view, driven by ui/common/LoadingView: a Material 3 LoadingIndicator (or a still shape
+     when animations are off) with a short message, "Still working…" after 5 s, or skeleton rows for lists. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <FrameLayout
+        android:id="@+id/loading_shape"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="14dp"
+        android:importantForAccessibility="noHideDescendants">
+        <com.google.android.material.loadingindicator.LoadingIndicator
+            android:id="@+id/loading_indicator"
+            style="@style/Widget.Material3.LoadingIndicator.Contained"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center"
+            app:containerColor="@color/finora_success_surface"
+            app:containerHeight="64dp"
+            app:containerWidth="64dp"
+            app:indicatorColor="@color/finora_green"
+            app:indicatorSize="38dp" />
+        <ImageView
+            android:id="@+id/loading_still"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="@drawable/finora_circle"
+            android:backgroundTint="@color/finora_success_surface"
+            android:importantForAccessibility="no"
+            android:scaleType="center"
+            android:src="@drawable/finora_loading_still"
+            android:visibility="gone"
+            app:tint="@color/finora_green" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/loading_message"
+        style="@style/FinoraText.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center_horizontal"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/loading_still_working"
+        style="@style/FinoraText.Caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center_horizontal"
+        android:text="@string/loading_still_working"
+        android:textColor="@color/finora_muted"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/loading_skeleton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <include layout="@layout/item_skeleton_row" />
+        <include layout="@layout/item_skeleton_row" />
+        <include layout="@layout/item_skeleton_row" />
+        <include layout="@layout/item_skeleton_row" />
+    </LinearLayout>
+</LinearLayout>

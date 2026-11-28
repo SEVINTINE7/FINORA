@@ -38,6 +38,10 @@
             android:accessibilityLiveRegion="polite"
             android:visibility="gone" />
 
+        <include
+            android:id="@+id/insights_loading"
+            layout="@layout/view_loading" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/insights_retry"
             style="@style/Widget.Material3.Button.OutlinedButton"

@@ -845,4 +845,12 @@
     <string name="admin_admins_note">A new admin signs in with the email and password you set. Disabling an admin asks you to confirm.</string>
     <string name="admin_categories_note">Default categories appear for every user, in English and Sinhala. Removing one keeps past records.</string>
     <string name="admin_staff_note">A new staff member signs in on the normal sign-in page with the email and password you set. Staff never see users’ transactions.</string>
+    <!-- T73/D67 loading messages: never put amounts or other figures in them. -->
+    <string name="loading_still_working">Still working…</string>
+    <string name="loading_advice_totals">Reading this month’s totals</string>
+    <string name="loading_advice_check">Checking the advice numbers</string>
+    <string name="loading_insights">Working out your score</string>
+    <string name="loading_history">Loading your months</string>
+    <string name="loading_csv">Reading your file…</string>
+    <string name="loading_list">Loading the list…</string>
 </resources>

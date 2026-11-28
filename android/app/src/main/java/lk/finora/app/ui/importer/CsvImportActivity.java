@@ -25,6 +25,7 @@ import lk.finora.app.databinding.ItemImportTxnBinding;
 import lk.finora.app.databinding.ViewCsvHeaderBinding;
 import lk.finora.app.ui.SecureActivity;
 import lk.finora.app.ui.accounts.AccountListActivity;
+import lk.finora.app.ui.common.LoadingView;
 import lk.finora.app.ui.sms.ImportRows;
 
 /** T67.3/D65/D71 CSV import: file card, summary tiles, preview rows to tick, and the pinned import button. */
@@ -108,7 +109,11 @@ public final class CsvImportActivity extends SecureActivity {
         header.csvChoose.setEnabled(!busy);
         header.csvRefresh.setVisibility(model.canRefresh() ? View.VISIBLE : View.GONE);
         header.csvRefresh.setEnabled(!busy);
-        int message = busy ? R.string.records_loading : model.uncertain ? R.string.csv_uncertain : model.work.error;
+        // T73/D67: skeleton rows while the preview is read; an indicator while rows are imported.
+        LoadingView.in(header.csvLoading.getRoot()).set(busy,
+                preview == null ? LoadingView.Mode.SKELETON : LoadingView.Mode.INDICATOR,
+                preview == null ? R.string.loading_csv : R.string.records_loading);
+        int message = busy ? 0 : model.uncertain ? R.string.csv_uncertain : model.work.error;
         if (message != 0) {
             header.csvStatus.setText(message);
         } else if (model.result != null) {
