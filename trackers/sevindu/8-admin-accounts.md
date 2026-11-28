@@ -11,13 +11,14 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`. Decisi
 - [x] T59.4 [API·Thilina] Add the new routes to the T52 role matrix (none, USER, STAFF, ADMIN, disabled)
 
 **Done when**
-- [ ] Tests: only ADMIN reaches the routes; weak password 400; duplicate 409; self/last-admin disable 409; new admin signs in and lands on Admin home; password absent from responses and logs
+- [x] Tests: only ADMIN reaches the routes; weak password 400; duplicate 409; self/last-admin disable 409; new admin signs in and lands on Admin home; password absent from responses and logs
 
 **Handoff notes:**
 - 2026-11-27 Sevindu: `api:admin/AdminAccountController` + `AdminAccountService` (JDBC, no migration). Create lower-cases the email, stores BCrypt only, audits `ADMIN_CREATED` (target_type `ADMIN`). Enable/disable locks every ADMIN row `FOR UPDATE`, checks the actor is still active, refuses self/last-admin (409), bumps `staff_session_generation` and revokes refresh tokens on disable. Contract added to `docs/api-contract.md`.
 - Tests: `AdminAccountControllerTest` 6/6; full `mvnw verify` 519 run, 0 failures/errors, 1 skipped, JaCoCo met.
 - T59.4: [hosted API job](https://github.com/SEVINTINE7/FINORA/actions/runs/45969996509/job/140407825126), PR #34 at `9c6ad9bd1142dbc7805a0bb33336f48e99b3ae41` on upstream `5948f1dbe75bff114801465ad4f14234c1dabf8f`: all three ADMIN mappings discovered, `EndpointAuthTest` 7/7 and `AdminAccountControllerTest` 6/6 passed. Inventory 111 total/101 protected/10 auth; 527 tests run, 0 failures/errors, 1 skip. Existing matrix and feature tests cover this criterion; original implementation/test authorship retained.
 - PR #39 adds the Android Admins list and create/enable-disable UI with EN/SI resources. The isolated connected test created an ADMIN, signed in as that ADMIN to Admin home, then disabled it from the original ADMIN. Independent and physical release acceptance remain.
+- 2026-11-28: re-run `AdminAccountControllerTest` 6/6 and `EndpointAuthTest` 7/7 (0 failures); Sevindu marked T59 and T46 done.
 
 ---
 

@@ -51,7 +51,7 @@ The [criterion audit](../docs/sahan-final-audit.md) supports **81/84 verified** 
 | T43 | Admin manages staff accounts | Sevindu | — | T41 | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | done |
 | T44 | Admin default categories | Sevindu | — | T41, T09 | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | review |
 | T45 | Admin bank SMS formats | Sevindu | Sahan | T41, T14 | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | review |
-| T46 | Staff login and dashboard | Sevindu | Sahan | T06, T08, T43 | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | review |
+| T46 | Staff login and dashboard | Sevindu | Sahan | T06, T08, T43 | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | done |
 | T47 | Staff support requests | Sevindu | Sahan | T46 | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | review |
 | T48 | Staff application assistance | Sahan | — | T46, T47 | [sahan/5-privacy-staff-tests.md](sahan/5-privacy-staff-tests.md) | review |
 | T49 | Staff SMS import troubleshooting | Sahan | Sevindu | T46, T45 | [sahan/5-privacy-staff-tests.md](sahan/5-privacy-staff-tests.md) | review |
@@ -64,7 +64,7 @@ The [criterion audit](../docs/sahan-final-audit.md) supports **81/84 verified** 
 | T56 | Deployment and backups | Sevindu | — | T04 | [sevindu/7-testing-release.md](sevindu/7-testing-release.md) | review |
 | T57 | End-to-end acceptance and handoff | Sevindu | Sahan, Thilina | all tasks | [sevindu/7-testing-release.md](sevindu/7-testing-release.md) | todo |
 | T58 | Modern Material 3 UI | Sahan | — | T37 (D61) | [sahan/6-ui-redesign.md](sahan/6-ui-redesign.md) | in-progress |
-| T59 | Admin creates admin accounts | Sevindu | Thilina, Sahan | T41, T43 | [sevindu/8-admin-accounts.md](sevindu/8-admin-accounts.md) | in-progress |
+| T59 | Admin creates admin accounts | Sevindu | Thilina, Sahan | T41, T43 | [sevindu/8-admin-accounts.md](sevindu/8-admin-accounts.md) | done |
 | T60 | Promote a USER to STAFF | Sevindu | Thilina, Sahan | T36, T42, T43 | [sevindu/8-admin-accounts.md](sevindu/8-admin-accounts.md) | in-progress |
 | T61 | Forgot password by emailed code | Thilina | Sevindu, Sahan | T05 | [thilina/6-password-reset.md](thilina/6-password-reset.md) | in-progress |
 | T62 | Redesign Home, Records, Add transaction | Sevindu | Sahan | T58.1–T58.2 (D65) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | done |
@@ -77,7 +77,7 @@ The [criterion audit](../docs/sahan-final-audit.md) supports **81/84 verified** 
 | T69 | Redesign register and password reset | Sevindu | Sahan | T62 | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | review |
 | T70 | Redesign staff screens | Sevindu | Sahan | T62 | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | review |
 | T71 | Redesign admin screens | Sevindu | Sahan | T62 | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | review |
-| T72 | One sign-in page for every role | Sevindu | Sahan, Thilina | T46, T59 (D66) | [sevindu/8-admin-accounts.md](sevindu/8-admin-accounts.md) | todo |
+| T72 | One sign-in page for every role | Sevindu | Sahan, Thilina | T46, T59 (D66) | [sevindu/8-admin-accounts.md](sevindu/8-admin-accounts.md) | in-progress |
 | T73 | Loading animation for slow screens | Sevindu | Sahan, Thilina | T62 (D67) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | todo |
 | T74 | Edit profile and change password | Sevindu | Sahan, Thilina | T68, T61 (D72) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | todo |
 
