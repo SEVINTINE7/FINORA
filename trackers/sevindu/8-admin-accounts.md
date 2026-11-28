@@ -40,13 +40,18 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`. Decisi
 
 ### T72 · One sign-in page for every role · `AUTH-04`
 **Lead:** Sevindu · **Support:** Sahan (Android), Thilina (role tests) · **Depends on:** T46, T59 · **Touches:** `api:staff/`, `mig:`, `and:ui/login/`, `and:ui/staff/StaffAccessActivity`, `and:ui/admin/`, `and:ui/auth/SessionNavigation`
-**Detail: outline** — expand the exact endpoints, the migration for pending staff and the tests, and show them to Sevindu before coding.
-- [ ] T72.1 [API] An ADMIN creates STAFF the way T59.1 creates an ADMIN: `{email, fullName, password}` (D09 rule), and the account is ACTIVE at once. Retire the temporary password, the activation route and `POST /api/v1/auth/staff/activate`, and decide what happens to staff still waiting for activation
-- [ ] T72.2 [AND] Remove "Sign-in options → Set up staff access" from the Login screen; staff, admins and users sign in on the same form. Admin staff screen: create form with password + confirm, like the Admins form
-- [ ] T72.3 [AND] After sign-in, `SessionNavigation` opens the home for the role: USER → Home tab, STAFF → Staff home, ADMIN → Admin home. A disabled account shows the same sign-in error for every role
-- [ ] T72.4 [API·Thilina] Role-matrix and journey tests for the new and retired routes
+**Detail:** outline expanded and approved by Sevindu on 2026-11-28 (D74).
+- [x] T72.1 [API] An ADMIN creates STAFF the way T59.1 creates an ADMIN: `{email, fullName, password}` (D09 rule), and the account is ACTIVE at once. Retire the temporary password, the activation route and `POST /api/v1/auth/staff/activate`, and decide what happens to staff still waiting for activation
+- [x] T72.2 [AND] Remove "Sign-in options → Set up staff access" from the Login screen; staff, admins and users sign in on the same form. Admin staff screen: create form with password + confirm, like the Admins form
+- [x] T72.3 [AND] After sign-in, `SessionNavigation` opens the home for the role: USER → Home tab, STAFF → Staff home, ADMIN → Admin home. A disabled account shows the same sign-in error for every role
+- [x] T72.4 [API·Thilina] Role-matrix and journey tests for the new and retired routes
 
 **Done when**
-- [ ] Tests: weak password 400; duplicate 409; retired routes gone; a new STAFF signs in on the Login screen and lands on Staff home; ADMIN and USER land on their homes; disabled STAFF cannot sign in; password absent from responses and logs
+- [x] Tests: weak password 400; duplicate 409; retired routes gone; a new STAFF signs in on the Login screen and lands on Staff home; ADMIN and USER land on their homes; disabled STAFF cannot sign in; password absent from responses and logs
 
 **Handoff notes:**
+- 2026-11-28 (D74): `POST /api/v1/admin/staff` takes `{email,fullName,password}` (D09) → 201 `{id,email,fullName,status:ACTIVE}`, no-store, audit `STAFF_CREATED`; list drops `pending`; activation routes and `staff_activations` removed. `mig:V26__retire_staff_activation.sql` deletes STAFF still pending activation. Contract + T52 evidence updated.
+- Android: Login "Sign-in options" and `StaffAccessActivity` removed; Admin home "Staff" opens `AdminDirectoryActivity` (STAFF mode, Create staff form = Admins form); `StaffProvisioningRepository.create`. `SessionNavigation` already routed by role; disabled login shows `account_disabled` for every role. Unused activation strings and `activity_finora_screen` deleted.
+- Checks: API `mvnw verify` 547 run, 0 failures, 1 skip, coverage met (new `StaffProvisioningControllerTest` 7/7, `StaffActivationRetirementMigrationTest` 1/1). Android 199 unit tests, lint 4 = baseline.
+- Pixel_8 against a throwaway API on :8091 (`finora_test`, synthetic fixtures, removed afterwards): `adminListsCreatesAndDisablesStaff` (create → STAFF signs in on Login → Staff home → disabled → sign-in error), `adminManagesAdminsAndPromotesAnIsolatedSyntheticUser`, `adminDashboardOpensWorkingUserAndCategoryManagement` (T71 leftover, now scrolls to the card), `loginAndLanguageDialogUseSecureWindows` all pass. `T71ScreenshotTest` adds the Staff list (EN light, SI dark, SI 130%).
+- Leftovers: native Sinhala read of the new strings; T71 Admin directory now covers T72's staff screen in the redesign review.

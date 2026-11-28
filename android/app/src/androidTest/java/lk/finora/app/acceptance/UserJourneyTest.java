@@ -599,8 +599,7 @@ public class UserJourneyTest {
             for (int label : new int[]{R.string.admin_manage_users, R.string.admin_default_categories,
                     R.string.admin_manage_admins, R.string.staff_manage}) {
                 clickText(label);
-                checkScreenText(label == R.string.staff_manage ? lk.finora.app.ui.staff.StaffAccessActivity.class
-                        : lk.finora.app.ui.admin.AdminDirectoryActivity.class, language, scale, problems);
+                checkScreenText(lk.finora.app.ui.admin.AdminDirectoryActivity.class, language, scale, problems);
                 pressBack();
                 awaitActivity(home);
             }
@@ -1043,54 +1042,42 @@ public class UserJourneyTest {
         String staffEmail = "staff-" + UUID.randomUUID() + "@example.test";
         String fullName = "Synthetic provisioning staff";
         try (var screen = ActivityScenario.launch(LoginActivity.class)) {
+            // T72 (D66): ADMIN creates an ACTIVE staff account with a password; it signs in on the normal form.
             signInAdmin(adminEmail, adminPassword);
             clickText(R.string.staff_manage);
             awaitButton(R.string.staff_create);
             clickText(R.string.staff_create);
-            typeFixture(onView(withHint(R.string.email)).inRoot(isDialog()), staffEmail);
-            typeFixture(onView(withHint(R.string.staff_full_name)).inRoot(isDialog()), fullName);
+            typeFixture(onView(withHint(R.string.admin_new_email)).inRoot(isDialog()), staffEmail);
+            typeFixture(onView(withHint(R.string.admin_new_name)).inRoot(isDialog()), fullName);
+            typeFixture(onView(withHint(R.string.admin_new_password)).inRoot(isDialog()), "Synthetic9-staff-pass");
+            typeFixture(onView(withHint(R.string.admin_confirm_password)).inRoot(isDialog()), "Synthetic9-staff-pass");
             confirm();
-            awaitText(app.getString(R.string.staff_temporary));
-            var temporary = new java.util.concurrent.atomic.AtomicReference<String>();
-            onView(withId(android.R.id.message)).inRoot(isDialog()).check((view, failure) -> {
-                if (failure != null) throw failure;
-                String message = ((android.widget.TextView) view).getText().toString();
-                int newline = message.indexOf('\n');
-                assertTrue("Missing temporary fixture credential", newline == 32);
-                temporary.set(message.substring(0, newline));
-            });
-            confirm();
-            awaitText(app.getString(R.string.staff_account_summary, fullName, staffEmail));
+            String summary = fullName + " · " + staffEmail + " · " + app.getString(R.string.support_active);
+            await(By.desc(summary));
             pressBack();
             awaitActivity(lk.finora.app.ui.admin.AdminHomeActivity.class);
             signOut();
 
-            onView(withText(R.string.staff_activate)).check(
-                    androidx.test.espresso.assertion.ViewAssertions.doesNotExist());
-            clickId(R.id.login_sign_in_options);
-            dialogChoice(app.getString(R.string.staff_activate));
-            awaitActivity(lk.finora.app.ui.staff.StaffAccessActivity.class);
-            typeFixture(onView(withHint(R.string.email)), staffEmail);
-            typeFixture(onView(withHint(R.string.staff_temporary)), temporary.getAndSet(null));
-            typeFixture(onView(withHint(R.string.staff_new_password)), "Synthetic9-replacement");
-            clickText(R.string.staff_activate);
-            awaitText(app.getString(R.string.staff_activation_done));
-            assertNull("Activation must not create a session", sessions.session());
-            pressBack();
-            awaitActivity(LoginActivity.class);
-            signInStaff(staffEmail, "Synthetic9-replacement");
+            signInStaff(staffEmail, "Synthetic9-staff-pass");
             signOut();
 
             signInAdmin(adminEmail, adminPassword);
             clickText(R.string.staff_manage);
-            String disable = app.getString(R.string.staff_account_summary,
-                    app.getString(R.string.staff_disable), staffEmail);
+            String disable = app.getString(R.string.staff_disable) + ". " + summary;
             await(By.desc(disable));
             onView(withContentDescription(disable)).perform(reveal(), activateControl());
             onView(withId(android.R.id.message)).inRoot(isDialog()).check(matches(withText(staffEmail)));
             confirm();
-            await(By.desc(app.getString(R.string.staff_account_summary,
-                    app.getString(R.string.staff_enable), staffEmail)));
+            await(By.desc(fullName + " · " + staffEmail + " · " + app.getString(R.string.admin_inactive)));
+            pressBack();
+            awaitActivity(lk.finora.app.ui.admin.AdminHomeActivity.class);
+            signOut();
+
+            enter(R.id.email, staffEmail);
+            enter(R.id.password, "Synthetic9-staff-pass");
+            clickId(R.id.sign_in);
+            awaitText(app.getString(R.string.account_disabled));
+            assertNull("A disabled staff account must not get a session", sessions.session());
         }
     }
 
@@ -1140,13 +1127,13 @@ public class UserJourneyTest {
             confirm();
             // T71: each default category is a card whose header reads this summary.
             String row = name + " · " + sinhala + " · " + app.getString(R.string.support_active);
-            await(By.desc(row));
+            awaitDescriptionShown(row);
             onView(withContentDescription(app.getString(R.string.records_edit) + ". " + row))
                     .perform(reveal(), activateControl());
             typeFixture(onView(withHint(R.string.admin_category_name_en)).inRoot(isDialog()), name + " edited");
             confirm();
             row = name + " edited · " + sinhala + " · " + app.getString(R.string.support_active);
-            await(By.desc(row));
+            awaitDescriptionShown(row);
             onView(withContentDescription(app.getString(R.string.records_remove) + ". " + row))
                     .perform(reveal(), activateControl());
             confirm();
@@ -1353,12 +1340,6 @@ public class UserJourneyTest {
                 assertTrue((params.flags & WindowManager.LayoutParams.FLAG_SECURE) != 0);
             });
             pressBack();
-            clickId(R.id.login_sign_in_options);
-            onView(withText(R.string.staff_activate)).inRoot(isDialog()).check((view, failure) -> {
-                if (failure != null) throw failure;
-                var params = (WindowManager.LayoutParams) view.getRootView().getLayoutParams();
-                assertTrue((params.flags & WindowManager.LayoutParams.FLAG_SECURE) != 0);
-            });
         }
     }
 
@@ -2103,6 +2084,19 @@ public class UserJourneyTest {
     }
 
     private void awaitText(String text) { await(By.text(text)); }
+    /** T71: waits for a card whose header reads this description, scrolling it into view (long category lists). */
+    private static void awaitDescriptionShown(String description) {
+        long deadline = SystemClock.elapsedRealtime() + UI_TIMEOUT_MS;
+        while (true) {
+            try {
+                onView(withContentDescription(description)).perform(reveal()).check(matches(isDisplayed()));
+                return;
+            } catch (RuntimeException | AssertionError missing) {
+                if (SystemClock.elapsedRealtime() > deadline) throw missing;
+                SystemClock.sleep(200);
+            }
+        }
+    }
     /** Waits for a text view, scrolling it into view first (landscape lists can push rows below the fold). */
     private static void awaitShown(String text) {
         long deadline = SystemClock.elapsedRealtime() + UI_TIMEOUT_MS;

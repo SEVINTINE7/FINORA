@@ -406,19 +406,10 @@
     <string name="support_draft_state">Draft</string>
     <string name="support_active">Active</string>
     <string name="support_retired">Retired</string>
-    <string name="staff_activate">Set up staff access</string>
-    <string name="staff_temporary">Temporary staff password</string>
-    <string name="staff_new_password">New password</string>
-    <string name="staff_activation_done">Password changed. Go back and sign in with your new password.</string>
-    <string name="staff_activation_failed">Could not confirm setup. Check the details or try signing in with your new password.</string>
-    <string name="staff_manage">Manage staff access</string>
+    <string name="staff_manage">Staff</string>
     <string name="staff_create">Create staff account</string>
-    <string name="staff_account_summary">%1$s · %2$s</string>
-    <string name="staff_reissue">Replace temporary password</string>
     <string name="staff_enable">Enable staff account</string>
     <string name="staff_disable">Disable staff account</string>
-    <string name="staff_full_name">Full name</string>
-    <string name="staff_secret_once">%1$s\n\nShown once. Share it only through the approved secure channel. It expires in 24 hours.</string>
     <string name="admin_stats_counts">Active users: %1$d\nDisabled users: %2$d\nStaff: %3$d\nOpen requests: %4$d\nActive SMS formats: %5$d</string>
     <string name="sms_format_draft">Draft approved NSB bundle revision</string>
     <string name="sms_format_revision">NSB deployment revision %1$d · %2$s</string>
@@ -483,7 +474,6 @@
     <string name="records_actions_expanded">Expanded</string>
     <string name="transaction_card_details">%1$s · %2$s</string>
     <string name="form_rupees_prefix">"Rs. "</string>
-    <string name="login_sign_in_options">Sign-in options</string>
     <!-- T62/D65 redesign -->
     <string name="dashboard_greeting_morning">Good morning</string>
     <string name="dashboard_greeting_afternoon">Good afternoon</string>
@@ -846,7 +836,7 @@
     <string name="admin_people">People</string>
     <string name="admin_content">App content</string>
     <string name="admin_users_text">Search, disable, enable or make staff</string>
-    <string name="admin_staff_text">Staff sign-in and access</string>
+    <string name="admin_staff_text">Create, disable or enable staff accounts</string>
     <string name="admin_admins_text">Create, disable or enable admin accounts</string>
     <string name="admin_categories_text">Categories every user starts with</string>
     <string name="admin_diagnostics_text">Parser failures and bank SMS formats</string>
@@ -854,4 +844,5 @@
     <string name="admin_users_note">Every change asks you to confirm. Making a user staff deletes their financial data.</string>
     <string name="admin_admins_note">A new admin signs in with the email and password you set. Disabling an admin asks you to confirm.</string>
     <string name="admin_categories_note">Default categories appear for every user, in English and Sinhala. Removing one keeps past records.</string>
+    <string name="admin_staff_note">A new staff member signs in on the normal sign-in page with the email and password you set. Staff never see users’ transactions.</string>
 </resources>

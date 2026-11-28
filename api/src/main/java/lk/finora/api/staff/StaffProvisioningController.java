@@ -7,12 +7,14 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import lk.finora.api.common.error.ApiException;
+import lk.finora.api.security.CurrentUser;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.databind.JsonNode;
 
+/** T72 (D66): ADMIN creates ACTIVE STAFF accounts with a password, lists them and disables/enables them. */
 @RestController
 final class StaffProvisioningController {
     private final StaffProvisioningService staff;
@@ -20,18 +22,13 @@ final class StaffProvisioningController {
     StaffProvisioningController(StaffProvisioningService staff) { this.staff = staff; }
 
     @PostMapping("/api/v1/admin/staff")
-    ResponseEntity<StaffProvisioningService.Provisioned> create(@Valid @RequestBody ProvisionRequest payload) {
+    ResponseEntity<StaffProvisioningService.Staff> create(@Valid @RequestBody CreateStaff payload) {
         return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
-                .body(staff.provision(payload.email(), payload.fullName()));
+                .body(staff.create(CurrentUser.id(), payload.email(), payload.fullName(), payload.password()));
     }
 
     @GetMapping("/api/v1/admin/staff")
     List<StaffProvisioningService.Staff> list() { return staff.list(); }
-
-    @PostMapping("/api/v1/admin/staff/{id}/activation")
-    ResponseEntity<StaffProvisioningService.Provisioned> reissue(@PathVariable long id) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(staff.reissue(id));
-    }
 
     @PatchMapping("/api/v1/admin/staff/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -42,18 +39,12 @@ final class StaffProvisioningController {
         staff.setEnabled(id, payload.path("enabled").asBoolean());
     }
 
-    @PostMapping("/api/v1/auth/staff/activate")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void activate(@Valid @RequestBody ActivationRequest payload) {
-        staff.activate(payload.email(), payload.temporaryPassword(), payload.password());
-    }
-
-    record ProvisionRequest(@NotBlank @Email @Size(max = 254) String email,
-            @NotBlank @Size(max = 100) String fullName) {}
-
-    record ActivationRequest(@NotBlank @Email @Size(max = 254) String email,
-            @NotBlank @Pattern(regexp = "[A-Za-z0-9_-]{32}") String temporaryPassword,
-            @NotBlank @Size(min = 8, max = 72) @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*[0-9]).+$") String password) {
-        @Override public String toString() { return "Staff activation request"; }
+    /** D09 password rule, as at registration and for ADMIN creation (T59). */
+    record CreateStaff(@NotBlank @Email @Size(max = 254) String email,
+            @NotBlank @Size(max = 100) String fullName,
+            @NotBlank @Size(min = 8, max = 72)
+            @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*[0-9]).*$", message = "must contain at least one letter and one digit")
+            String password) {
+        @Override public String toString() { return "Staff creation request"; }
     }
 }

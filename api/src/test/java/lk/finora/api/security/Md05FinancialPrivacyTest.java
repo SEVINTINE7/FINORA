@@ -561,7 +561,7 @@ class Md05FinancialPrivacyTest extends IntegrationTest {
         for (JsonNode group : groups) assertThat(group.propertyNames()).containsExactlyInAnyOrder("bankCode","formatVersion","errorCode","reports");
         JsonNode staffList = readAuthorized("/admin/staff",aa);
         assertThat(staffList.size()).isGreaterThanOrEqualTo(2);
-        for (JsonNode row : staffList) assertThat(row.propertyNames()).containsExactlyInAnyOrder("id","email","fullName","status","pending");
+        for (JsonNode row : staffList) assertThat(row.propertyNames()).containsExactlyInAnyOrder("id","email","fullName","status");
         JsonNode categories = readAuthorized("/admin/categories",aa);
         assertThat(categories.size()).isPositive();
         for (JsonNode row : categories) assertThat(row.propertyNames()).containsExactlyInAnyOrder("id","name","nameSi","kind","active","semanticCode");

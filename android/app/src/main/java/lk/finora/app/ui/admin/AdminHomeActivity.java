@@ -19,7 +19,6 @@ import lk.finora.app.databinding.PanelAdminHomeBinding;
 import lk.finora.app.ui.accounts.AccountListViewModel.Work;
 import lk.finora.app.ui.auth.ProtectedHomeActivity;
 import lk.finora.app.ui.settings.SettingsRows;
-import lk.finora.app.ui.staff.StaffAccessActivity;
 import lk.finora.app.ui.support.DiagnosticQueueActivity;
 import lk.finora.app.util.LocaleHelper;
 
@@ -80,11 +79,10 @@ public final class AdminHomeActivity extends ProtectedHomeActivity {
                 0, SettingsRows.Tone.NEUTRAL);
         SettingsRows.bind(signOut, R.drawable.finora_ic_sign_out, R.string.sign_out, 0, SettingsRows.Tone.DANGER);
 
-        users.setOnClickListener(view -> openDirectory(false, false));
-        admins.setOnClickListener(view -> openDirectory(true, false));
-        categories.setOnClickListener(view -> openDirectory(false, true));
-        staff.setOnClickListener(view -> startActivity(new Intent(this, StaffAccessActivity.class)
-                .putExtra(StaffAccessActivity.ADMINISTRATION, true)));
+        users.setOnClickListener(view -> openDirectory(null));
+        admins.setOnClickListener(view -> openDirectory(AdminDirectoryActivity.ADMINS));
+        staff.setOnClickListener(view -> openDirectory(AdminDirectoryActivity.STAFF));
+        categories.setOnClickListener(view -> openDirectory(AdminDirectoryActivity.CATEGORIES));
         diagnostics.setOnClickListener(view -> startActivity(new Intent(this, DiagnosticQueueActivity.class)));
         languageRow.setOnClickListener(view -> { if (language != null) language.performClick(); });
         signOut.setOnClickListener(view -> { if (logout != null) logout.performClick(); });
@@ -101,10 +99,11 @@ public final class AdminHomeActivity extends ProtectedHomeActivity {
         countsWork.changes.observe(this, ignored -> renderCounts(home));
     }
 
-    private void openDirectory(boolean admins, boolean categories) {
-        startActivity(new Intent(this, AdminDirectoryActivity.class)
-                .putExtra(AdminDirectoryActivity.ADMINS, admins)
-                .putExtra(AdminDirectoryActivity.CATEGORIES, categories));
+    /** Opens the users directory ({@code null}) or the admins, staff or categories one. */
+    private void openDirectory(String kind) {
+        var intent = new Intent(this, AdminDirectoryActivity.class);
+        if (kind != null) intent.putExtra(kind, true);
+        startActivity(intent);
     }
 
     private void renderCounts(PanelAdminHomeBinding home) {

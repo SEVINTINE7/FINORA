@@ -40,7 +40,7 @@ import lk.finora.app.ui.admin.AdminDirectoryActivity;
 import lk.finora.app.ui.admin.AdminHomeActivity;
 
 /**
- * T71 review run: Admin home (counts unavailable, then sample counts) and the three directory screens filled with
+ * T71/T72 review run: Admin home (counts unavailable, then sample counts) and the four directory screens filled with
  * made-up rows. Uses a throwaway local ADMIN session and no API: run it without adb reverse, so no request reaches a
  * server and no real account is shown. Never runs by default, and it refuses to replace a session on the device.
  */
@@ -83,14 +83,19 @@ public final class T71ScreenshotTest {
                     drawWhole(a.findViewById(R.id.admin_home), new File(out, "t71-admin-home-full-" + tag + ".png"));
                 });
             }
-            directory(out, "users", tag, false, false, a -> set(a, "users", List.of(
+            directory(out, "users", tag, false, false, false, a -> set(a, "users", List.of(
                     new AdminDirectoryRepository.User(1, "user1@example.test", "Synthetic user one", "ACTIVE"),
                     new AdminDirectoryRepository.User(2, "user2@example.test", "Synthetic user two", "ACTIVE"),
                     new AdminDirectoryRepository.User(3, "user3@example.test", "Synthetic user three", "DISABLED"))));
-            directory(out, "admins", tag, true, false, a -> set(a, "adminRows", List.of(
+            directory(out, "admins", tag, true, false, false, a -> set(a, "adminRows", List.of(
                     new AdminDirectoryRepository.Admin(1, "admin1@example.test", "Synthetic admin one", true),
                     new AdminDirectoryRepository.Admin(2, "admin2@example.test", "Synthetic admin two", false))));
-            directory(out, "categories", tag, false, true, a -> set(a, "defaults", List.of(
+            directory(out, "staff", tag, false, false, true, a -> set(a, "staffRows", List.of(
+                    new lk.finora.app.data.repo.StaffProvisioningRepository.Staff(1, "staff1@example.test",
+                            "Synthetic staff one", "ACTIVE"),
+                    new lk.finora.app.data.repo.StaffProvisioningRepository.Staff(2, "staff2@example.test",
+                            "Synthetic staff two", "DISABLED"))));
+            directory(out, "categories", tag, false, true, false, a -> set(a, "defaults", List.of(
                     new AdminDirectoryRepository.Category(1, "Food", "ආහාර", "EXPENSE", true),
                     new AdminDirectoryRepository.Category(2, "Transport", "ප්‍රවාහනය", "EXPENSE", true),
                     new AdminDirectoryRepository.Category(3, "Salary", "වැටුප", "INCOME", true),
@@ -107,10 +112,10 @@ public final class T71ScreenshotTest {
 
     /** Opens one directory, waits for its offline error, then shows the sample rows the way a load would. */
     private static void directory(File out, String name, String tag, boolean admins, boolean categories,
-            Consumer<Activity> rows) {
+            boolean staff, Consumer<Activity> rows) {
         var app = InstrumentationRegistry.getInstrumentation().getTargetContext();
         var intent = new Intent(app, AdminDirectoryActivity.class).putExtra("admins", admins)
-                .putExtra("categories", categories);
+                .putExtra("categories", categories).putExtra("staff", staff);
         try (var screen = ActivityScenario.<Activity>launch(intent)) {
             await(screen, a -> a.findViewById(R.id.staff_list_retry).getVisibility() == View.VISIBLE, name + " offline");
             screen.onActivity(a -> T62ScreenshotTest.capture(a, new File(out, "t71-" + name + "-offline-" + tag + ".png")));

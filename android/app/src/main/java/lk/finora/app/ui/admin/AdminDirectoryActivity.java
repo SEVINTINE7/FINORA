@@ -18,57 +18,66 @@ import lk.finora.app.data.repo.AccountRepository;
 import lk.finora.app.data.repo.AdminDirectoryRepository;
 import lk.finora.app.data.repo.AdminDirectoryRepository.Category;
 import lk.finora.app.data.repo.AdminDirectoryRepository.User;
+import lk.finora.app.data.repo.StaffProvisioningRepository;
 import lk.finora.app.ui.SecureActivity;
 import lk.finora.app.ui.accounts.AccountListViewModel.Work;
 import lk.finora.app.ui.support.StaffCards;
 
 /**
- * T71 Admin directory: users (search), admins (Create admin button) or default categories (Add button) as cards with
+ * T71 Admin directory: users (search), admins (Create admin button), staff (Create staff button, T72) or default
+ * categories (Add button) as cards with
  * an icon + word status chip. Every change still goes through a confirm dialog. Each card's header reads
  * "name · email/Sinhala name · status" to TalkBack, and each action reads "action. name · …".
  */
 public final class AdminDirectoryActivity extends SecureActivity {
     static final String CATEGORIES = "categories";
     static final String ADMINS = "admins";
+    static final String STAFF = "staff";
     private static final String QUERY = "query";
     private static final String[] REASONS = {"SECURITY", "POLICY", "SUPPORT", "RESTORED"};
     private static final int[] REASON_LABELS = {R.string.admin_reason_security, R.string.admin_reason_policy,
             R.string.admin_reason_support, R.string.admin_reason_restored};
     private Work work;
     private AdminDirectoryRepository repository;
+    private StaffProvisioningRepository staffRepository;
     private StaffCards cards;
     private EditText search;
     private ExtendedFloatingActionButton add;
     private AlertDialog dialog;
     private boolean categories;
     private boolean admins;
+    private boolean staff;
     private List<AdminDirectoryRepository.Admin> adminRows = List.of();
     private List<User> users = List.of();
+    private List<StaffProvisioningRepository.Staff> staffRows = List.of();
     private List<Category> defaults = List.of();
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         admins = getIntent().getBooleanExtra(ADMINS, false);
         categories = getIntent().getBooleanExtra(CATEGORIES, false);
+        staff = getIntent().getBooleanExtra(STAFF, false);
         work = new Work(AccountRepository.ProtectedRequests.currentAdmin(), () -> {
             users = List.of();
             defaults = List.of();
             adminRows = List.of();
+            staffRows = List.of();
         });
         if (!work.isCurrent()) { finish(); return; }
         repository = new AdminDirectoryRepository(work.requests);
+        staffRepository = new StaffProvisioningRepository(work.requests);
         setContentView(R.layout.activity_staff_list);
         cards = new StaffCards(this);
-        int heading = admins ? R.string.admin_manage_admins
+        int heading = admins ? R.string.admin_manage_admins : staff ? R.string.staff_manage
                 : categories ? R.string.admin_default_categories : R.string.admin_manage_users;
-        int note = admins ? R.string.admin_admins_note
+        int note = admins ? R.string.admin_admins_note : staff ? R.string.admin_staff_note
                 : categories ? R.string.admin_categories_note : R.string.admin_users_note;
         StaffCards.frame(this, heading, getString(note), categories ? R.drawable.finora_ic_info : R.drawable.finora_ic_shield);
         setTitle(heading);
         findViewById(R.id.staff_list_reload).setOnClickListener(view -> load());
         findViewById(R.id.staff_list_retry).setOnClickListener(view -> load());
         add = findViewById(R.id.staff_list_fab);
-        if (!categories && !admins) {
+        if (!categories && !admins && !staff) {
             findViewById(R.id.staff_list_search_row).setVisibility(View.VISIBLE);
             ((TextInputLayout) findViewById(R.id.staff_list_search_box)).setHint(R.string.admin_user_search);
             search = findViewById(R.id.staff_list_search);
@@ -82,8 +91,8 @@ public final class AdminDirectoryActivity extends SecureActivity {
             go.setText(R.string.admin_search);
             go.setOnClickListener(view -> load());
         } else {
-            add.setText(admins ? R.string.admin_create_admin : R.string.records_add);
-            add.setOnClickListener(view -> { if (admins) createAdmin(); else editCategory(null); });
+            add.setText(admins ? R.string.admin_create_admin : staff ? R.string.staff_create : R.string.records_add);
+            add.setOnClickListener(view -> { if (categories) editCategory(null); else createAccount(); });
         }
         work.changes.observe(this, ignored -> render());
     }
@@ -99,6 +108,9 @@ public final class AdminDirectoryActivity extends SecureActivity {
         if (admins) {
             work.run(repository::admins, response -> List.of(AccountRepository.read(response,
                     AdminDirectoryRepository.Admin[].class)), data -> adminRows = data, false);
+        } else if (staff) {
+            work.run(staffRepository::list, response -> List.of(AccountRepository.read(response,
+                    StaffProvisioningRepository.Staff[].class)), data -> staffRows = data, false);
         } else if (categories) {
             work.run(repository::categories, response -> List.of(AccountRepository.read(response, Category[].class)),
                     data -> defaults = data, false);
@@ -119,9 +131,10 @@ public final class AdminDirectoryActivity extends SecureActivity {
         boolean busy = work.busy();
         StaffCards.status(this, busy, work.error, 0);
         boolean ready = !busy && work.error == 0;
-        add.setVisibility(ready && (admins || categories) ? View.VISIBLE : View.GONE);
+        add.setVisibility(ready && (admins || staff || categories) ? View.VISIBLE : View.GONE);
         if (!ready) return;
         if (admins) renderAdmins();
+        else if (staff) renderStaff();
         else if (categories) renderCategories();
         else renderUsers();
     }
@@ -139,6 +152,31 @@ public final class AdminDirectoryActivity extends SecureActivity {
             cards.action(card, action, enabled ? R.drawable.finora_ic_pause : R.drawable.finora_ic_check, !enabled,
                     summary, () -> changeAdmin(admin, action));
         }
+    }
+
+    /** T72: STAFF accounts are created ACTIVE with a password and can be disabled or enabled again. */
+    private void renderStaff() {
+        if (staffRows.isEmpty()) cards.line(getString(R.string.records_empty));
+        for (var member : staffRows) {
+            boolean active = "ACTIVE".equals(member.status());
+            String summary = member.fullName() + " · " + member.email() + " · "
+                    + getString(active ? R.string.support_active : R.string.admin_inactive);
+            View card = cards.card(R.drawable.finora_ic_key, active ? StaffCards.Tone.ACCENT : StaffCards.Tone.NEUTRAL,
+                    member.fullName(), member.email(), summary);
+            StaffCards.chip(card, active ? "ACTIVE" : "DISABLED");
+            int action = active ? R.string.staff_disable : R.string.staff_enable;
+            cards.action(card, action, active ? R.drawable.finora_ic_pause : R.drawable.finora_ic_check, !active,
+                    summary, () -> changeStaff(member, action, !active));
+        }
+    }
+
+    private void changeStaff(StaffProvisioningRepository.Staff member, int action, boolean enable) {
+        if (!work.isCurrent()) return;
+        dialog = showSecure(new AlertDialog.Builder(this).setTitle(action).setMessage(member.email())
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (prompt, which) ->
+                        work.run(() -> staffRepository.setEnabled(member.id(), enable),
+                                Work::empty, ignored -> load(), false)).create());
     }
 
     private void renderUsers() {
@@ -218,7 +256,8 @@ public final class AdminDirectoryActivity extends SecureActivity {
                                 Work::empty, ignored -> load(), false)).create());
     }
 
-    private void createAdmin() {
+    /** Create admin (T59) or create staff (T72): the same form, D09 password rule, password + confirm. */
+    private void createAccount() {
         if (!work.isCurrent()) return;
         var form = column();
         var address = field(R.string.admin_new_email, "");
@@ -242,7 +281,7 @@ public final class AdminDirectoryActivity extends SecureActivity {
         form.addView(show);
         var scroll = new ScrollView(this);
         scroll.addView(form);
-        dialog = showSecure(new AlertDialog.Builder(this).setTitle(R.string.admin_create_admin).setView(scroll)
+        dialog = showSecure(new AlertDialog.Builder(this).setTitle(staff ? R.string.staff_create : R.string.admin_create_admin).setView(scroll)
                 .setNegativeButton(android.R.string.cancel, null).setPositiveButton(android.R.string.ok, null).create());
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener(view -> {
             String email = text(address);
@@ -261,7 +300,8 @@ public final class AdminDirectoryActivity extends SecureActivity {
             }
             password.setText("");
             repeated.setText("");
-            work.run(() -> repository.createAdmin(email, fullName, pass), Work::empty, ignored -> load(), true);
+            work.run(() -> staff ? staffRepository.create(email, fullName, pass)
+                    : repository.createAdmin(email, fullName, pass), Work::empty, ignored -> load(), true);
             dialog.dismiss();
         });
     }

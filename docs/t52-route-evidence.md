@@ -147,7 +147,7 @@ A referenced feature test demonstrates the described scenario, not all input var
 | `GET /api/v1/transactions/{id}` | USER | TransactionControllerTest.createGetUpdateDelete | TransactionControllerTest.otherUsersTransactionGives404 |
 | `PATCH /api/v1/admin/sms-diagnostics/escalations/{id}` | ADMIN | SmsDiagnosticControllerTest.staffFlagsGroupOnceAndOnlyAdminCanAdvanceIt | Global ADMIN target; owner USER N/A |
 | `PATCH /api/v1/admin/sms-formats/NSB/1` | ADMIN | AdminSmsFormatControllerTest.onlyAdminCanToggleApprovedFormatWithoutChangingUserContract | NOT_APPLICABLE — global ADMIN operation |
-| `PATCH /api/v1/admin/staff/{id}` | ADMIN | StaffProvisioningControllerTest.activationIsSingleUseAndDisableThenEnableDoesNotResurrectSessions | Global ADMIN target; owner USER N/A |
+| `PATCH /api/v1/admin/staff/{id}` | ADMIN | StaffProvisioningControllerTest.disableThenEnableDoesNotResurrectSessions | Global ADMIN target; USER id → 404 |
 | `POST /api/v1/accounts` | USER | AccountControllerTest.createListGetUpdateDelete | NOT_APPLICABLE — caller scope |
 | `POST /api/v1/admin/categories` | ADMIN | AdminDependencyControllerTest.renamePreservesSemanticCodeAndReferencesAndCannotAssignItToOtherCategories | NOT_APPLICABLE — global ADMIN operation; check non-default/missing target and no mutation |
 | `POST /api/v1/admin/sms-formats/NSB/revisions/{revision}` | ADMIN | AdminSmsFormatControllerTest.publishesAndRollsBackImmutableDeploymentRevisions | Global ADMIN target; owner USER N/A |
@@ -155,8 +155,7 @@ A referenced feature test demonstrates the described scenario, not all input var
 | `POST /api/v1/admin/sms-formats/NSB/revisions/{revision}/deactivate` | ADMIN | NEW AdminSmsFormatControllerTest.adminCanReadOnlyUnpublishedDraftAndDeactivatePublishedRevision | Global ADMIN target; owner USER N/A |
 | `POST /api/v1/admin/sms-formats/NSB/revisions/{revision}/publish` | ADMIN | AdminSmsFormatControllerTest.publishesAndRollsBackImmutableDeploymentRevisions | Global ADMIN target; owner USER N/A |
 | `POST /api/v1/admin/sms-formats/NSB/revisions/{revision}/validate` | ADMIN | NEW AdminSmsFormatControllerTest.adminCanReadOnlyUnpublishedDraftAndDeactivatePublishedRevision | Global ADMIN target; owner USER N/A |
-| `POST /api/v1/admin/staff` | ADMIN | StaffProvisioningControllerTest.activationIsSingleUseAndDisableThenEnableDoesNotResurrectSessions | NOT_APPLICABLE — global ADMIN operation |
-| `POST /api/v1/admin/staff/{id}/activation` | ADMIN | NEW StaffProvisioningControllerTest.adminReissuesOnlyPendingStaffActivationAndOldCredentialCannotActivate | NEW rejects active STAFF and USER IDs; pending staff allowed |
+| `POST /api/v1/admin/staff` | ADMIN | StaffProvisioningControllerTest.onlyAdminCreatesStaff | NOT_APPLICABLE — global ADMIN operation |
 | `POST /api/v1/advice/{id}/rating` | USER | AdviceDeliveryControllerTest.publishesCanonicalRulesAndReconcilesOneRating | Same test rejects foreign advice ID |
 | `POST /api/v1/auth/consent/accept` | Consent | MeControllerTest.recoveryIsRestrictedSingleUseAndRequiresFreshLogin | expiredGrantIsRejectedAndRestrictedDeletionRetainsPasswordCheck; competingAcceptanceConsumesOneGrantAndRecordsOneConsent |
 | `POST /api/v1/auth/consent/delete` | Consent | MeControllerTest.expiredGrantIsRejectedAndRestrictedDeletionRetainsPasswordCheck | RestrictedConsentAuthorizationTest.normalRolesAndInvalidCredentialsCannotUseRecoveryEndpoints |
@@ -165,7 +164,6 @@ A referenced feature test demonstrates the described scenario, not all input var
 | `POST /api/v1/auth/logout` | Protocol | AuthControllerTest.logoutRevokesRefreshToken | EndpointAuthTest.authEndpointsArePublic; unknown refresh is idempotent |
 | `POST /api/v1/auth/refresh` | Protocol | AuthControllerTest.refreshGivesNewPairAndOldTokenCannotBeReused | expiredRefreshTokenCannotIssueNewTokens; disabledAccountCannotRefresh |
 | `POST /api/v1/auth/register` | Protocol | AuthControllerTest.registerOk | registerDuplicateEmailGives409; registerUnder18Gives400; registerWeakPasswordGives400 |
-| `POST /api/v1/auth/staff/activate` | Protocol | StaffProvisioningControllerTest.activationIsSingleUseAndDisableThenEnableDoesNotResurrectSessions | NEW replacement binding and former credential rejection |
 | `POST /api/v1/bills` | USER | BillControllerTest.createGetUpdateDelete | Body category: VERIFIED by BillControllerTest.categoryReferencesAreCallerScopedOnCreateAndUpdate |
 | `POST /api/v1/bills/{id}/paid` | USER | BillControllerTest.paidIsPerMonthAndNextMonthStartsUnpaid | Md05FinancialPrivacyTest.foreignFinancialIdsAreRejectedWithoutChangingEitherUser |
 | `POST /api/v1/budgets` | USER | BudgetControllerTest.createListUpdateDelete | body: BudgetControllerTest.categoryReferencesAreCallerScopedOnCreateAndUpdate (both methods) |
@@ -279,3 +277,5 @@ On disposable MySQL, SupportTicketControllerTest.characterizesRetirementByPropos
 ### T59.4 — exact hosted review evidence
 
 PR #33 at `5251b1a46852438a02960e2557d0256ea66f00ec` on upstream `5948f1dbe75bff114801465ad4f14234c1dabf8f` passed [hosted API CI](https://github.com/SEVINTINE7/FINORA/actions/runs/45973464721/job/140419302365): 522 tests run, 0 failures/errors, 1 intentional skip. The runtime discovery printed `T52_RUNTIME total=109 protected=101 auth=8` and the GET/POST `/api/v1/admin/admins` and PATCH `/api/v1/admin/admins/{id}` routes. `EndpointAuthTest` 7/7 and `AdminAccountControllerTest` 6/6 passed. D64 adds two public reset routes in PR #34's separate tree (111/101/10). These inventories are revision-specific; T60 is not implemented at this baseline. No parent task or independent review is closed by this record.
+
+T72 (2026-11-28): `POST /api/v1/admin/staff/{id}/activation` and `POST /api/v1/auth/staff/activate` were removed; `StaffProvisioningControllerTest.retiredActivationRoutesAreGone` checks both answer 404, and `RestrictedConsentAuthorizationTest` no longer lists the public activation route.
