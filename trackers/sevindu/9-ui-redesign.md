@@ -160,11 +160,15 @@ Builds on the T58 Material 3 foundation (theme, colours, fonts, bottom navigatio
 
 ### T71 · Admin screens · `UX-11`
 **Lead:** Sevindu · **Support:** Sahan (review) · **Depends on:** T62 · **Touches:** `and:ui/admin/`, `res:layout/`
-- [ ] T71.1 Mockups of Admin home and Admin directory (users, staff, admins) approved by Sevindu
-- [ ] T71.2 Admin home (function tiles) and Admin directory (search, status chips, enable/disable/promote with confirm dialogs)
-- [ ] T71.3 Screenshots approved
+- [x] T71.1 Mockups of Admin home and Admin directory (users, staff, admins) approved by Sevindu (self-approved under D73)
+- [x] T71.2 Admin home (function tiles) and Admin directory (search, status chips, enable/disable/promote with confirm dialogs)
+- [x] T71.3 Screenshots approved (self-approved under D73; final review by Sevindu and Sahan after the redesign)
 
 **Handoff notes:**
+- T71.1 (2026-11-28): four boards (Admin home, Users, Admins, Default categories) in the "T71 · Admin screens" row of https://claude.ai/artifact/HSXdxkzAczzeM2Q1WS7X14.
+- T71.2: `res:layout/panel_admin_home.xml` + `AdminHomeActivity` (navy header with five count tiles + retry, People/App content/Account rows via `SettingsRows`, rule 4 note). `AdminDirectoryActivity` now uses `activity_staff_list` (new optional search row) and the T70 `ui/support/StaffCards` (made public) with Active/Disabled chips (`SupportRows` gains DISABLED); create admin / add category are the floating button; dialogs, API calls and validation unchanged. Actions go one per line above 115% font. 18 EN/SI strings.
+- Checks: 199 unit tests, lint 4 = baseline. `T71ScreenshotTest` (arg finoraT71Shots; throwaway local ADMIN session, made-up rows, no API, no adb reverse) EN/SI light+dark, EN/SI 130% pass (72 PNGs). `UserJourneyTest` admin steps updated (category rows by card description, TalkBack check focuses the row) but not run: needs the disposable ADMIN fixture (`finoraAdminFixture`).
+- Leftovers: native Sinhala read; Sinhala search hint is cut at 130% (full text for TalkBack); "Manage staff access" still opens `StaffAccessActivity` until T72 retires it.
 
 ---
 

@@ -832,4 +832,23 @@
     <string name="staff_format_title">ආකෘතියක් පරීක්ෂා කරන්න</string>
     <string name="staff_format_note">මෙම දුරකථනයේ පමණක් ක්‍රියා කරයි. සාදාගත් පණිවිඩ භාවිත කරන්න: සැබෑ පාරිභෝගික SMS කිසිවිටෙක අලවන්න එපා.</string>
     <string name="staff_format_result">ප්‍රතිඵලය</string>
+    <!-- T71 Admin home and directory -->
+    <string name="admin_home_title">පරිපාලනය</string>
+    <string name="admin_home_subtitle">ගිණුම්, කාණ්ඩ සහ SMS ආකෘති</string>
+    <string name="admin_count_active">සක්‍රිය පරිශීලකයන්</string>
+    <string name="admin_count_disabled">අක්‍රිය කළ පරිශීලකයන්</string>
+    <string name="admin_count_staff">කාර්ය මණ්ඩලය</string>
+    <string name="admin_count_requests">විවෘත ඉල්ලීම්</string>
+    <string name="admin_count_formats">සක්‍රිය SMS ආකෘති</string>
+    <string name="admin_people">පුද්ගලයන්</string>
+    <string name="admin_content">යෙදුමේ අන්තර්ගතය</string>
+    <string name="admin_users_text">සොයන්න, අක්‍රිය කරන්න, සක්‍රිය කරන්න හෝ කාර්ය මණ්ඩලයට එක් කරන්න</string>
+    <string name="admin_staff_text">කාර්ය මණ්ඩල පිවිසුම සහ ප්‍රවේශය</string>
+    <string name="admin_admins_text">පරිපාලක ගිණුම් සාදන්න, අක්‍රිය කරන්න හෝ සක්‍රිය කරන්න</string>
+    <string name="admin_categories_text">සෑම පරිශීලකයෙකුටම ලැබෙන කාණ්ඩ</string>
+    <string name="admin_diagnostics_text">කියවීමේ දෝෂ සහ බැංකු SMS ආකෘති</string>
+    <string name="admin_privacy_note">පරිපාලකවරු ගිණුම් සහ සැකසුම් කළමනාකරණය කරති. ඔවුන් කිසි විටෙක පරිශීලකයන්ගේ ගනුදෙනු හෝ SMS පණිවිඩ නොදකිති.</string>
+    <string name="admin_users_note">සෑම වෙනසක්ම තහවුරු කිරීමට ඔබෙන් අසයි. පරිශීලකයෙකු කාර්ය මණ්ඩලයට එක් කිරීමෙන් ඔවුන්ගේ මූල්‍ය දත්ත මැකේ.</string>
+    <string name="admin_admins_note">නව පරිපාලකයා ඔබ සකසන විද්‍යුත් තැපැල් ලිපිනය සහ මුරපදය සමඟ පිවිසෙයි. පරිපාලකයෙකු අක්‍රිය කිරීමට පෙර තහවුරු කිරීමට ඔබෙන් අසයි.</string>
+    <string name="admin_categories_note">පෙරනිමි කාණ්ඩ සෑම පරිශීලකයෙකුටම ඉංග්‍රීසි සහ සිංහල භාෂාවෙන් පෙනේ. එකක් ඉවත් කළත් පැරණි වාර්තා රැකේ.</string>
 </resources>

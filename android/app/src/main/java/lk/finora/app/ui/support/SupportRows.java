@@ -31,13 +31,14 @@ public final class SupportRows {
             case "CLOSED" -> R.string.support_closed;
             case "DRAFT" -> R.string.support_draft_state;
             case "ACTIVE" -> R.string.support_active;
+            case "DISABLED" -> R.string.admin_inactive;
             case "RETIRED" -> R.string.support_retired;
             case "ACKNOWLEDGED" -> R.string.sms_diagnostic_acknowledged;
             default -> R.string.sms_diagnostic_unknown;
         };
     }
 
-    /** Open: green info mark; Active: green tick; In progress, Draft, Acknowledged: amber clock; Retired: grey archive;
+    /** Open: green info mark; Active: green tick; In progress, Draft, Acknowledged: amber clock; Retired: grey archive; Disabled (T71): grey pause;
      *  Closed and others: grey tick. */
     public static void status(TextView chip, String key) {
         Context context = chip.getContext();
@@ -59,6 +60,11 @@ public final class SupportRows {
                 surface = R.color.finora_warn_fill;
                 ink = R.color.finora_warn_ink;
                 icon = R.drawable.finora_ic_clock;
+            }
+            case "DISABLED" -> {
+                surface = R.color.finora_neutral_surface;
+                ink = R.color.finora_ink;
+                icon = R.drawable.finora_ic_pause;
             }
             case "RETIRED" -> {
                 surface = R.color.finora_neutral_surface;

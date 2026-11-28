@@ -280,9 +280,16 @@ public class UserJourneyTest {
                     var root = automation.getRootInActiveWindow();
                     assertNotNull(root);
                     assertEquals(app.getPackageName(), root.getPackageName().toString());
+                    // T71: the entries are rows; focus the clickable row that holds the label.
                     var node = root.findAccessibilityNodeInfosByText(label).stream()
-                            .filter(item -> item.isVisibleToUser() && item.isClickable() && item.getText() != null
+                            .filter(item -> item.isVisibleToUser() && item.getText() != null
                                     && label.equalsIgnoreCase(item.getText().toString()))
+                            .map(item -> {
+                                var target = item;
+                                while (target != null && !target.isClickable()) target = target.getParent();
+                                return target;
+                            })
+                            .filter(java.util.Objects::nonNull)
                             .findFirst().orElseThrow();
                     if (node.isAccessibilityFocused()) {
                         node.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS);
@@ -1131,18 +1138,19 @@ public class UserJourneyTest {
             typeFixture(onView(withHint(R.string.admin_category_name_en)).inRoot(isDialog()), name);
             typeFixture(onView(withHint(R.string.admin_category_name_si)).inRoot(isDialog()), sinhala);
             confirm();
+            // T71: each default category is a card whose header reads this summary.
             String row = name + " · " + sinhala + " · " + app.getString(R.string.support_active);
-            awaitText(row);
+            await(By.desc(row));
             onView(withContentDescription(app.getString(R.string.records_edit) + ". " + row))
                     .perform(reveal(), activateControl());
             typeFixture(onView(withHint(R.string.admin_category_name_en)).inRoot(isDialog()), name + " edited");
             confirm();
             row = name + " edited · " + sinhala + " · " + app.getString(R.string.support_active);
-            awaitText(row);
+            await(By.desc(row));
             onView(withContentDescription(app.getString(R.string.records_remove) + ". " + row))
                     .perform(reveal(), activateControl());
             confirm();
-            assertTrue(device.wait(Until.gone(By.text(row)), UI_TIMEOUT_MS));
+            assertTrue(device.wait(Until.gone(By.desc(row)), UI_TIMEOUT_MS));
             pressBack();
             awaitActivity(lk.finora.app.ui.admin.AdminHomeActivity.class);
             clickText(R.string.sms_diagnostic_admin);

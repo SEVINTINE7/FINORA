@@ -835,4 +835,23 @@
     <string name="staff_format_title">Test a format</string>
     <string name="staff_format_note">Runs only on this phone. Use made-up messages: never paste a real customer SMS.</string>
     <string name="staff_format_result">Result</string>
+    <!-- T71 Admin home and directory -->
+    <string name="admin_home_title">Administration</string>
+    <string name="admin_home_subtitle">Accounts, categories and SMS formats</string>
+    <string name="admin_count_active">Active users</string>
+    <string name="admin_count_disabled">Disabled users</string>
+    <string name="admin_count_staff">Staff</string>
+    <string name="admin_count_requests">Open requests</string>
+    <string name="admin_count_formats">Active SMS formats</string>
+    <string name="admin_people">People</string>
+    <string name="admin_content">App content</string>
+    <string name="admin_users_text">Search, disable, enable or make staff</string>
+    <string name="admin_staff_text">Staff sign-in and access</string>
+    <string name="admin_admins_text">Create, disable or enable admin accounts</string>
+    <string name="admin_categories_text">Categories every user starts with</string>
+    <string name="admin_diagnostics_text">Parser failures and bank SMS formats</string>
+    <string name="admin_privacy_note">Admins manage accounts and settings. They never see users’ transactions or SMS messages.</string>
+    <string name="admin_users_note">Every change asks you to confirm. Making a user staff deletes their financial data.</string>
+    <string name="admin_admins_note">A new admin signs in with the email and password you set. Disabling an admin asks you to confirm.</string>
+    <string name="admin_categories_note">Default categories appear for every user, in English and Sinhala. Removing one keeps past records.</string>
 </resources>

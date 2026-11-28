@@ -1,16 +1,18 @@
 package lk.finora.app.ui.admin;
 
 import android.os.Bundle;
-import android.widget.Button;
+import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.view.ViewCompat;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
+import com.google.android.material.textfield.TextInputLayout;
 import java.util.List;
 import lk.finora.app.R;
-import lk.finora.app.databinding.ActivityFinoraScreenBinding;
+import lk.finora.app.ui.CategoryIcons;
 import lk.finora.app.ui.ScreenControls;
 import lk.finora.app.data.repo.AccountRepository;
 import lk.finora.app.data.repo.AdminDirectoryRepository;
@@ -18,7 +20,13 @@ import lk.finora.app.data.repo.AdminDirectoryRepository.Category;
 import lk.finora.app.data.repo.AdminDirectoryRepository.User;
 import lk.finora.app.ui.SecureActivity;
 import lk.finora.app.ui.accounts.AccountListViewModel.Work;
+import lk.finora.app.ui.support.StaffCards;
 
+/**
+ * T71 Admin directory: users (search), admins (Create admin button) or default categories (Add button) as cards with
+ * an icon + word status chip. Every change still goes through a confirm dialog. Each card's header reads
+ * "name · email/Sinhala name · status" to TalkBack, and each action reads "action. name · …".
+ */
 public final class AdminDirectoryActivity extends SecureActivity {
     static final String CATEGORIES = "categories";
     static final String ADMINS = "admins";
@@ -28,8 +36,9 @@ public final class AdminDirectoryActivity extends SecureActivity {
             R.string.admin_reason_support, R.string.admin_reason_restored};
     private Work work;
     private AdminDirectoryRepository repository;
-    private LinearLayout rows;
+    private StaffCards cards;
     private EditText search;
+    private ExtendedFloatingActionButton add;
     private AlertDialog dialog;
     private boolean categories;
     private boolean admins;
@@ -48,22 +57,34 @@ public final class AdminDirectoryActivity extends SecureActivity {
         });
         if (!work.isCurrent()) { finish(); return; }
         repository = new AdminDirectoryRepository(work.requests);
-        var binding = ActivityFinoraScreenBinding.inflate(getLayoutInflater());
-        var page = binding.screenPage;
-        var heading = ScreenControls.text(this);
-        heading.setText(admins ? R.string.admin_manage_admins
-                : categories ? R.string.admin_default_categories : R.string.admin_manage_users);
-        ViewCompat.setAccessibilityHeading(heading, true);
-        page.addView(heading);
+        setContentView(R.layout.activity_staff_list);
+        cards = new StaffCards(this);
+        int heading = admins ? R.string.admin_manage_admins
+                : categories ? R.string.admin_default_categories : R.string.admin_manage_users;
+        int note = admins ? R.string.admin_admins_note
+                : categories ? R.string.admin_categories_note : R.string.admin_users_note;
+        StaffCards.frame(this, heading, getString(note), categories ? R.drawable.finora_ic_info : R.drawable.finora_ic_shield);
+        setTitle(heading);
+        findViewById(R.id.staff_list_reload).setOnClickListener(view -> load());
+        findViewById(R.id.staff_list_retry).setOnClickListener(view -> load());
+        add = findViewById(R.id.staff_list_fab);
         if (!categories && !admins) {
-            search = field(R.string.admin_user_search, state == null ? "" : state.getString(QUERY, ""));
-            search.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(120)});
-            ScreenControls.addField(page, search);
-            button(page, R.string.admin_search, null, this::load);
+            findViewById(R.id.staff_list_search_row).setVisibility(View.VISIBLE);
+            ((TextInputLayout) findViewById(R.id.staff_list_search_box)).setHint(R.string.admin_user_search);
+            search = findViewById(R.id.staff_list_search);
+            search.setText(state == null ? "" : state.getString(QUERY, ""));
+            search.setOnEditorActionListener((view, action, event) -> {
+                if (action != EditorInfo.IME_ACTION_SEARCH) return false;
+                load();
+                return true;
+            });
+            MaterialButton go = findViewById(R.id.staff_list_search_go);
+            go.setText(R.string.admin_search);
+            go.setOnClickListener(view -> load());
+        } else {
+            add.setText(admins ? R.string.admin_create_admin : R.string.records_add);
+            add.setOnClickListener(view -> { if (admins) createAdmin(); else editCategory(null); });
         }
-        rows = column();
-        page.addView(rows);
-        setContentView(binding.getRoot());
         work.changes.observe(this, ignored -> render());
     }
 
@@ -89,49 +110,80 @@ public final class AdminDirectoryActivity extends SecureActivity {
     }
 
     private void render() {
-        rows.removeAllViews();
         if (!work.isCurrent()) {
             if (dialog != null) dialog.dismiss();
             finish();
             return;
         }
-        if (work.busy()) { label(getString(R.string.records_loading)); return; }
-        if (work.error != 0) {
-            label(getString(work.error));
-            button(rows, R.string.records_retry, null, this::load);
-            return;
+        cards.clear();
+        boolean busy = work.busy();
+        StaffCards.status(this, busy, work.error, 0);
+        boolean ready = !busy && work.error == 0;
+        add.setVisibility(ready && (admins || categories) ? View.VISIBLE : View.GONE);
+        if (!ready) return;
+        if (admins) renderAdmins();
+        else if (categories) renderCategories();
+        else renderUsers();
+    }
+
+    private void renderAdmins() {
+        if (adminRows.isEmpty()) cards.line(getString(R.string.records_empty));
+        for (var admin : adminRows) {
+            boolean enabled = admin.enabled();
+            String summary = admin.fullName() + " · " + admin.email() + " · "
+                    + getString(enabled ? R.string.support_active : R.string.admin_inactive);
+            View card = cards.card(R.drawable.finora_ic_shield, enabled ? StaffCards.Tone.ACCENT : StaffCards.Tone.NEUTRAL,
+                    admin.fullName(), admin.email(), summary);
+            StaffCards.chip(card, enabled ? "ACTIVE" : "DISABLED");
+            int action = enabled ? R.string.admin_disable_user : R.string.admin_enable_user;
+            cards.action(card, action, enabled ? R.drawable.finora_ic_pause : R.drawable.finora_ic_check, !enabled,
+                    summary, () -> changeAdmin(admin, action));
         }
-        if (admins) {
-            button(rows, R.string.admin_create_admin, null, this::createAdmin);
-            if (adminRows.isEmpty()) label(getString(R.string.records_empty));
-            for (var admin : adminRows) {
-                String summary = admin.fullName() + " · " + admin.email() + " · "
-                        + getString(admin.enabled() ? R.string.support_active : R.string.admin_inactive);
-                label(summary);
-                int action = admin.enabled() ? R.string.admin_disable_user : R.string.admin_enable_user;
-                button(rows, action, summary, () -> changeAdmin(admin, action));
-            }
-        } else if (categories) {
-            button(rows, R.string.records_add, null, () -> editCategory(null));
-            if (defaults.isEmpty()) label(getString(R.string.records_empty));
+    }
+
+    private void renderUsers() {
+        if (users.isEmpty()) cards.line(getString(R.string.records_empty));
+        for (var user : users) {
+            boolean active = "ACTIVE".equals(user.status());
+            String summary = user.name() + " · " + user.email() + " · "
+                    + getString(active ? R.string.support_active : R.string.admin_inactive);
+            View card = cards.card(R.drawable.finora_ic_person, active ? StaffCards.Tone.ACCENT : StaffCards.Tone.NEUTRAL,
+                    user.name(), user.email(), summary);
+            StaffCards.chip(card, active ? "ACTIVE" : "DISABLED");
+            if (largeText()) StaffCards.stack(card);
+            int action = active ? R.string.admin_disable_user : R.string.admin_enable_user;
+            cards.action(card, action, active ? R.drawable.finora_ic_pause : R.drawable.finora_ic_check, !active,
+                    summary, () -> confirmStatus(user, action, active));
+            if (active) cards.action(card, R.string.admin_make_staff, R.drawable.finora_ic_key, false, summary,
+                    () -> confirmPromotion(user));
+        }
+    }
+
+    /** Active defaults first, each with Edit and Remove; removed ones below without actions (D55 keeps the row). */
+    private void renderCategories() {
+        if (defaults.isEmpty()) { cards.line(getString(R.string.records_empty)); return; }
+        for (boolean active : new boolean[]{true, false}) {
+            boolean headed = false;
             for (var category : defaults) {
+                if (category.active() != active) continue;
+                if (!headed) {
+                    cards.section(getString(active ? R.string.support_active : R.string.admin_inactive));
+                    headed = true;
+                }
+                boolean income = "INCOME".equals(category.kind());
                 String summary = category.name() + " · " + category.nameSi() + " · "
-                        + getString(category.active() ? R.string.support_active : R.string.admin_inactive);
-                label(summary);
-                if (!category.active()) continue;
-                button(rows, R.string.records_edit, summary, () -> editCategory(category));
-                button(rows, R.string.records_remove, summary, () -> confirmRemove(category, summary));
-            }
-        } else {
-            if (users.isEmpty()) label(getString(R.string.records_empty));
-            for (var user : users) {
-                boolean active = "ACTIVE".equals(user.status());
-                String summary = user.name() + " · " + user.email() + " · "
                         + getString(active ? R.string.support_active : R.string.admin_inactive);
-                label(summary);
-                int action = active ? R.string.admin_disable_user : R.string.admin_enable_user;
-                button(rows, action, summary, () -> confirmStatus(user, action, active));
-                if (active) button(rows, R.string.admin_make_staff, summary, () -> confirmPromotion(user));
+                String detail = category.nameSi() + " · "
+                        + getString(income ? R.string.admin_income_kind : R.string.admin_expense_kind);
+                View card = cards.card(CategoryIcons.forCategory(category.name(), income),
+                        active ? StaffCards.Tone.ACCENT : StaffCards.Tone.NEUTRAL, category.name(), detail, summary);
+                StaffCards.chip(card, active ? "ACTIVE" : "DISABLED");
+                if (!active) continue;
+                if (largeText()) StaffCards.stack(card);
+                cards.action(card, R.string.records_edit, R.drawable.finora_ic_edit, false, summary,
+                        () -> editCategory(category));
+                cards.action(card, R.string.records_remove, R.drawable.finora_ic_delete, false, summary,
+                        () -> confirmRemove(category, summary));
             }
         }
     }
@@ -274,6 +326,9 @@ public final class AdminDirectoryActivity extends SecureActivity {
                 .create());
     }
 
+    /** Two actions side by side break words at large font sizes, so they go one per line there. */
+    private boolean largeText() { return getResources().getConfiguration().fontScale > 1.15f; }
+
     private LinearLayout column() {
         var layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -289,20 +344,6 @@ public final class AdminDirectoryActivity extends SecureActivity {
     }
 
     private static String text(EditText field) { return field.getText().toString().trim(); }
-
-    private void label(String value) {
-        var text = ScreenControls.text(this);
-        text.setText(value);
-        rows.addView(text);
-    }
-
-    private void button(LinearLayout parent, int title, String description, Runnable run) {
-        var button = ScreenControls.action(this);
-        button.setText(title);
-        if (description != null) button.setContentDescription(getString(title) + ". " + description);
-        button.setOnClickListener(view -> run.run());
-        parent.addView(button);
-    }
 
     @Override protected void onDestroy() {
         if (dialog != null) dialog.dismiss();

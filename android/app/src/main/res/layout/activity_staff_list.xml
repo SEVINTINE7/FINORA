@@ -73,6 +73,40 @@
                 app:drawableStartCompat="@drawable/finora_ic_shield"
                 app:drawableTint="@color/finora_green" />
 
+            <!-- T71: optional search row (Admin users directory). -->
+            <LinearLayout
+                android:id="@+id/staff_list_search_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/staff_list_search_box"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/staff_list_search"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionSearch"
+                        android:inputType="textEmailAddress"
+                        android:maxLength="120"
+                        android:minHeight="@dimen/finora_touch"
+                        android:singleLine="true" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/staff_list_search_go"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:minHeight="@dimen/finora_touch" />
+            </LinearLayout>
+
             <LinearLayout
                 android:id="@+id/staff_list"
                 android:layout_width="match_parent"

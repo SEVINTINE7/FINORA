@@ -1,72 +1,130 @@
 package lk.finora.app.ui.admin;
 
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.lifecycle.ViewModelProvider;
+
 import lk.finora.app.R;
-import lk.finora.app.ui.ScreenControls;
 import lk.finora.app.data.repo.AccountRepository;
 import lk.finora.app.data.repo.StaffProvisioningRepository;
 import lk.finora.app.data.repo.StaffProvisioningRepository.AdminCounts;
+import lk.finora.app.databinding.PanelAdminHomeBinding;
 import lk.finora.app.ui.accounts.AccountListViewModel.Work;
 import lk.finora.app.ui.auth.ProtectedHomeActivity;
+import lk.finora.app.ui.settings.SettingsRows;
+import lk.finora.app.ui.staff.StaffAccessActivity;
+import lk.finora.app.ui.support.DiagnosticQueueActivity;
+import lk.finora.app.util.LocaleHelper;
 
+/**
+ * T71 Admin home: the five ADMIN counts in a navy header, then People rows (users, staff access, admins), App content
+ * rows (default categories, SMS diagnostics and formats), Account rows (Language, Sign out) and the rule 4 note.
+ */
 public final class AdminHomeActivity extends ProtectedHomeActivity {
     private Work countsWork;
     private AdminCounts counts;
+    private View language;
+    private Button logout;
+
     @Override protected String requiredRole() { return "ADMIN"; }
     @Override protected int titleResource() { return R.string.home_admin; }
     @Override protected boolean showPlaceholder() { return false; }
 
-    @Override protected void addNavigation(android.widget.LinearLayout layout, android.widget.TextView title,
-            android.os.Bundle state) {
-        var actions = new android.widget.LinearLayout(this);
-        actions.setOrientation(android.widget.LinearLayout.VERTICAL);
-        var scroll = new android.widget.ScrollView(this);
-        scroll.addView(actions);
-        layout.addView(scroll, new android.widget.LinearLayout.LayoutParams(-1, 0, 1));
-        addDirectory(actions, R.string.admin_manage_users, false);
-        var admins = ScreenControls.homeAction(this);
-        admins.setText(R.string.admin_manage_admins);
-        admins.setOnClickListener(view -> startActivity(new android.content.Intent(this, AdminDirectoryActivity.class)
-                .putExtra(AdminDirectoryActivity.ADMINS, true)));
-        actions.addView(admins);
-        addDirectory(actions, R.string.admin_default_categories, true);
-        var diagnostics = ScreenControls.homeAction(this);
-        diagnostics.setText(R.string.sms_diagnostic_admin);
-        diagnostics.setOnClickListener(view -> startActivity(new android.content.Intent(this,
-                lk.finora.app.ui.support.DiagnosticQueueActivity.class)));
-        actions.addView(diagnostics);
-        var staff = ScreenControls.homeAction(this);
-        staff.setText(R.string.staff_manage);
-        staff.setOnClickListener(view -> {
-            var screen = lk.finora.app.ui.staff.StaffAccessActivity.class;
-            startActivity(new android.content.Intent(this, screen)
-                    .putExtra(lk.finora.app.ui.staff.StaffAccessActivity.ADMINISTRATION, true));
-        });
-        actions.addView(staff);
-        var summary = new android.widget.TextView(this);
-        summary.setTextColor(getColor(R.color.finora_on_navy));
-        summary.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        layout.addView(summary, 1);
-        countsWork = new Work(AccountRepository.ProtectedRequests.currentAdmin(), () -> counts = null);
-        var retry = ScreenControls.homeAction(this);
-        retry.setText(R.string.records_retry);
-        retry.setOnClickListener(view -> loadCounts());
-        actions.addView(retry);
-        countsWork.changes.observe(this, ignored -> {
-            retry.setVisibility(countsWork.error == 0 ? android.view.View.GONE : android.view.View.VISIBLE);
-            if (!countsWork.isCurrent()) summary.setText("");
-            else if (countsWork.busy()) summary.setText(R.string.records_loading);
-            else if (countsWork.error != 0) summary.setText(countsWork.error);
-            else if (counts != null) summary.setText(getString(R.string.admin_stats_counts, counts.activeUsers(),
-                    counts.disabledUsers(), counts.staff(), counts.openTickets(), counts.activeFormats()));
-        });
+    @Override protected void placeAccountControls(LinearLayout layout, View language, Button logout) {
+        // The Account rows trigger the shell's language picker and sign-out button.
+        this.language = language;
+        this.logout = logout;
     }
 
-    private void addDirectory(android.widget.LinearLayout layout, int label, boolean categories) {
-        var button = ScreenControls.homeAction(this);
-        button.setText(label);
-        button.setOnClickListener(view -> startActivity(new android.content.Intent(this, AdminDirectoryActivity.class)
-                .putExtra(AdminDirectoryActivity.CATEGORIES, categories)));
-        layout.addView(button);
+    @Override protected void addNavigation(LinearLayout layout, TextView title, Bundle state) {
+        getWindow().setBackgroundDrawableResource(R.drawable.finora_staff_window);
+        WindowCompat.getInsetsController(getWindow(), layout)
+                .setAppearanceLightNavigationBars(getResources().getBoolean(R.bool.finora_light_bars));
+        layout.setPadding(0, 0, 0, 0);
+        layout.setBackground(null);
+        title.setVisibility(View.GONE);
+        setTitle(R.string.home_admin);
+
+        var home = PanelAdminHomeBinding.inflate(getLayoutInflater(), layout, false);
+        layout.addView(home.getRoot(), new LinearLayout.LayoutParams(-1, 0, 1));
+        for (View heading : new View[]{home.adminTitle, home.adminPeopleHeading, home.adminContentHeading,
+                home.adminAccountHeading}) {
+            ViewCompat.setAccessibilityHeading(heading, true);
+        }
+
+        View users = home.adminUsers.getRoot();
+        View staff = home.adminStaff.getRoot();
+        View admins = home.adminAdmins.getRoot();
+        View categories = home.adminCategories.getRoot();
+        View diagnostics = home.adminDiagnostics.getRoot();
+        View languageRow = home.adminLanguage.getRoot();
+        View signOut = home.adminSignOut.getRoot();
+        SettingsRows.bind(users, R.drawable.finora_ic_person, R.string.admin_manage_users,
+                R.string.admin_users_text, SettingsRows.Tone.ACCENT);
+        SettingsRows.bind(staff, R.drawable.finora_ic_key, R.string.staff_manage,
+                R.string.admin_staff_text, SettingsRows.Tone.ACCENT);
+        SettingsRows.bind(admins, R.drawable.finora_ic_shield, R.string.admin_manage_admins,
+                R.string.admin_admins_text, SettingsRows.Tone.ACCENT);
+        SettingsRows.bind(categories, R.drawable.finora_ic_cat_other, R.string.admin_default_categories,
+                R.string.admin_categories_text, SettingsRows.Tone.ACCENT);
+        SettingsRows.bind(diagnostics, R.drawable.finora_ic_trend, R.string.sms_diagnostic_admin,
+                R.string.admin_diagnostics_text, SettingsRows.Tone.ACCENT);
+        SettingsRows.bind(languageRow, R.drawable.finora_ic_language, R.string.language_selector,
+                0, SettingsRows.Tone.NEUTRAL);
+        SettingsRows.bind(signOut, R.drawable.finora_ic_sign_out, R.string.sign_out, 0, SettingsRows.Tone.DANGER);
+
+        users.setOnClickListener(view -> openDirectory(false, false));
+        admins.setOnClickListener(view -> openDirectory(true, false));
+        categories.setOnClickListener(view -> openDirectory(false, true));
+        staff.setOnClickListener(view -> startActivity(new Intent(this, StaffAccessActivity.class)
+                .putExtra(StaffAccessActivity.ADMINISTRATION, true)));
+        diagnostics.setOnClickListener(view -> startActivity(new Intent(this, DiagnosticQueueActivity.class)));
+        languageRow.setOnClickListener(view -> { if (language != null) language.performClick(); });
+        signOut.setOnClickListener(view -> { if (logout != null) logout.performClick(); });
+
+        var languageState = new ViewModelProvider(this).get(LocaleHelper.ProfileLanguage.class);
+        languageState.state().observe(this, selection -> {
+            SettingsRows.subtitle(languageRow, getString(selection.busy ? R.string.language_syncing
+                    : "SI".equals(selection.language) ? R.string.language_sinhala : R.string.language_english));
+            SettingsRows.enable(languageRow, !selection.busy);
+        });
+
+        countsWork = new Work(AccountRepository.ProtectedRequests.currentAdmin(), () -> counts = null);
+        home.adminCountsRetry.setOnClickListener(view -> loadCounts());
+        countsWork.changes.observe(this, ignored -> renderCounts(home));
+    }
+
+    private void openDirectory(boolean admins, boolean categories) {
+        startActivity(new Intent(this, AdminDirectoryActivity.class)
+                .putExtra(AdminDirectoryActivity.ADMINS, admins)
+                .putExtra(AdminDirectoryActivity.CATEGORIES, categories));
+    }
+
+    private void renderCounts(PanelAdminHomeBinding home) {
+        boolean current = countsWork.isCurrent();
+        boolean busy = countsWork.busy();
+        int error = current && !busy ? countsWork.error : 0;
+        AdminCounts known = current && !busy && error == 0 ? counts : null;
+        String none = getString(R.string.staff_count_none);
+        TextView[] tiles = {home.adminCountActive, home.adminCountDisabled, home.adminCountStaff,
+                home.adminCountRequests, home.adminCountFormats};
+        Long[] values = known == null ? null : new Long[]{known.activeUsers(), known.disabledUsers(), known.staff(),
+                known.openTickets(), known.activeFormats()};
+        for (int index = 0; index < tiles.length; index++) {
+            tiles[index].setText(values == null ? none : String.valueOf(values[index]));
+        }
+        home.adminCounts.setContentDescription(known != null ? getString(R.string.admin_stats_counts,
+                known.activeUsers(), known.disabledUsers(), known.staff(), known.openTickets(), known.activeFormats())
+                : getString(busy ? R.string.records_loading : R.string.admin_home_subtitle));
+        home.adminCountsProblem.setVisibility(error != 0 ? View.VISIBLE : View.GONE);
+        if (error != 0) home.adminCountsState.setText(error);
     }
 
     @Override protected void onResume() { super.onResume(); loadCounts(); }
