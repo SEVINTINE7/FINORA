@@ -59,16 +59,16 @@ abstract class JsonHttpLlmClient implements LlmClient {
 
     @Override
     public Result generate(FactSheet facts, List<AdviceItem> eligibleActions) {
-        return generate(facts, eligibleActions, 2);
+        return generate(facts, eligibleActions, 2, timeout);
     }
 
     final Result generateOnce(FactSheet facts, List<AdviceItem> eligibleActions) {
-        return generate(facts, eligibleActions, 1);
+        return generate(facts, eligibleActions, 1, Duration.ofSeconds(60));
     }
 
-    private Result generate(FactSheet facts, List<AdviceItem> eligibleActions, int sendLimit) {
+    private Result generate(FactSheet facts, List<AdviceItem> eligibleActions, int sendLimit, Duration requestTimeout) {
         if (!configured()) return Result.failed(Failure.UNCONFIGURED);
-        return send(payload(AiPrompt.user(facts, eligibleActions, mapper)), sendLimit);
+        return send(payload(AiPrompt.user(facts, eligibleActions, mapper)), sendLimit, requestTimeout);
     }
 
     @Override
@@ -77,27 +77,27 @@ abstract class JsonHttpLlmClient implements LlmClient {
         String system = "Choose one eligible coaching emphasis. Return exactly a JSON object with one "
                 + "string field named focus. Do not supply prose, amounts, warnings or any other properties.";
         String user = mapper.writeValueAsString(Map.of("eligibleFocus", eligibleFocus));
-        return send(payload(user, system), 1);
+        return send(payload(user, system), 1, timeout);
     }
 
     private boolean configured() {
         return key != null && !key.isBlank() && model != null && !model.isBlank();
     }
 
-    private Result send(Map<String, Object> payload, int limit) {
+    private Result send(Map<String, Object> payload, int limit, Duration requestTimeout) {
         if (http.followRedirects() != null && http.followRedirects() != HttpClient.Redirect.NEVER)
             throw new IllegalArgumentException("Provider redirects are prohibited");
         String body = mapper.writeValueAsString(payload);
         for (int attempt = 0; attempt < limit; attempt++) {
             String requestId = UUID.randomUUID().toString();
             long start = System.nanoTime();
-            HttpRequest request = HttpRequest.newBuilder(endpoint).timeout(timeout)
+            HttpRequest request = HttpRequest.newBuilder(endpoint).timeout(requestTimeout)
                     .header("Content-Type", "application/json")
                     .header("Accept-Encoding", "identity")
                     .header(authHeader(), authValue(key))
                     .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8)).build();
             try {
-                HttpResponse<String> response = http.send(request, boundedBody(start + timeout.toNanos()));
+                HttpResponse<String> response = http.send(request, boundedBody(start + requestTimeout.toNanos()));
                 int status = response.statusCode();
                 if (status != 200) {
                     log(requestId, start, "HTTP_" + status, null, null);
