@@ -59,8 +59,16 @@ abstract class JsonHttpLlmClient implements LlmClient {
 
     @Override
     public Result generate(FactSheet facts, List<AdviceItem> eligibleActions) {
+        return generate(facts, eligibleActions, 2);
+    }
+
+    final Result generateOnce(FactSheet facts, List<AdviceItem> eligibleActions) {
+        return generate(facts, eligibleActions, 1);
+    }
+
+    private Result generate(FactSheet facts, List<AdviceItem> eligibleActions, int sendLimit) {
         if (!configured()) return Result.failed(Failure.UNCONFIGURED);
-        return send(payload(AiPrompt.user(facts, eligibleActions, mapper)), 2);
+        return send(payload(AiPrompt.user(facts, eligibleActions, mapper)), sendLimit);
     }
 
     @Override
