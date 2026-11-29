@@ -33,7 +33,9 @@ import lk.finora.app.ui.help.FaqActivity;
 import lk.finora.app.ui.history.HistoryActivity;
 import lk.finora.app.ui.insights.InsightsActivity;
 import lk.finora.app.ui.planning.PlanningActivity;
+import lk.finora.app.databinding.PanelInsightsBinding;
 import lk.finora.app.databinding.PanelMoreBinding;
+import lk.finora.app.databinding.PanelPlanBinding;
 import lk.finora.app.ui.settings.ProfileViewModel;
 import lk.finora.app.ui.settings.SettingsActivity;
 import lk.finora.app.ui.settings.SettingsRows;
@@ -62,20 +64,8 @@ public final class MainActivity extends ProtectedHomeActivity {
     @Override
     protected void addNavigation(LinearLayout layout, TextView title, Bundle state) {
         View moreActions = bindMore();
-        LinearLayout planActions = new LinearLayout(this);
-        planActions.setOrientation(LinearLayout.VERTICAL);
-        addMoreAction(planActions, R.string.budget_list_title, BudgetListActivity.class);
-        addMoreAction(planActions, R.string.bill_list_title, BillListActivity.class);
-        addMoreAction(planActions, R.string.goal_list_title, GoalListActivity.class);
-        addMoreAction(planActions, R.string.planning_guide, PlanningActivity.class);
-        Button simulation = new Button(this);
-        simulation.setText(R.string.planning_simulator);
-        simulation.setOnClickListener(view -> startActivity(PlanningActivity.simulation(this)));
-        planActions.addView(simulation, new LinearLayout.LayoutParams(-1, -2));
-        LinearLayout insightActions = new LinearLayout(this);
-        insightActions.setOrientation(LinearLayout.VERTICAL);
-        addMoreAction(insightActions, R.string.insight_open, InsightsActivity.class);
-        addFocusableRoute(insightActions, R.string.advice_title, AdviceActivity.class);
+        View planActions = bindPlan();
+        View insightActions = bindInsights();
 
         // T34.5: alert channel + push token (no-op until Firebase is configured, D57)
         lk.finora.app.notifications.AlertNotifications.createChannel(this);
@@ -246,18 +236,43 @@ public final class MainActivity extends ProtectedHomeActivity {
         row.setOnClickListener(view -> startActivity(new Intent(this, screen)));
     }
 
-    private void addMoreAction(LinearLayout actions, int label, Class<?> screen) {
-        Button button = new Button(this);
-        button.setText(label);
-        button.setOnClickListener(view -> startActivity(new Intent(this, screen)));
-        actions.addView(button, new LinearLayout.LayoutParams(-1, -2));
+    /** T75 Plan tab: grouped rows in the More-tab style; each row opens the same screen as the old button. */
+    private View bindPlan() {
+        var plan = PanelPlanBinding.inflate(getLayoutInflater());
+        headings(plan.planLimitsHeading, plan.planSavingHeading, plan.planToolsHeading);
+        SettingsRows.bind(plan.planBudgets.getRoot(), R.drawable.finora_ic_wallet, R.string.budget_list_title,
+                R.string.plan_budgets_text, SettingsRows.Tone.ACCENT);
+        SettingsRows.bind(plan.planBills.getRoot(), R.drawable.finora_ic_bill, R.string.bill_list_title,
+                R.string.plan_bills_text, SettingsRows.Tone.ACCENT);
+        SettingsRows.bind(plan.planGoals.getRoot(), R.drawable.finora_ic_target, R.string.goal_list_title,
+                R.string.plan_goals_text, SettingsRows.Tone.ACCENT);
+        SettingsRows.bind(plan.planGuide.getRoot(), R.drawable.finora_ic_calendar, R.string.planning_guide,
+                R.string.plan_guide_text, SettingsRows.Tone.ACCENT);
+        SettingsRows.bind(plan.planSimulator.getRoot(), R.drawable.finora_ic_trend, R.string.planning_simulator,
+                R.string.plan_simulator_text, SettingsRows.Tone.ACCENT);
+        open(plan.planBudgets.getRoot(), BudgetListActivity.class);
+        open(plan.planBills.getRoot(), BillListActivity.class);
+        open(plan.planGoals.getRoot(), GoalListActivity.class);
+        open(plan.planGuide.getRoot(), PlanningActivity.class);
+        plan.planSimulator.getRoot().setOnClickListener(view -> startActivity(PlanningActivity.simulation(this)));
+        return plan.getRoot();
     }
 
-    private void addFocusableRoute(LinearLayout actions, int label, Class<?> screen) {
-        Button button = new Button(this);
-        button.setText(label);
-        bindFocusReturningRoute(button, label, screen);
-        actions.addView(button, new LinearLayout.LayoutParams(-1, -2));
+    /** T75 Insights tab: Insights and Advice rows; Advice keeps its focus-returning route. */
+    private View bindInsights() {
+        var insights = PanelInsightsBinding.inflate(getLayoutInflater());
+        headings(insights.insightsTabMoneyHeading, insights.insightsTabAdviceHeading);
+        SettingsRows.bind(insights.insightsTabOpen.getRoot(), R.drawable.finora_nav_insights, R.string.insight_open,
+                R.string.insights_open_text, SettingsRows.Tone.ACCENT);
+        SettingsRows.bind(insights.insightsTabAdvice.getRoot(), R.drawable.finora_ic_star, R.string.advice_title,
+                R.string.insights_advice_text, SettingsRows.Tone.ACCENT);
+        open(insights.insightsTabOpen.getRoot(), InsightsActivity.class);
+        bindFocusReturningRoute(insights.insightsTabAdvice.getRoot(), R.string.advice_title, AdviceActivity.class);
+        return insights.getRoot();
+    }
+
+    private static void headings(TextView... headings) {
+        for (TextView heading : headings) androidx.core.view.ViewCompat.setAccessibilityHeading(heading, true);
     }
 
     @Override

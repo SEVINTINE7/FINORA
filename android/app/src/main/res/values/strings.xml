@@ -699,6 +699,19 @@
     <string name="more_help_text">Answers to common questions</string>
     <string name="more_support_text">Ask the FINORA team for help</string>
     <string name="more_settings_text">Profile, alerts, privacy and data</string>
+    <!-- T75 Plan and Insights tab landing pages -->
+    <string name="plan_limits">Spending limits</string>
+    <string name="plan_saving">Saving</string>
+    <string name="plan_tools">Planning tools</string>
+    <string name="plan_budgets_text">Monthly limits for each category</string>
+    <string name="plan_bills_text">Regular bills and due dates</string>
+    <string name="plan_goals_text">Save towards what matters to you</string>
+    <string name="plan_guide_text">How much you can spend each day</string>
+    <string name="plan_simulator_text">See how a change moves your goal date</string>
+    <string name="insights_money">Your money</string>
+    <string name="insights_advice_group">Advice</string>
+    <string name="insights_open_text">Your 0–100 score and spending patterns</string>
+    <string name="insights_advice_text">Checked tips for this month</string>
     <string name="profile_unknown">Your profile</string>
     <string name="profile_open_settings">%1$s. Open settings</string>
     <string name="settings_profile">Profile</string>

@@ -1,4 +1,4 @@
-# Sevindu 9 — Screen-by-screen UI redesign (T62–T71, T73, T74)
+# Sevindu 9 — Screen-by-screen UI redesign (T62–T71, T73–T75)
 Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`. Decisions D61, D65, D67.
 
 Builds on the T58 Material 3 foundation (theme, colours, fonts, bottom navigation). T58 stays Sahan's task. This job replaces the remaining code-built, default-widget layouts screen by screen with the approved D65 design. The colours stay unchanged. The Login screen is out of scope.
@@ -200,3 +200,19 @@ New requirement from Sevindu on 2026-11-28 (D72): a signed-in USER cannot change
 - [ ] T74.5 `docs/api-contract.md` updated; unit + Espresso tests; screenshots approved
 
 **Handoff notes:**
+
+---
+
+### T75 · Plan and Insights tab landing pages · `UX-14`
+**Lead:** Sevindu · **Support:** Sahan (review) · **Depends on:** T62 · **Touches:** `and:ui/main/MainActivity`, `res:layout/`, `res:values*/`, Plan/Insights instrumented tests
+Found on 2026-11-29 when Sevindu tested the signed release: T63/T64/T66 redesigned the screens behind the Plan and Insights tabs, and T68 only the More tab, so both tab landing pages were still the old stack of plain buttons. Sevindu asked for the landing pages only (D73: no per-step approval).
+- [ ] T75.1 Mockups of the Plan tab and Insights tab — drawn (boards PlanTab/InsightsTab, row "T75 · Plan and Insights tabs") but not yet published to https://claude.ai/artifact/HSXdxkzAczzeM2Q1WS7X14
+- [x] T75.2 Plan tab as grouped rows like More: Spending limits (Budgets, Bills), Saving (Savings goals), Planning tools (Daily spending guide, Goal simulation)
+- [x] T75.3 Insights tab as grouped rows: Your money (Spending insights and health score), Advice (Monthly advice, keeps its focus-returning route)
+- [x] T75.4 Screenshots — 12 PNGs (Plan + Insights × EN/SI light+dark, EN/SI 130%), self-approved under D73
+
+**Handoff notes:**
+- 2026-11-29: `res:layout/panel_plan.xml`, `panel_insights.xml` (rows reuse `item_import_link` + `SettingsRows`, headings marked for TalkBack); `MainActivity.bindPlan()/bindInsights()` replace the code-built buttons; every row opens the same screen as before. 13 new EN/SI strings (`plan_*`, `insights_*`); Sinhala needs a native read.
+- Tests that looked for plain buttons now use `SettingsRowMatchers.control` (EvaluationJourneys, D58GoalPicker, PerformancePilot); UserJourney already did. These journeys need their fixtures and were not run.
+- Checks: 204 unit tests, assembleV1Debug + androidTest compile, lint 4 = baseline. New guarded `T75ScreenshotTest` (args `finoraIsolatedEmulator`, `finoraT75Shots`; throwaway token, launches intercepted, no API) passed 6/6 on Pixel_8 (EN/SI × light/dark, EN/SI 130%): rows, subtitles, 48dp, headings, target screens.
+- Leftover: at 130% Sinhala the bottom-bar label "විශ්ලේෂණ" wraps to two lines (shell, pre-existing).

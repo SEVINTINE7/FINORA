@@ -5,7 +5,6 @@ import static androidx.test.espresso.Espresso.pressBack;
 import static androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom;
 import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
-import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -96,13 +95,13 @@ public class EvaluationJourneysTest {
         await(device, By.text(lk.finora.app.ui.transactions.TransactionRows.day(app, "2026-11-30",
                 java.time.LocalDate.now(java.time.ZoneId.of("Asia/Colombo")))), profile + " Records November row");
         tab(R.string.plan_tab);
-        activate(withText(R.string.budget_list_title));
+        activate(SettingsRowMatchers.control(R.string.budget_list_title));
         await(device, By.textContains("Shopping"), profile + " Shopping budget");
         pressBack();
-        activate(withText(R.string.bill_list_title));
+        activate(SettingsRowMatchers.control(R.string.bill_list_title));
         await(device, By.textContains("SYNTHETIC " + profile + " recurring bill"), profile + " bill");
         pressBack();
-        activate(withText(R.string.goal_list_title));
+        activate(SettingsRowMatchers.control(R.string.goal_list_title));
         String goal = "SYNTHETIC " + profile + " goal";
         await(device, By.text(goal), profile + " goal");
         activate(withContentDescription(org.hamcrest.Matchers.startsWith(goal + ". ")));
@@ -115,10 +114,10 @@ public class EvaluationJourneysTest {
         pressBack();
         pressBack();
         tab(R.string.insights_tab);
-        activate(withText(R.string.insight_open));
+        activate(SettingsRowMatchers.control(R.string.insight_open));
         await(device, By.textContains("out of 100"), profile + " score");
         pressBack();
-        activate(withText(R.string.advice_title));
+        activate(SettingsRowMatchers.control(R.string.advice_title));
         await(device, By.text(app.getString(R.string.advice_rules)), profile + " rule advice");
         pressBack();
     }

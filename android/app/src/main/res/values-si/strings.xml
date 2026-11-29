@@ -697,6 +697,19 @@
     <string name="more_help_text">නිතර අසන ප්‍රශ්නවලට පිළිතුරු</string>
     <string name="more_support_text">FINORA කණ්ඩායමෙන් උදව් ඉල්ලන්න</string>
     <string name="more_settings_text">පැතිකඩ, ඇඟවීම්, පෞද්ගලිකත්වය සහ දත්ත</string>
+    <!-- T75 Plan and Insights tab landing pages -->
+    <string name="plan_limits">වියදම් සීමා</string>
+    <string name="plan_saving">ඉතිරි කිරීම</string>
+    <string name="plan_tools">සැලසුම් මෙවලම්</string>
+    <string name="plan_budgets_text">එක් එක් වර්ගයට මාසික සීමා</string>
+    <string name="plan_bills_text">නිතිපතා බිල්පත් සහ ගෙවිය යුතු දින</string>
+    <string name="plan_goals_text">ඔබට වැදගත් දේ සඳහා ඉතිරි කරන්න</string>
+    <string name="plan_guide_text">දිනකට වියදම් කළ හැකි මුදල</string>
+    <string name="plan_simulator_text">වෙනසක් ඔබේ ඉලක්ක දිනයට බලපාන ආකාරය බලන්න</string>
+    <string name="insights_money">ඔබේ මුදල්</string>
+    <string name="insights_advice_group">උපදෙස්</string>
+    <string name="insights_open_text">ඔබේ 0–100 ලකුණ සහ වියදම් රටා</string>
+    <string name="insights_advice_text">මේ මාසය සඳහා පරීක්ෂා කළ උපදෙස්</string>
     <string name="profile_unknown">ඔබේ පැතිකඩ</string>
     <string name="profile_open_settings">%1$s. සැකසුම් විවෘත කරන්න</string>
     <string name="settings_profile">පැතිකඩ</string>

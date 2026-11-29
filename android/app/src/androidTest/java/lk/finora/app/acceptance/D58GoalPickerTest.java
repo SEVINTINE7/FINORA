@@ -76,7 +76,7 @@ public class D58GoalPickerTest {
                 enterCredentials("worker", workerPassword);
                 await(device, By.desc("විශ්ලේෂණ"), "Sinhala profile insights tab");
                 tab(R.string.insights_tab);
-                activate(withText(R.string.advice_title));
+                activate(SettingsRowMatchers.control(R.string.advice_title));
                 scrollTo(device, By.text("ඉලක්කයක් නැත (සාමාන්‍ය උපදෙස්)"), "Sinhala general-advice control");
                 scrollTo(device, By.text("ඔබේ ඉලක්කය සඳහා සැලැස්ම"), "Sinhala goal heading");
                 return;
@@ -115,7 +115,7 @@ public class D58GoalPickerTest {
     private static void openAdvice(UiDevice device, String profile, String password) {
         signIn(device, profile, password);
         tab(R.string.insights_tab);
-        activate(withText(R.string.advice_title));
+        activate(SettingsRowMatchers.control(R.string.advice_title));
     }
 
     private static void exerciseGoals(Context app, UiDevice device, String password) {

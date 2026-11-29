@@ -4,7 +4,6 @@ import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.Espresso.pressBack;
 import static androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
-import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -135,7 +134,7 @@ public class PerformancePilotTest {
                     sample(app, route, traceCheck ? "trace-check" : n <= 5 ? "warmup" : "warm", n <= 5 ? n : n - 5,
                             started -> onView(route == Route.HOME || route == Route.RECORDS
                                     ? withId(route.button)
-                                    : org.hamcrest.Matchers.allOf(withText(route.button), isAssignableFrom(android.widget.Button.class))).perform(act(view -> { started.run(); view.performClick(); })));
+                                    : SettingsRowMatchers.control(route.button)).perform(act(view -> { started.run(); view.performClick(); })));
                     if (route.destination != MainActivity.class) pressBack();
                 }
             }
