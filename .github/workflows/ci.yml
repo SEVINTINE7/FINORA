@@ -37,6 +37,29 @@ jobs:
           java-version: '17'
           cache: maven
       - run: chmod +x mvnw
+      - name: Configure verified MySQL TLS fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          tls="$RUNNER_TEMP/finora-mysql-tls"
+          mkdir -p "$tls"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=FINORA CI CA' -addext 'basicConstraints=critical,CA:TRUE' -keyout "$tls/ca-key.pem" -out "$tls/ca.pem"
+          openssl req -new -newkey rsa:2048 -nodes -subj '/CN=127.0.0.1' -keyout "$tls/server-key.pem" -out "$tls/server.csr"
+          printf 'subjectAltName=IP:127.0.0.1\nextendedKeyUsage=serverAuth\n' > "$tls/server.ext"
+          openssl x509 -req -in "$tls/server.csr" -CA "$tls/ca.pem" -CAkey "$tls/ca-key.pem" -CAcreateserial -days 1 -extfile "$tls/server.ext" -out "$tls/server.pem"
+          container="${{ job.services.mysql.id }}"
+          docker cp "$container:/var/lib/mysql/ca.pem" "$tls/wrong-ca.pem"
+          docker exec "$container" mkdir -p /tmp/finora-tls
+          for file in ca.pem server.pem server-key.pem; do
+            docker cp "$tls/$file" "$container:/tmp/finora-tls/$file"
+          done
+          docker exec -u 0 "$container" chown -R mysql:mysql /tmp/finora-tls
+          docker exec -u 0 "$container" chmod 700 /tmp/finora-tls
+          docker exec -u 0 "$container" chmod 644 /tmp/finora-tls/ca.pem /tmp/finora-tls/server.pem
+          docker exec -u 0 "$container" chmod 600 /tmp/finora-tls/server-key.pem
+          docker exec "$container" mysql -uroot -proot -e "SET GLOBAL ssl_ca='/tmp/finora-tls/ca.pem'; SET GLOBAL ssl_cert='/tmp/finora-tls/server.pem'; SET GLOBAL ssl_key='/tmp/finora-tls/server-key.pem'; ALTER INSTANCE RELOAD TLS; SET GLOBAL require_secure_transport=ON;"
+          echo "TEST_DB_URL=jdbc:mariadb://127.0.0.1:3306/finora_test?sslMode=verify-full&serverSslCert=$tls/ca.pem&connectionTimeZone=UTC" >> "$GITHUB_ENV"
+          echo "FINORA_TEST_TLS_WRONG_CA=$tls/wrong-ca.pem" >> "$GITHUB_ENV"
       # T50.2/T50.3: tests on MySQL 8 + JaCoCo report; fails below 70% line coverage on services
       - run: ./mvnw -B verify
       - name: T54 dry evaluation and strict-stop preflight
