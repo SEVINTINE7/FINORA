@@ -10,6 +10,12 @@ Date: 2026-11-25
 - Harness: T54ProviderEvaluationIT.
 - Harness SHA-256: 78096E12FBF59DE9EE1E413F36DBF9732732FFBFC376AB5CDFA5CABCE2AE9424.
 
+## D58 dry-run regression on 29 November main
+
+The pre-D58 fixture oracle stopped on the worker's four newly eligible coaching sections. The repair verifies the explicit section list for each fixture, checks each fact's declared unit and keeps every required section in the cent-mismatch response. The regression runs the dry method explicitly in API CI.
+
+Java 17 and disposable loopback MySQL 8 reported six passing fixture oracles, 10 accepted simulated replies, 20 exact canonical fallbacks, two zero-call controls and zero live HTTP attempts. The original finance inputs and thresholds are preserved. The [bounded live plan](#release-gates-and-invocation) still requires separate authorization.
+
 ## Execution 22: dry-run results
 
 - Financial fixture oracles: 6/6 PASS.

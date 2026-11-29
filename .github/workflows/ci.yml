@@ -39,6 +39,11 @@ jobs:
       - run: chmod +x mvnw
       # T50.2/T50.3: tests on MySQL 8 + JaCoCo report; fails below 70% line coverage on services
       - run: ./mvnw -B verify
+      - name: T54 synthetic advice evaluation
+        run: ./mvnw -B '-Dtest=T54ProviderEvaluationIT#dryEvaluation' test
+        env:
+          FINORA_T54_APPROVED: 'false'
+          FINORA_LLM_ENABLED: 'false'
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v4

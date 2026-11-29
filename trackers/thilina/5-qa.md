@@ -71,7 +71,7 @@ The [27 November checklist](../../docs/security-checklist.md) reconciles T53.2 o
 - [ ] Pass-rate report from actual runs saved
 
 **Handoff notes:**
-- Final QA: T29 remains in review. The bounded synthetic provider plan requires exact account, model, quota and call-budget authorization. The prior Gemini 503 left nine candidates unexecuted and yielded no numeric pass rate.
+- Final QA: The [D58 dry regression](../../docs/t54-provider-evaluation.md#d58-dry-run-regression-on-29-november-main) passed 6/6 oracles, 10 simulated acceptances, 20 exact fallbacks and two zero-call controls. T29 review and exact live account, model, quota and call-budget authorization remain open.
 - T54.1 uses the [six hand-calculated user-month oracles](../../docs/t54-financial-fixtures.md) and the retained 6/6 dry evaluation. The focus-goal study and live provider acceptance remain separate.
 - 2026-11-24 reconciliation: PR #11 retains FinancialJourneyTest and six financial fixture oracles. Historical focused 8/8 and verify 265/265. Mocked evidence only. Live acceptance remains open.
 - 2026-11-22 audit: recovered T27-T29 branch contains mocked client/verifier/fallback tests; historical 253-test result is branch-specific and was not rerun here. Real LLM pass-rate testing remains unauthorized; T29 acceptance blocks T54 completion. Do not report mocked results as real pass rates.

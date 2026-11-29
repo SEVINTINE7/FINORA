@@ -118,11 +118,11 @@ class T54ProviderEvaluationIT extends IntegrationTest {
 
     private record Fixture(String name, Session user, FactSheet facts, List<AdviceItem> eligible) {}
     private static final List<String> ROWS = List.of(
-        "worker,50000,30000,15000,1000,7500,79,45,4,2.50,1500,BUILD_EMERGENCY_BUFFER|SAVE_WITHIN_AVAILABLE_HEADROOM",
-        "small-saver,40000,38000,1600,400,0,50,30.60,2,0,0,BUILD_EMERGENCY_BUFFER",
-        "unemployed,0,10000,0,0,0,NULL,NULL,NULL,0,NULL,REVIEW_SPENDING_DEFICIT|BUILD_EMERGENCY_BUFFER",
-        "break-even,100000,60000,40000,0,30000,49,27,0,5,0,BUILD_EMERGENCY_BUFFER",
-        "cent-rounding,10000.01,5000.01,4000,499.99,1250,88,45,10,2.50,0.01,BUILD_EMERGENCY_BUFFER|SAVE_WITHIN_AVAILABLE_HEADROOM",
+        "worker,50000,30000,15000,1000,7500,79,45,4,2.50,1500,CUT_WANTS|NEEDS_BEHAVIOUR|SPENDING_PATTERN|SALARY_PLAN|BUILD_EMERGENCY_BUFFER|SAVE_WITHIN_AVAILABLE_HEADROOM",
+        "small-saver,40000,38000,1600,400,0,50,30.60,2,0,0,CUT_WANTS|NEEDS_BEHAVIOUR|SPENDING_PATTERN|SALARY_PLAN|BUILD_EMERGENCY_BUFFER",
+        "unemployed,0,10000,0,0,0,NULL,NULL,NULL,0,NULL,SPENDING_PATTERN|REVIEW_SPENDING_DEFICIT|BUILD_EMERGENCY_BUFFER",
+        "break-even,100000,60000,40000,0,30000,49,27,0,5,0,CUT_WANTS|NEEDS_BEHAVIOUR|SPENDING_PATTERN|SALARY_PLAN|BUILD_EMERGENCY_BUFFER",
+        "cent-rounding,10000.01,5000.01,4000,499.99,1250,88,45,10,2.50,0.01,CUT_WANTS|NEEDS_BEHAVIOUR|SPENDING_PATTERN|SALARY_PLAN|BUILD_EMERGENCY_BUFFER|SAVE_WITHIN_AVAILABLE_HEADROOM",
         "no-records,0,0,0,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL");
 
     private List<Fixture> fixtures() throws Exception {
@@ -162,11 +162,12 @@ class T54ProviderEvaluationIT extends IntegrationTest {
         if (affordable == null) assertThat(facts.facts()).doesNotContainKey(FactKey.AFFORDABLE_SAVINGS);
         else assertThat(facts.facts().get(FactKey.AFFORDABLE_SAVINGS)).isEqualByComparingTo(affordable);
         var eligible = rules.forMonth(l.user().id(), MONTH);
-        assertThat(eligible.stream().map(a -> a.actionId()).toList())
+        assertThat(eligible.stream().map(AdviceItem::actionId).toList()).as("eligible actions for %s", name)
                 .containsExactlyElementsOf(actions == null ? List.of() : List.of(actions.split("\\|")));
         for (var item : eligible) for (var number : item.numbers()) {
             assertThat(number.value()).isEqualByComparingTo(facts.facts().get(number.factKey()));
-            assertThat(number.unit()).isEqualTo("LKR"); assertThat(number.period()).isEqualTo(MONTH);
+            assertThat(number.unit()).isEqualTo(number.factKey().unit());
+            assertThat(number.period()).isEqualTo(MONTH);
         }
         String payload = AiPrompt.user(facts, eligible, jsonMapper);
         assertThat(payload).doesNotContain("PRIVATE_JOURNEY", "999999.99", l.user().token(), "accountId", "userId", "merchant", "email");
@@ -246,11 +247,14 @@ class T54ProviderEvaluationIT extends IntegrationTest {
             public Result generate(FactSheet facts,List<AdviceItem> eligible) {
                 if (scenario.equals("TRANSPORT_FAILURE")) return Result.failed(Failure.TIMEOUT);
                 if (scenario.equals("EXACT")) return Result.received(json(Map.of("advice",eligible)));
-                var item=eligible.get(0); var n=item.numbers().get(0);
-                var altered=new AdviceItem(item.actionId(),item.text(),List.of(new AdviceItem.NumberFact(n.factKey(),n.value().add(new BigDecimal("0.01")),n.unit(),n.period())));
-                // Retain number cardinality so the rejection is a true value mismatch.
-                var nums=new ArrayList<>(item.numbers()); nums.set(0,altered.numbers().get(0));
-                return Result.received(json(Map.of("advice",List.of(new AdviceItem(item.actionId(),item.text(),nums)))));
+                var item = eligible.get(0);
+                var firstNumber = item.numbers().get(0);
+                var numbers = new ArrayList<>(item.numbers());
+                numbers.set(0, new AdviceItem.NumberFact(firstNumber.factKey(),
+                        firstNumber.value().add(new BigDecimal("0.01")), firstNumber.unit(), firstNumber.period()));
+                var reply = new ArrayList<>(eligible);
+                reply.set(0, new AdviceItem(item.actionId(), item.text(), numbers));
+                return Result.received(json(Map.of("advice", reply)));
             }
         };
     }

@@ -4,7 +4,7 @@
 
 Gitleaks 8.30.0 scanned 404 commits reachable from upstream `14b29740f21506826cb183d420708dde909a11bc` with full redaction and Git text conversion disabled. Exit 1 reported eight generic-key matches. Source review classified all eight as synthetic test inputs or assertions in STAFF provisioning, Android acceptance, password reset and data-rights tests. There were no suppressions. The scan covers Git patches and excludes binary document contents.
 
-T53.1 still requires deployed log redaction and retention evidence. T53.3 still requires a usable OWASP advisory data source and triage of remaining build-tool advisories. The local staging harness, including certificate and hostname checks, and the SUS scoring tools passed 11/11 Python tests using the existing OpenSSL installation.
+T53.1 still requires deployed log redaction and retention evidence. OWASP Dependency-Check 13.0.0 ran against a copy of the retained database with updates disabled and exited 1 with `NoDataException: No documents exist`. T53.3 still requires a usable advisory data source and triage of remaining build-tool advisories. The local staging harness, including certificate and hostname checks, and the SUS scoring tools passed 11/11 Python tests using the existing OpenSSL installation.
 
 ## 27 November 2026 — D59 staging
 
