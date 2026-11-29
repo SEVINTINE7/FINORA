@@ -424,7 +424,7 @@ class T54ProviderEvaluationIT extends IntegrationTest {
         assertEquals("true",System.getenv("FINORA_T54_APPROVED"),"Separate recorded T54 approval required");
         assertEquals("10",System.getenv("FINORA_T54_HTTP_LIMIT"));
         assertEquals("false", System.getenv("FINORA_LLM_ENABLED"));
-        assertTrue(required("TEST_DB_URL").matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]+/finora_test"));
+        assertTrue(required("TEST_DB_URL").matches("jdbc:mariadb://127\\.0\\.0\\.1:[0-9]+/finora_test"));
         assertTrue(Boolean.getBoolean("jdk.httpclient.disableRetryConnect"));
         assertEquals("false", System.getProperty("jdk.httpclient.enableAllMethodRetry"));
         assertEquals("openai/gpt-oss-120b",required("FINORA_LLM_GROQ_MODEL"));

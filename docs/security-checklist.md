@@ -132,3 +132,61 @@ See [Execution 33 security evidence](t53-local-security-evidence.md#execution-33
 ### PR #39 integrated candidate follow-up
 
 The unsigned D59 V1 Release passed vital lint and the scoped static package checks in the [integrated acceptance evidence](acceptance.md#integrated-acceptance-follow-up). This adds no authenticated signed-release or deployed evidence. The D59 operator’s signed invalid-login check and earlier anonymous trusted-HTTPS probe remain the observed deployed scope. No staging requests, external provider calls, SMTP sends or physical-device operations were made for this follow-up.
+
+## T53.3 MariaDB Connector/J 3.5.11 candidate
+
+Candidate base is PR #45 at b7ec521. The runtime driver is
+org.mariadb.jdbc:mariadb-java-client:3.5.11. MariaDB lists this release as GA and
+documents MySQL server and Java 17 compatibility
+([compatibility](https://mariadb.com/docs/connectors/mariadb-connector-j/about-mariadb-connector-j),
+[release list](https://mariadb.org/connector-java/all-releases/)).
+Flyway 12.4.0 retains its MySQL module and identifies MySQL 8.0 correctly.
+
+All four exported JSON columns use explicit utf8mb4 text conversion with their
+existing aliases: insights.facts, health_scores.parts, monthly_history.insights,
+and advice.body. Regression coverage checks both owners, Sinhala, Tamil, emoji,
+nested JSON null and top-level JSON null. The four schema columns are NOT NULL.
+Existing export response and owner-isolation assertions remain in place.
+
+Application defaults, CI and isolated runners use the native jdbc:mariadb URL.
+Flyway shares the datasource URL unless explicitly overridden. Deployment
+templates require sslMode=verify-full and connectionTimeZone=UTC. Deployment
+requires a trusted MySQL CA and a certificate identifying the URL host, including
+any separate Flyway URL. JdbcTlsVerificationTest retains actual wrong-CA,
+wrong-hostname and plaintext rejection checks. Its dedicated local fixture
+requires FINORA_TEST_TLS_WRONG_CA and a TEST_DB_URL with an explicit trusted CA.
+Ordinary CI skips this fixture-dependent test.
+
+The isolated MySQL 8.0.46 instance used loopback port 3347 and required secure
+transport. All 26 existing migrations applied successfully in the initial
+candidate run. The unchanged migration files are validated on subsequent runs.
+The initial driver-only run exposed Base64 export output and failed one of 547
+tests. This correction addresses that observed failure.
+
+Retained OWASP evidence applies to the same dependency graph and exact JAR.
+Dependency-Check 13.0.0 ran online with autoUpdate=false, JSON output and the
+existing database. The CVSS 7 gate passed over 144 dependencies with zero
+unsuppressed findings. RetireJS completed using the cached feed. OSS Index was
+unavailable without credentials. Report SHA-256:
+064C0494F472327E68AD8507D21B6D09858A74D9AFEC302D62E987A351B9B97F.
+The NVD last-checked timestamp was 2026-11-29T16:30:03+0530.
+The exact OSV query for 3.5.11 returned HTTP 200 and an empty object.
+
+The Central JAR SHA-256 matches the publisher's checksum:
+42604178B9E57EC08EE0035079961516F086E455D0141F0B22C6EFF29FB2FFF4.
+[Publisher checksums](https://dlm.mariadb.com/Connectors/java/connector-java-3.5.11/sha256sums.txt).
+The export correction changes source and URL configuration while retaining that
+dependency graph, scan settings and suppression file.
+
+Focused export, guard and TLS verification reported 13 tests, zero failures,
+zero errors and one optional fixture skip. The local evaluation script passed
+10 component checks. Logs remain under api/target/t53-export-focused.log and
+api/target/t53-local-harness-check.log in the isolated candidate worktree.
+
+Final Java 17 backend verification passed: 549 tests, 0 failures, 0 errors,
+1 existing optional persistent-fixture skip, BUILD SUCCESS, exit 0.
+Packaging and the existing JaCoCo service coverage gate passed. This run included
+the expanded Unicode export assertion and the live local TLS rejection test.
+Log: api/target/t53-mariadb-final-verify.log. The 27 concurrency tests passed.
+Team approval of this driver candidate and the existing T53 independent review
+and deployed operational evidence remain required.

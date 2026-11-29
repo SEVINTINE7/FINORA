@@ -69,7 +69,9 @@ SQL
   umask 077
   cat > "$ENV_FILE" <<ENV
 # FINORA API secrets (T56.3). Owner finora, mode 400. Never copy into Git.
-DB_URL=jdbc:mysql://127.0.0.1:3306/finora?sslMode=REQUIRED&serverTimezone=UTC
+# Trust the MySQL CA in the JVM or append &serverSslCert=/etc/finora/mysql-ca.pem.
+# The certificate must identify 127.0.0.1. Flyway uses this same verified URL.
+DB_URL=jdbc:mariadb://127.0.0.1:3306/finora?sslMode=verify-full&connectionTimeZone=UTC
 DB_USER=finora_app
 DB_PASS=$APP_PASS
 SPRING_FLYWAY_USER=finora_migrate

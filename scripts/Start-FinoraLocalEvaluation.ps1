@@ -132,7 +132,7 @@ try {
     $identity = 'SELECT @@datadir, DATABASE(), CURRENT_USER()' | & $mysql --no-defaults --protocol=TCP -h 127.0.0.1 -P $DbPort -u $dbUser -B -r -N finora_test
     if ($LASTEXITCODE -or (($identity -replace '\\','/') -notlike "$($data -replace '\\','/')*finora_test*$dbUser@127.0.0.1")) { throw 'Disposable database identity mismatch.' }
     Remove-Item Env:MYSQL_PWD
-    $url = "jdbc:mysql://127.0.0.1:$DbPort/finora_test"
+    $url = "jdbc:mariadb://127.0.0.1:$DbPort/finora_test"
     # Both the application and Flyway must use the instance whose identity was just checked.
     # Credentials stay in this process environment; none are passed as command arguments.
     $env:SPRING_DATASOURCE_URL = $url

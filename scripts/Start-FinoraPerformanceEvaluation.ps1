@@ -103,7 +103,7 @@ try {
         $adminSql | & $mysql --no-defaults --protocol=TCP -h 127.0.0.1 -P $DbPort -u root 2>$null | Out-Null
         if($LASTEXITCODE){throw 'Could not create the disposable schema-scoped migration account.'}
     } finally {$env:MYSQL_PWD=$oldPassword; $adminSql=$null}
-    $url="jdbc:mysql://127.0.0.1:$DbPort/finora_t55_perf"
+    $url="jdbc:mariadb://127.0.0.1:$DbPort/finora_t55_perf"
     $jwt=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
     $old=@{}
     foreach($name in @(Get-ChildItem Env: | Where-Object Name -match '^(SPRING_|FINORA_|DB_|JWT_|GROQ_|GEMINI_|FIREBASE_|GOOGLE_APPLICATION_CREDENTIALS$|JAVA_TOOL_OPTIONS$|JDK_JAVA_OPTIONS$|_JAVA_OPTIONS$)' | ForEach-Object Name)){

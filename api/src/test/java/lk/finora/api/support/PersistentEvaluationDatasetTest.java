@@ -51,6 +51,8 @@ class PersistentEvaluationDatasetTest {
             assertThatThrownBy(() -> PersistentEvaluationDatasetLoader.verifyConnection(connection, target))
                     .isInstanceOf(IllegalStateException.class);
         }
+        when(metadata.getURL()).thenReturn(target.url() + "?user=finora_t55_loader&password=synthetic");
+        PersistentEvaluationDatasetLoader.verifyConnection(connection, target);
         when(metadata.getURL()).thenReturn(target.url());
         when(connection.getCatalog()).thenReturn("finora_test");
         assertThatThrownBy(() -> PersistentEvaluationDatasetLoader.verifyConnection(connection, target))

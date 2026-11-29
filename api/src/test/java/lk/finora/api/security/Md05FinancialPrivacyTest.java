@@ -576,4 +576,50 @@ class Md05FinancialPrivacyTest extends IntegrationTest {
         assertThat(export(other)).isEqualTo(beforeOther);
         System.out.println("T52_AUTHORIZED: 8 response families, foreign staff close denied, both snapshots unchanged");
     }
+    @Test
+    void exportedJsonColumnsPreserveUnicodeAndJsonNullForEachOwner() throws Exception {
+        var staff = createUser(Role.STAFF);
+        entities.flush();
+        seedRemaining(owner, "1.0", 71, staff.getId());
+        seedRemaining(other, "2.0", 82, staff.getId());
+        var fields = Map.of("insights", "facts", "health_scores", "parts",
+                "monthly_history", "insights", "advice", "body");
+        var families = Map.of("insights", "insights", "health_scores", "healthScores",
+                "monthly_history", "history", "advice", "advice");
+        var mapper = new tools.jackson.databind.json.JsonMapper();
+        for (Fixture fixture : List.of(owner, other)) {
+            String content = "{\"text\":\"\u0dc3\u0dd2\u0d82\u0dc4\u0dbd \u0ba4\u0bae\u0bbf\u0bb4\u0bcd \uD83D\uDCB0\",\"missing\":null,\"amount\":500.01,\"owner\":"
+                    + fixture.userId() + "}";
+            for (var field : fields.entrySet()) {
+                jdbc.update("UPDATE " + field.getKey() + " SET " + field.getValue() + " = ? WHERE user_id = ?",
+                        content, fixture.userId());
+            }
+        }
+        for (Fixture fixture : List.of(owner, other)) {
+            JsonNode data = export(fixture).get("data");
+            for (var field : fields.entrySet()) {
+                JsonNode rows = data.get(families.get(field.getKey()));
+                assertThat(rows.size()).isEqualTo(1);
+                JsonNode value = rows.get(0).get(field.getValue());
+                assertThat(value.isString()).isTrue();
+                assertThat(mapper.readTree(value.asString()).get("text").asString())
+                        .isEqualTo("\u0dc3\u0dd2\u0d82\u0dc4\u0dbd \u0ba4\u0bae\u0bbf\u0bb4\u0bcd \uD83D\uDCB0");
+                assertThat(mapper.readTree(value.asString())).isEqualTo(mapper.readTree(
+                        jdbc.queryForObject("SELECT CAST(" + field.getValue()
+                                + " AS CHAR CHARACTER SET utf8mb4) FROM " + field.getKey()
+                                + " WHERE user_id = ?", String.class, fixture.userId())));
+                assertThat(mapper.readTree(value.asString()).get("owner").asLong()).isEqualTo(fixture.userId());
+            }
+        }
+        for (var field : fields.entrySet()) {
+            jdbc.update("UPDATE " + field.getKey() + " SET " + field.getValue() + " = 'null' WHERE user_id = ?",
+                    owner.userId());
+        }
+        JsonNode data = export(owner).get("data");
+        for (var field : fields.entrySet()) {
+            assertThat(data.get(families.get(field.getKey())).get(0).get(field.getValue()).asString())
+                    .isEqualTo("null");
+        }
+    }
+
 }
