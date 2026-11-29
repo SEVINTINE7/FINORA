@@ -6,7 +6,7 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 
 ### T52 · Three-role authorization tests · `ROLE-CR`
 **Lead:** Thilina · **Support:** Sevindu · **Depends on:** T06, T41, T46 · **Touches:** `api-test:security/`
-- [ ] T52.1 Matrix test: every endpoint × {none, USER, other USER, STAFF, ADMIN, disabled} → expected status
+- [x] T52.1 Matrix test: every endpoint × {none, USER, other USER, STAFF, ADMIN, disabled} → expected status
 - [x] T52.2 ID-guessing tests on every `{id}` endpoint
 - [x] T52.3 Confirm Admin/Staff responses never include amounts or transactions
 
@@ -14,7 +14,7 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 - [x] Matrix test green in CI
 
 **Handoff notes:**
-- Final QA: T06/T41/T46 are done. The [D74 inventory delta](../../docs/t52-route-evidence.md#d74-authorization-delta) adds a bearer-exempt route coverage guard. STAFF saved-reply retirement policy and independent acceptance remain open.
+- Final QA: T06/T41/T46 are done. The [D74 inventory delta](../../docs/t52-route-evidence.md#d74-authorization-delta) adds a bearer-exempt route coverage guard. The T52.1 matrix and D49-authorized STAFF catalog retirement behavior now match the API contract and Execution 73; T52 moves to review pending independent human acceptance.
 - 2026-11-24 reconciliation: PR #10 retains FinancialResponsePrivacyTest, four historical focused passes, 19 read and 23 write mappings per privileged role, and unchanged financial rows. Prior combined verify 261/261. T41/T46 remain acceptance dependencies.
 - 2026-11-21 Thilina: Added disabled-account JWT checks for USER, STAFF and ADMIN across discovered protected endpoints. EndpointAuthTest: 6/6 PASS, 0 failures/errors/skips, Java 17 and MySQL 8. Full role matrix, ownership tests, privacy checks and CI confirmation remain pending.
 - 2026-11-22 audit: current T53 verify includes EndpointAuthTest and RoleAccessTest; existing discovery covers implemented endpoints, but does not assert exact error-field privacy. Highest-priority independent follow-up: T52.3 response-field privacy assertions on existing finance endpoints, on a separate T52 branch. T41/T46 and CI acceptance remain blocked; no new T52 tests or completion claimed here.

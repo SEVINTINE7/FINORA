@@ -280,7 +280,13 @@ JaCoCo and packaging passed. Independent CI on this follow-up remains pending.
 
 ### Execution 73 retirement characterization
 
-On disposable MySQL, SupportTicketControllerTest.characterizesRetirementByProposingAndUnrelatedStaffBeforeAndAfterApproval passed all four combinations of proposer/unrelated STAFF and DRAFT/ACTIVE. Initial retirement returned 204. Only state and the generated active-topic column changed. Repeating retirement returned 404 with unchanged contents. Approval of ACTIVE fixtures used a separate reviewer. These observations leave the intended retirement actor/state rule for independent decision.
+On disposable MySQL, SupportTicketControllerTest.characterizesRetirementByProposingAndUnrelatedStaffBeforeAndAfterApproval passed all four combinations of proposer/unrelated STAFF and DRAFT/ACTIVE. Initial retirement returned 204. Only state and the generated active-topic column changed. Repeating retirement returned 404 with unchanged contents. Approval of ACTIVE fixtures used a separate reviewer. The current requirement reconciliation follows; the earlier open-policy statements above describe the pre-Execution-73 checkpoint.
+
+### T52.1 requirement reconciliation — Execution 73
+
+The API contract (§ Staff support) expressly says STAFF can retire a reply-catalog revision. Its separate different-STAFF restriction applies only to approving a DRAFT. D49 authorizes the scoped MD05 backend workflow implementation and technical decisions; no additional retirement restriction or approval requirement is recorded. The implementation exposes the route to STAFF and retires any non-retired revision, returning the existing not-found response for an already retired or missing revision. Execution 73's four passing combinations verify proposer and unrelated STAFF against DRAFT and ACTIVE, including unchanged row contents on repeat refusal. This satisfies the documented actor/state behavior; it does not create a new policy or approval.
+
+The existing endpoint matrix, owner-scoped ID tests and privileged-response allowlists remain the evidence for T52.1–T52.3. Their passing CI evidence is retained above; no duplicate local test run was performed for this tracker reconciliation. T52 is moved to `review`; independent human review is still required before `done`.
 
 ### T59.4 — exact hosted review evidence
 
