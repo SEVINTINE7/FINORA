@@ -100,3 +100,27 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`. Roles 
 - [x] Tests: user sees only own tickets; staff can reply only to claimed tickets; account-number text redacted
 
 **Handoff notes:** D49/D50/D52. The HMD Crest verified Help and STAFF ticket screens, claim and bilingual replies. MySQL verified owner/assignee isolation and removal of bounded labeled account/card lines before persistence, while rejecting unsafe content. A synthetic regression found no identifiers in captured application logs or audit details. Formal dependencies and independent review remain open.
+
+---
+
+### T76 · More bank SMS formats · `ADMIN-05 / FR12`
+**Lead:** Sevindu · **Support:** Sahan (Android parser, D35 owner), Thilina (QA) · **Depends on:** T14, T45 · **Touches:** `android/app/src/main/assets/sms/bank_formats.json`, `and:sms/`, `android/app/src/test/` (parser fixtures), `mig:` (new seed migration), `api:smsformat/`
+**Detail: outline** — expand before coding (per bank: sender ID, alert types, exact markers/delimiters, number and date styles, synthetic fixtures) and show to Sevindu.
+
+Requested by Sevindu on 2026-11-29 (D76) after a pasted HNB alert came back "Needs manual review": Paste SMS (and the D30 debug inbox scan) only knows the three D35 NSB layouts. Banks to add: HNB, BOC, DFCC, People's Bank, Seylan, Sampath, Commercial Bank, NTB, Dialog Finance.
+
+Why it needs an app release, not only an admin change: the app bundles the approved formats and accepts the server's `/api/v1/sms-formats` list only when it is identical to the bundle, or empty (off switch) — `and:ui/sms/RemoteSmsFormats` (`hasSameTemplates`). So every new layout goes into the bundle **and** a matching server seed, then a new APK + server release.
+
+Limits to plan for: the parser takes at most 32 templates in total (`SmsTemplateLoader.MAX_TEMPLATES`, 3 used by NSB → about 3 per bank), 16 sender IDs per template, 64 literal characters per marker/delimiter, 64 KB bundle. Layouts the D32 schema cannot express (new number or date styles, amount before currency, etc.) need parser changes, reviewed by Sahan.
+
+- [ ] T76.1 Outline expanded and approved: per bank the sender ID(s) exactly as the phone shows them, which alert types (card/POS debit, transfer out, money in, ATM), and whether the 32-template limit must be raised (app loader and API validation together)
+- [ ] T76.2 [Sevindu] Redacted real samples, one per alert type per bank: account numbers, balances, names, reference numbers replaced by placeholders, every other character kept exactly. Turned into synthetic fixtures only; real texts are not committed
+  - [ ] HNB · [ ] BOC · [ ] DFCC · [ ] People's Bank · [ ] Seylan · [ ] Sampath · [ ] Commercial Bank · [ ] NTB · [ ] Dialog Finance
+- [ ] T76.3 [AND] Templates in `bank_formats.json` + parser regression tests with synthetic fixtures for every template (match, wrong sender, edited text → manual review); D35 NSB tests stay green
+- [ ] T76.4 [API] Seed migration with byte-identical definitions, active per bank; admin validation (D54) passes the same fixtures; `GET /sms-formats` returns the new bundle
+- [ ] T76.5 Release: deploy the API, build the signed APK, Paste SMS check on a phone for each bank (synthetic or redacted text only); `docs/api-contract.md`/`docs/decisions.md` updated
+
+**Done when**
+- [ ] `./mvnw test` and `./gradlew testV1DebugUnitTest assembleV1Debug lintV1Debug` pass; every bank's fixtures parse to the expected amount/date/type/merchant; unknown text still goes to manual review; no real SMS text in the repo or logs (rule 1)
+
+**Handoff notes:**

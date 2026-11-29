@@ -81,6 +81,7 @@ The [criterion audit](../docs/sahan-final-audit.md) supports **81/84 verified** 
 | T73 | Loading animation for slow screens | Sevindu | Sahan, Thilina | T62 (D67) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | review |
 | T74 | Edit profile and change password | Sevindu | Sahan, Thilina | T68, T61 (D72) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | todo |
 | T75 | Plan and Insights tab landing pages | Sevindu | Sahan | T62 (D73) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | review |
+| T76 | More bank SMS formats | Sevindu | Sahan, Thilina | T14, T45 (D76) | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | todo |
 
 ## Your parts inside other members' tasks
 
