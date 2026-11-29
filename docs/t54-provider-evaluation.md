@@ -263,3 +263,33 @@ is not merged into Execution 30's denominators. No provider call was repeated
 to produce this correction. Provider usage, free quota headroom and billing
 reconciliation remain external account checks and are not inferred from this
 sanitized test report.
+
+### 30 November 2026 - final bounded attempts
+
+| Time | Deadline | Gemini result | Accepted | Failed | Skipped |
+|---|---|---|---|---|---|
+| 00:11 | 15 seconds | TIMEOUT, 15043 ms | 0 | 1 | 9 |
+| 00:32 | 60 seconds | HTTP 503, 8659 ms | 0 | 1 | 9 |
+
+Each run passed six fixture oracles, two zero-call controls,
+canonical rule fallback and global strict-stop enforcement.
+Each attempted one send and exited Maven with status 1.
+No assessable AI replies; numerical accuracy is undefined.
+Groq was not reached. All attempts remain separate measurements.
+
+Previous sanitized evidence SHA-256: 7025B7D55E721635CD9B1B90F5F11FE2791672DC3039FD04A9FFDDB07996166B
+Latest sanitized evidence SHA-256: 147C1BABD1884F0A08F6FF6B00CDA1973F78388F9C51784D1CFAA7695379321B
+
+The 60-second evaluation-only correction at db9a276 passed
+31 local regression tests across two runs and both hosted CI jobs.
+Production retains its 15-second deadline.
+
+All observed live failures delivered canonical RULE advice.
+The operator confirmed the pre-invocation account conditions;
+post-run provider usage and billing remain externally reconciled
+only when separately evidenced.
+
+STOP: All currently authorized attempts are consumed.
+Earlier invocation instructions are historical, not authorization.
+No additional calls without a new decision. Preserve both models.
+T54.2 and final live pass-rate acceptance remain open.

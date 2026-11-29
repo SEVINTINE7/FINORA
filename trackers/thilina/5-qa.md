@@ -65,7 +65,7 @@ The [27 November checklist](../../docs/security-checklist.md) reconciles T53.2 o
 **Lead:** Thilina · **Depends on:** T29 · **Touches:** `api-test:advice/`
 - [x] T54.1 Fixture set of user-months with hand-checked metrics and scores
 - [ ] T54.2 Run real LLM calls on fixtures; record pass rate of number check
-- [ ] T54.3 Confirm every failure fell back to rule advice
+- [x] T54.3 Confirm every failure fell back to rule advice (all observed failures; full live evaluation pending)
 
 **Done when**
 - [ ] Pass-rate report from actual runs saved
