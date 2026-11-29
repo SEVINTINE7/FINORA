@@ -10,6 +10,12 @@ Date: 2026-11-25
 - Harness: T54ProviderEvaluationIT.
 - Harness SHA-256: 78096E12FBF59DE9EE1E413F36DBF9732732FFBFC376AB5CDFA5CABCE2AE9424.
 
+## D58 dry-run regression on 29 November main
+
+The pre-D58 fixture oracle stopped on the worker's four newly eligible coaching sections. The repair verifies the explicit section list for each fixture, checks each fact's declared unit and keeps every required section in the cent-mismatch response. The regression runs the dry method explicitly in API CI.
+
+Java 17 and disposable loopback MySQL 8 reported six passing fixture oracles, 10 accepted simulated replies, 20 exact canonical fallbacks, two zero-call controls and zero live HTTP attempts. The original finance inputs and thresholds are preserved. The [bounded live plan](#release-gates-and-invocation) still requires separate authorization.
+
 ## Execution 22: dry-run results
 
 - Financial fixture oracles: 6/6 PASS.
@@ -32,7 +38,7 @@ The actual advice service pipeline, financial facts,
 strict verifier and rule fallback were exercised.
 No deployed Android or billing acceptance is claimed.
 
-Proposed live evaluation:
+Original proposal, superseded by the single-send plan below:
 
 - Five eligible financial fixtures per provider.
 - One zero-call control per provider.
@@ -112,35 +118,69 @@ No automatic rerun or provider substitution authorized.
 T54 remains open pending genuine live acceptance,
 billing reconciliation and independent review.
 
-## Next bounded live run (prepared, not authorized)
+## Next bounded live run
 
 Execution 24's detached checkout remains at e5f8bbd39433646de3ffd4531e5ef3a99e996bab.
 The strict-stop adapter and harness files still match the recorded SHA-256 values above.
-The merged harness permits provider retries and provider-specific stopping. Use only the
-isolated single-send, global-stop profile for this plan. Before any later live run, verify
-the exact source and toolchain, reconcile the isolated patch with the selected revision,
-and run an offline fake-transport preflight of a first-send failure. Require one send,
-nine skipped candidates, two zero-call controls, and no backup invocation. Keep the
-production retry policy unchanged.
+The current T54 runner uses PR #44's six D58 fixture oracles and the real provider
+adapters through a test-only single-send adapter. The same scheduler drives fake and
+live transport. Its two zero-call controls run before the first scheduled candidate.
+The production generate entry point retains its existing retry limit.
+
+### Offline qualification
+
+| Fake transport scenario | Sends | Accepted | Verifier rejected | Adapter failed | Skipped | Zero-call controls |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Exact replies | 10 | 10 | 0 | 0 | 0 | 2 |
+| First Gemini reply has a cent mismatch | 1 | 0 | 1 | 0 | 9 | 2 |
+| First Gemini send returns 429, returns 503, times out, or has an invalid envelope (each) | 1 | 0 | 0 | 1 | 9 | 2 |
+| Later Groq reply has a cent mismatch | 10 | 9 | 1 | 0 | 0 | 2 |
+
+Every rejected or failed candidate returned the complete canonical rule advice.
+The preflight checked the mock HTTP call count and destinations directly. Both
+no-records controls ran before the first candidate and made zero provider calls.
+Offline Java 17 and disposable loopback MySQL 8.0.46 verification passed 40 tests
+with zero failures, errors or skips. This includes the eight T54 invocations
+and 32 existing provider transport and pipeline tests.
 
 ### Release gates and invocation
 
 1. Record authorization for the exact account, model pair, quota, deadline and maximum
    sends. Reconcile Execution 24's single Gemini 503 against provider usage and billing.
    Confirm remaining free quota and no automatic paid fallback for both accounts.
-2. Use the authorized loopback finora_test instance and Java 17 in the isolated checkout.
-   Verify database name, host, port and instance identity before starting Maven. Run
-   T54ProviderEvaluationIT#dryEvaluation with absent provider keys and require 6/6 oracles,
-   10/10 simulated acceptances, 20/20 fallbacks and 2/2 zero-call controls.
+2. Use the authorized disposable loopback `finora_test` instance and Java 17 in the
+   qualified checkout. Verify database name, host, port and instance identity before
+   starting Maven. With provider keys absent, run
+   `T54ProviderEvaluationIT#dryEvaluation+fakeStrictPreflight` and require six passing
+   oracles, ten simulated acceptances, twenty canonical fallbacks and passing
+   fake-transport cases.
 3. After authorization, inject provider secrets out of band. The historical candidate
    identifiers are gemini-3.8-flash and openai/gpt-oss-120b. Reconfirm both on the approved
    accounts; a mismatch stops the run. Set FINORA_T54_APPROVED=true and
    FINORA_T54_HTTP_LIMIT=10 only for that process. Keep production advice providers disabled
    and preserve the strict harness model checks.
-4. Select only T54ProviderEvaluationIT#liveEvaluation in Maven Surefire. Pass
-   -Djdk.httpclient.disableRetryConnect=true and -Djdk.httpclient.enableAllMethodRetry=false.
-   The verified isolated profile must prohibit redirects, retries and automatic failover.
-   Never run the live method from the ordinary merged checkout.
+4. After all gates pass, run the following once from the repository root in the fresh
+   PowerShell process where Java 17, the verified disposable `TEST_DB_*` settings,
+   and the approved provider credentials were already loaded. Use Maven's verified,
+   populated local cache. The example uses the cache retained by the current QA worktree.
+
+   ```powershell
+   $toolsRoot = 'C:/Users/thili/AppData/Local/Temp/finora-t50-tools'
+   $env:JAVA_HOME = "$toolsRoot/jdk-17.0.21.1+2"
+   $env:FINORA_LLM_ENABLED = 'false'
+   $env:FINORA_LLM_GEMINI_MODEL = 'gemini-3.8-flash'
+   $env:FINORA_LLM_GROQ_MODEL = 'openai/gpt-oss-120b'
+   $env:FINORA_T54_HTTP_LIMIT = '10'
+   $env:FINORA_T54_APPROVED = 'true'
+   $env:JDK_JAVA_OPTIONS = '-Djdk.httpclient.disableRetryConnect=true -Djdk.httpclient.enableAllMethodRetry=false'
+   Set-Location api
+   $repo = Join-Path (Get-Location) 'target/final-qa-m2'
+   & "$toolsRoot/apache-maven-3.10.1/bin/mvn.cmd" -B -o "-Dmaven.repo.local=$repo" '-Dtest=T54ProviderEvaluationIT#liveEvaluation' test
+   ```
+
+   Close the fresh process after preserving the sanitized results. The runner connects
+   directly over HTTPS with redirects disabled and evaluates each candidate using only
+   its scheduled provider. A nonzero test exit can accompany retained partial evidence.
 
 ### Fixed order and stop rules
 

@@ -1,5 +1,13 @@
 # T52 authorization coverage inventory
 
+## D74 authorization delta
+
+Current baseline `14b29740f21506826cb183d420708dde909a11bc` includes PR #42 and D74. T06, T41 and T46 are marked done. D74 removes one protected mapping (`POST /api/v1/admin/staff/{id}/activation`) and one authentication-protocol mapping (`POST /api/v1/auth/staff/activate`). The expected inventory is 110 mappings, with 101 protected and nine auth protocol routes. `EndpointAuthTest` now compares the bearer-exempt methods and paths to the routes covered by the session, password-reset and consent-recovery suites, so a new auth route requires an explicit coverage update.
+
+The focused Java 17 run on disposable loopback MySQL 8 reported `T52_RUNTIME total=110 protected=101 auth=9`. Endpoint authorization passed 7/7, restricted consent 3/3, financial response privacy 4/4, MD05 financial privacy 6/6, STAFF provisioning 7/7, the V26 retirement migration 1/1 and support tickets 8/8.
+
+`StaffProvisioningControllerTest` covers the revised ADMIN-only create flow, password and log privacy, removed routes, disabled sign-in and session revocation. `StaffActivationRetirementMigrationTest` covers the V26 migration. The STAFF saved-reply retirement actor/state decision remains open. D74 governs STAFF account activation.
+
 ## Merged inventory delta — 27 November 2026
 
 The tested PR #39 tree matches merged main `b457d46e61bec0ade0164d26446ea24844943929`. Comparing the complete hosted method-and-path sets from [PR #30](https://github.com/SEVINTINE7/FINORA/actions/runs/45964499693/job/140389834750) and [PR #39](https://github.com/SEVINTINE7/FINORA/actions/runs/46039086735/job/140646145075) found six additions and no removals. The merged inventory is **112 mappings, 102 protected and ten authentication-protocol mappings**.

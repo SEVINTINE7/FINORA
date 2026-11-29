@@ -43,6 +43,12 @@ class EndpointAuthTest extends IntegrationTest {
 
     /** Test-only controllers (support/TestOwnershipController, ApiFoundationTest probes). */
     private static final List<String> TEST_ONLY_PREFIXES = List.of(API + "test/", API + "_probe");
+    // Each bearer-exempt mapping requires an explicit protocol test owner.
+    // AuthControllerTest covers the session routes, PasswordResetControllerTest covers reset,
+    // and RestrictedConsentAuthorizationTest covers consent recovery.
+    private static final List<String> AUTH_PROTOCOL_POST_PATHS = List.of(
+            "register", "login", "refresh", "logout",
+            "password/forgot", "password/reset", "consent/accept", "consent/export", "consent/delete");
 
     /** Lower bound so a broken discovery cannot make this test pass by checking nothing. */
     private static final int MIN_PROTECTED_ENDPOINTS = 40;
@@ -134,6 +140,11 @@ class EndpointAuthTest extends IntegrationTest {
         List<Endpoint> endpoints = protectedEndpoints();
         List<Endpoint> all = apiEndpoints();
         assertThat(all).doesNotHaveDuplicates();
+        assertThat(all).filteredOn(endpoint -> endpoint.pattern().startsWith(API + "auth/"))
+                .as("bearer-exempt protocol mappings with dedicated coverage")
+                .containsExactlyInAnyOrderElementsOf(AUTH_PROTOCOL_POST_PATHS.stream()
+                        .map(path -> new Endpoint(HttpMethod.POST, API + "auth/" + path))
+                        .toList());
         System.out.printf("T52_RUNTIME total=%d protected=%d auth=%d%n",
                 all.size(), endpoints.size(), all.size() - endpoints.size());
         all.stream().map(Endpoint::toString).sorted().forEach(route -> System.out.println("T52_ROUTE " + route));

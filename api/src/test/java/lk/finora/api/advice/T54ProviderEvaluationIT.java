@@ -1,10 +1,17 @@
 package lk.finora.api.advice;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import java.math.BigDecimal;
+import java.net.ProxySelector;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
 import java.time.Duration;
 import java.util.ArrayList;
 import lk.finora.api.advice.ai.AdviceItem;
@@ -17,9 +24,16 @@ import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint;
@@ -32,6 +46,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import lk.finora.api.advice.ai.FactKey;
 import lk.finora.api.advice.ai.LlmClient;
+import lk.finora.api.advice.ai.SingleSendEvaluationClient;
 import lk.finora.api.advice.rules.RuleAdviceService;
 import lk.finora.api.advice.verify.AdviceVerifier;
 import lk.finora.api.advice.verify.VerificationSink;
@@ -41,6 +56,7 @@ import tools.jackson.databind.JsonNode;
 
 /** Explicit T54 experiment. IT suffix excludes ordinary Surefire discovery. */
 @AutoConfigureMockMvc(print = MockMvcPrint.NONE)
+@ExtendWith(OutputCaptureExtension.class)
 class T54ProviderEvaluationIT extends IntegrationTest {
     private static final String MONTH = "2026-11";
     @Autowired private JdbcTemplate jdbc;
@@ -118,11 +134,11 @@ class T54ProviderEvaluationIT extends IntegrationTest {
 
     private record Fixture(String name, Session user, FactSheet facts, List<AdviceItem> eligible) {}
     private static final List<String> ROWS = List.of(
-        "worker,50000,30000,15000,1000,7500,79,45,4,2.50,1500,BUILD_EMERGENCY_BUFFER|SAVE_WITHIN_AVAILABLE_HEADROOM",
-        "small-saver,40000,38000,1600,400,0,50,30.60,2,0,0,BUILD_EMERGENCY_BUFFER",
-        "unemployed,0,10000,0,0,0,NULL,NULL,NULL,0,NULL,REVIEW_SPENDING_DEFICIT|BUILD_EMERGENCY_BUFFER",
-        "break-even,100000,60000,40000,0,30000,49,27,0,5,0,BUILD_EMERGENCY_BUFFER",
-        "cent-rounding,10000.01,5000.01,4000,499.99,1250,88,45,10,2.50,0.01,BUILD_EMERGENCY_BUFFER|SAVE_WITHIN_AVAILABLE_HEADROOM",
+        "worker,50000,30000,15000,1000,7500,79,45,4,2.50,1500,CUT_WANTS|NEEDS_BEHAVIOUR|SPENDING_PATTERN|SALARY_PLAN|BUILD_EMERGENCY_BUFFER|SAVE_WITHIN_AVAILABLE_HEADROOM",
+        "small-saver,40000,38000,1600,400,0,50,30.60,2,0,0,CUT_WANTS|NEEDS_BEHAVIOUR|SPENDING_PATTERN|SALARY_PLAN|BUILD_EMERGENCY_BUFFER",
+        "unemployed,0,10000,0,0,0,NULL,NULL,NULL,0,NULL,SPENDING_PATTERN|REVIEW_SPENDING_DEFICIT|BUILD_EMERGENCY_BUFFER",
+        "break-even,100000,60000,40000,0,30000,49,27,0,5,0,CUT_WANTS|NEEDS_BEHAVIOUR|SPENDING_PATTERN|SALARY_PLAN|BUILD_EMERGENCY_BUFFER",
+        "cent-rounding,10000.01,5000.01,4000,499.99,1250,88,45,10,2.50,0.01,CUT_WANTS|NEEDS_BEHAVIOUR|SPENDING_PATTERN|SALARY_PLAN|BUILD_EMERGENCY_BUFFER|SAVE_WITHIN_AVAILABLE_HEADROOM",
         "no-records,0,0,0,0,NULL,NULL,NULL,NULL,NULL,NULL,NULL");
 
     private List<Fixture> fixtures() throws Exception {
@@ -162,11 +178,12 @@ class T54ProviderEvaluationIT extends IntegrationTest {
         if (affordable == null) assertThat(facts.facts()).doesNotContainKey(FactKey.AFFORDABLE_SAVINGS);
         else assertThat(facts.facts().get(FactKey.AFFORDABLE_SAVINGS)).isEqualByComparingTo(affordable);
         var eligible = rules.forMonth(l.user().id(), MONTH);
-        assertThat(eligible.stream().map(a -> a.actionId()).toList())
+        assertThat(eligible.stream().map(AdviceItem::actionId).toList()).as("eligible actions for %s", name)
                 .containsExactlyElementsOf(actions == null ? List.of() : List.of(actions.split("\\|")));
         for (var item : eligible) for (var number : item.numbers()) {
             assertThat(number.value()).isEqualByComparingTo(facts.facts().get(number.factKey()));
-            assertThat(number.unit()).isEqualTo("LKR"); assertThat(number.period()).isEqualTo(MONTH);
+            assertThat(number.unit()).isEqualTo(number.factKey().unit());
+            assertThat(number.period()).isEqualTo(MONTH);
         }
         String payload = AiPrompt.user(facts, eligible, jsonMapper);
         assertThat(payload).doesNotContain("PRIVATE_JOURNEY", "999999.99", l.user().token(), "accountId", "userId", "merchant", "email");
@@ -213,7 +230,7 @@ class T54ProviderEvaluationIT extends IntegrationTest {
         assertEquals(1,probe.calls);
         assertNotNull(probe.response,"Provider did not return bounded metadata; stop");
         int attempts=probe.response.httpAttempts();
-        if (live) assertTrue(attempts>=1 && attempts<=2,"Unexpected application HTTP attempt count");
+        if (live) assertEquals(1, attempts, "Each candidate must send exactly once");
         else assertEquals(0,attempts);
         var verdict=probe.response.success()?new AdviceVerifier().verify(probe.response.reply(),f.facts()):null;
         boolean accepted=verdict!=null && verdict.verified();
@@ -232,7 +249,7 @@ class T54ProviderEvaluationIT extends IntegrationTest {
         }
         assertEquals(accepted?"ACCEPTED":verdict==null?"PROVIDERS_FAILED":reason.name(),delivery.reason());
         System.out.printf("T54_%s provider=%s fixture=%s scenario=%s httpSendAttempts=%d adapter=%s verifier=%s %s delivered=%s fallback=%s latencyMs=%d%n",
-            live?"LIVE":"DRY",client.provider(),f.name(),scenario,attempts,
+            "FAKE_PREFLIGHT".equals(scenario) ? "PREFLIGHT" : live ? "LIVE" : "DRY",client.provider(),f.name(),scenario,attempts,
             probe.response.success()?"REPLY":probe.response.failure().name(),reason.name(),
             LiveProviderAcceptanceIT.verificationEvidence(verdict),delivery.source(),accepted?"NOT_REQUIRED":"PASS",ms);
         return new Outcome(accepted,!probe.response.success(),attempts);
@@ -246,11 +263,7 @@ class T54ProviderEvaluationIT extends IntegrationTest {
             public Result generate(FactSheet facts,List<AdviceItem> eligible) {
                 if (scenario.equals("TRANSPORT_FAILURE")) return Result.failed(Failure.TIMEOUT);
                 if (scenario.equals("EXACT")) return Result.received(json(Map.of("advice",eligible)));
-                var item=eligible.get(0); var n=item.numbers().get(0);
-                var altered=new AdviceItem(item.actionId(),item.text(),List.of(new AdviceItem.NumberFact(n.factKey(),n.value().add(new BigDecimal("0.01")),n.unit(),n.period())));
-                // Retain number cardinality so the rejection is a true value mismatch.
-                var nums=new ArrayList<>(item.numbers()); nums.set(0,altered.numbers().get(0));
-                return Result.received(json(Map.of("advice",List.of(new AdviceItem(item.actionId(),item.text(),nums)))));
+                return Result.received(json(Map.of("advice", withCentMismatch(eligible))));
             }
         };
     }
@@ -270,6 +283,138 @@ class T54ProviderEvaluationIT extends IntegrationTest {
         assertEquals(30,cases); assertEquals(2,controls);
         System.out.println("T54_DRY_SUMMARY oracles=6 cases=30 accepted=10 fallback=20 zeroCallControls=2 liveHttpAttempts=0");
     }
+    private static List<AdviceItem> withCentMismatch(List<AdviceItem> eligible) {
+        var item = eligible.get(0);
+        var firstNumber = item.numbers().get(0);
+        var numbers = new ArrayList<>(item.numbers());
+        numbers.set(0, new AdviceItem.NumberFact(firstNumber.factKey(),
+                firstNumber.value().add(new BigDecimal("0.01")), firstNumber.unit(), firstNumber.period()));
+        var reply = new ArrayList<>(eligible);
+        reply.set(0, new AdviceItem(item.actionId(), item.text(), numbers));
+        return reply;
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"EXACT", "NUMERIC_MISMATCH", "LATER_MISMATCH", "HTTP_429", "HTTP_503", "TIMEOUT", "MALFORMED_ENVELOPE"})
+    void fakeStrictPreflight(String scenario, CapturedOutput output) throws Exception {
+        assertNull(System.getenv("GROQ_API_KEY"));
+        assertNull(System.getenv("GEMINI_API_KEY"));
+        assertNotEquals("true", System.getenv("FINORA_T54_APPROVED"));
+        var all = fixtures();
+        HttpClient fake = mock(HttpClient.class);
+        var modeledCalls = new AtomicInteger();
+        var clients = List.of(
+                preflightClient("GEMINI", fake, scenario, modeledCalls),
+                preflightClient("GROQ", fake, scenario, modeledCalls));
+        var totals = runStrict(all, clients, "FAKE_PREFLIGHT");
+        boolean success = "EXACT".equals(scenario);
+        boolean rejected = "NUMERIC_MISMATCH".equals(scenario);
+        boolean later = "LATER_MISMATCH".equals(scenario);
+        if (later) {
+            assertEquals(new RunTotals(10, 9, 1, 0, 0, 10, 2), totals);
+            assertThat(output).contains("verifier=FACT_MISMATCH", "fallback=PASS")
+                    .doesNotContain("T54_STOP ");
+        } else {
+            assertEquals(new RunTotals(success ? 10 : 1, success ? 10 : 0, rejected ? 1 : 0,
+                    success || rejected ? 0 : 1, success ? 0 : 9, success ? 10 : 1, 2), totals);
+        }
+        assertEquals(totals.attempted(), modeledCalls.get());
+        var requests = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(fake, times(totals.attempts())).send(requests.capture(), any());
+        var hosts = requests.getAllValues().stream().map(request -> request.uri().getHost()).toList();
+        if (success || later) {
+            assertThat(hosts.subList(0, 5)).containsOnly("generativelanguage.googleapis.com");
+            assertThat(hosts.subList(5, 10)).containsOnly("api.groq.com");
+        } else {
+            assertThat(hosts).containsExactly("generativelanguage.googleapis.com");
+        }
+        assertThat(output).contains("latencyMs=", "T54_FAKE_PREFLIGHT_SUMMARY", "T54_CONTROL provider=GEMINI",
+                "T54_CONTROL provider=GROQ")
+                .doesNotContain("PRIVATE_JOURNEY", "T54_SYNTHETIC_KEY", "T54_PRIVATE_RESPONSE",
+                        "T54_PRIVATE_TIMEOUT", "eligibleActions", "Authorization:");
+        assertTrue(output.getOut().indexOf("T54_CONTROL provider=GROQ")
+                < output.getOut().indexOf("T54_PREFLIGHT provider=GEMINI fixture=worker"));
+        if (success) assertThat(output).contains("inputTokens=10", "outputTokens=20");
+        else if (!later) assertThat(output).contains("T54_STOP provider=GEMINI fixture=worker", "fallback=PASS");
+        if (rejected) assertThat(output).contains("verifier=FACT_MISMATCH");
+        System.out.printf("T54_PREFLIGHT scenario=%s %s externalRequests=0%n", scenario, totals);
+    }
+
+    private LlmClient preflightClient(String provider, HttpClient fake, String scenario,
+            AtomicInteger calls) {
+        LlmClient delegate = provider.equals("GEMINI")
+                ? new SingleSendEvaluationClient(new GeminiClient(fake, jsonMapper, "T54_SYNTHETIC_KEY", "fake-model"))
+                : new SingleSendEvaluationClient(new GroqClient(fake, jsonMapper, "T54_SYNTHETIC_KEY", "fake-model"));
+        return new LlmClient() {
+            public String provider() { return provider; }
+
+            public Result generate(FactSheet facts, List<AdviceItem> eligible) {
+                int callNumber = calls.incrementAndGet();
+                assertTrue(callNumber <= 10);
+                boolean mismatch = "NUMERIC_MISMATCH".equals(scenario)
+                        || ("LATER_MISMATCH".equals(scenario) && callNumber == 6);
+                String reply = json(Map.of("advice", mismatch ? withCentMismatch(eligible) : eligible));
+                String envelope = provider.equals("GEMINI")
+                        ? AdviceTestFixtures.geminiEnvelope(reply) : AdviceTestFixtures.groqEnvelope(reply);
+                try {
+                    if ("TIMEOUT".equals(scenario)) {
+                        when(fake.<String>send(any(), any()))
+                                .thenThrow(new java.net.http.HttpTimeoutException("T54_PRIVATE_TIMEOUT"));
+                    } else {
+                        @SuppressWarnings("unchecked")
+                        java.net.http.HttpResponse<String> response = mock(java.net.http.HttpResponse.class);
+                        int status = switch (scenario) {
+                            case "HTTP_429" -> 429;
+                            case "HTTP_503" -> 503;
+                            default -> 200;
+                        };
+                        when(response.statusCode()).thenReturn(status);
+                        when(response.body()).thenReturn(
+                                "MALFORMED_ENVELOPE".equals(scenario) ? "T54_PRIVATE_RESPONSE" : envelope);
+                        when(fake.<String>send(any(), any())).thenReturn(response);
+                    }
+                } catch (java.io.IOException | InterruptedException e) {
+                    throw new AssertionError(e);
+                }
+                return delegate.generate(facts, eligible);
+            }
+        };
+    }
+
+    private record RunTotals(int attempted, int accepted, int rejected, int failed, int skipped,
+            int attempts, int controls) {}
+
+    private RunTotals runStrict(List<Fixture> all, List<LlmClient> clients, String scenario) {
+        int attempted=0,accepted=0,rejected=0,failed=0,attempts=0,skipped=0,controls=0;
+        boolean stopped=false;
+        for (var client:clients) for (var f:all) {
+            if (f.eligible().isEmpty()) { evaluate(f,client,"CONTROL",true); controls++; }
+        }
+        assertEquals(2,controls);
+        for (var client:clients) {
+            int providerCases=0;
+            for (var f:all) {
+                if (f.eligible().isEmpty()) continue;
+                if (stopped) { skipped++; System.out.printf("T54_SKIPPED provider=%s fixture=%s reason=GLOBAL_STOP%n",client.provider(),f.name()); continue; }
+                assertTrue(attempted<10 && attempts<10,"Insufficient remaining HTTP allowance");
+                var outcome=evaluate(f,client,scenario,true);
+                attempted++; providerCases++; attempts+=outcome.attempts();
+                if (outcome.accepted()) accepted++;
+                else if (outcome.transportFailed()) failed++;
+                else rejected++;
+                if (outcome.transportFailed() || (client.provider().equals("GEMINI") && providerCases==1 && !outcome.accepted())) {
+                    stopped=true;
+                    System.out.printf("T54_STOP provider=%s fixture=%s reason=%s%n",client.provider(),f.name(),outcome.transportFailed()?"ADAPTER_FAILURE":"GEMINI_RECOVERY_NOT_VERIFIED");
+                }
+            }
+        }
+        assertEquals(attempted, accepted + rejected + failed);
+        assertEquals(10,attempted+skipped); assertEquals(2,controls); assertTrue(attempts<=10);
+        System.out.printf("T54_%s_SUMMARY eligible=10 attempted=%d accepted=%d rejected=%d failed=%d skipped=%d httpSendAttempts=%d zeroCallControls=%d%n",scenario.equals("REAL")?"LIVE":scenario,attempted,accepted,rejected,failed,skipped,attempts,controls);
+        // A partial run or failed candidate remains a valid measurement, not full acceptance.
+        return new RunTotals(attempted, accepted, rejected, failed, skipped, attempts, controls);
+    }
+
     private static String required(String name) {
         String value=System.getenv(name);
         if (value==null || value.isBlank()) throw new IllegalStateException("Missing "+name);
@@ -277,31 +422,23 @@ class T54ProviderEvaluationIT extends IntegrationTest {
     }
     @Test void liveEvaluation() throws Exception {
         assertEquals("true",System.getenv("FINORA_T54_APPROVED"),"Separate recorded T54 approval required");
-        assertEquals("20",System.getenv("FINORA_T54_HTTP_LIMIT"));
+        assertEquals("10",System.getenv("FINORA_T54_HTTP_LIMIT"));
+        assertEquals("false", System.getenv("FINORA_LLM_ENABLED"));
+        assertTrue(required("TEST_DB_URL").matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]+/finora_test"));
         assertTrue(Boolean.getBoolean("jdk.httpclient.disableRetryConnect"));
-        assertFalse(Boolean.getBoolean("jdk.httpclient.enableAllMethodRetry"));
+        assertEquals("false", System.getProperty("jdk.httpclient.enableAllMethodRetry"));
         assertEquals("openai/gpt-oss-120b",required("FINORA_LLM_GROQ_MODEL"));
         assertEquals("gemini-3.8-flash",required("FINORA_LLM_GEMINI_MODEL"));
-        var all=fixtures(); // All six hand oracles must pass before any live call.
-        var http=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).followRedirects(HttpClient.Redirect.NEVER).build();
-        var clients=List.<LlmClient>of(new GeminiClient(http,jsonMapper,required("GEMINI_API_KEY"),required("FINORA_LLM_GEMINI_MODEL")),
-                new GroqClient(http,jsonMapper,required("GROQ_API_KEY"),required("FINORA_LLM_GROQ_MODEL")));
-        int attempted=0,accepted=0,attempts=0,skipped=0,controls=0;
-        for (var client:clients) {
-            boolean stopped=false; int providerCases=0;
-            for (var f:all) {
-                if (f.eligible().isEmpty()) { evaluate(f,client,"CONTROL",true); controls++; continue; }
-                if (stopped) { skipped++; System.out.printf("T54_SKIPPED provider=%s fixture=%s reason=PROVIDER_STOP%n",client.provider(),f.name()); continue; }
-                assertTrue(attempts+2<=20,"Insufficient remaining HTTP allowance");
-                var outcome=evaluate(f,client,"REAL",true);
-                attempted++; providerCases++; attempts+=outcome.attempts();
-                if (outcome.accepted()) accepted++;
-                if (outcome.transportFailed() || (client.provider().equals("GEMINI") && providerCases==1 && !outcome.accepted())) stopped=true;
-            }
-        }
-        assertEquals(10,attempted+skipped); assertEquals(2,controls); assertTrue(attempts<=20);
-        System.out.printf("T54_LIVE_SUMMARY eligible=10 attempted=%d accepted=%d fallback=%d skipped=%d httpSendAttempts=%d zeroCallControls=%d%n",attempted,accepted,attempted-accepted,skipped,attempts,controls);
-        // A partial run or failed candidate remains a valid measurement, not full acceptance.
-        assertEquals(10,accepted,"Full live candidate acceptance not established");
+        var http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15))
+                .proxy(ProxySelector.of(null)).followRedirects(HttpClient.Redirect.NEVER)
+                .version(HttpClient.Version.HTTP_1_1).build();
+        var clients = List.<LlmClient>of(
+                new SingleSendEvaluationClient(new GeminiClient(http, jsonMapper,
+                        required("GEMINI_API_KEY"), required("FINORA_LLM_GEMINI_MODEL"))),
+                new SingleSendEvaluationClient(new GroqClient(http, jsonMapper,
+                        required("GROQ_API_KEY"), required("FINORA_LLM_GROQ_MODEL"))));
+        var all = fixtures(); // All six hand oracles must pass before any live call.
+        var totals = runStrict(all, clients, "REAL");
+        assertEquals(10, totals.accepted(), "Full live candidate acceptance not established");
     }
 }
