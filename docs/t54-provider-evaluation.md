@@ -169,14 +169,16 @@ policy or close the dependency. Authorized scope: Groq Personal / Default Projec
 `openai/gpt-oss-120b`, Gemini FINORA with `gemini-3.8-flash`, free plans only, at most
 five application requests per provider and ten overall, LKR 0, synthetic data only.
 PR #44's strict-stop rules and unchanged production retry behavior continue to apply.
-No provider keys were present for the local preflight; no live call or live accuracy
-result is claimed here. Before a later invocation, the operator must reconcile
-Execution 24's Gemini 503 with actual provider usage/billing and recheck free quota
+No provider keys were present for the local preflight. Execution 30 is the sole
+live run recorded by this PR correction; do not repeat it. Before interpreting
+provider usage or considering any separately authorized future run, reconcile both
+Execution 24 and Execution 30 with account usage/billing and recheck free quota
 headroom and paid-fallback settings for both accounts. The task authorization itself
 does not verify those external account facts.
 
-1. Reconcile Execution 24's single Gemini 503 against provider usage and billing.
-   Confirm remaining free quota and no automatic paid fallback for both accounts.
+1. For interpretation only, reconcile both recorded Gemini 503 runs (Execution 24
+   and Execution 30) against provider usage and billing. Confirm remaining free
+   quota and no automatic paid fallback for both accounts before any future run.
 2. Reuse the credential-free strict-stop preflight recorded above; do not repeat it
    absent a material change. At live invocation, confirm the dedicated loopback
    `finora_test` instance is still reachable at the recorded host and port.
@@ -240,3 +242,24 @@ controls separately. Keep provider transport latency, pipeline duration, and usa
 separate. Reconcile actual provider requests, token counts and expenditure after execution
 before interpreting quota or billing. Execution 24 fallback evidence is not a live AI accuracy
 measurement.
+
+### Execution 30: sanitized live run at 22:18 on 29 November 2026
+
+Source: `api/target/t54-live-sanitized-20261129-221813.log` (SHA-256
+`B6BFCF74E8D83EAD14774D0313CB8BDC6EFBE756D9C7344B852187BE9DCD5DE1`). The
+sanitized harness report records six D58 fixture oracles PASS, both provider
+no-records controls PASS with zero calls, and one Gemini worker send attempt.
+The confirmed provider response was HTTP 503; the harness classified it as
+`HTTP_ERROR` / `PROVIDER_FAILURE`, so schema, claim and numeric evaluation were
+not run. Canonical rule fallback passed, and the global terminal stop skipped
+the remaining nine candidates. Summary: eligible 10, attempted 1, accepted 0,
+rejected 0, failed 1, skipped 9, HTTP send attempts 1, zero-call controls 2.
+This yields no live model accuracy observations. The actual test process exited
+1 (`MAVEN_EXIT=1`) because the expected live test ended on the provider failure;
+the retained preflight evidence is separate and remains a passing offline run.
+
+Execution 24 remains the separately preserved historical Gemini 503 record; it
+is not merged into Execution 30's denominators. No provider call was repeated
+to produce this correction. Provider usage, free quota headroom and billing
+reconciliation remain external account checks and are not inferred from this
+sanitized test report.
