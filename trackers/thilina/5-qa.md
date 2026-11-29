@@ -14,6 +14,7 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 - [x] Matrix test green in CI
 
 **Handoff notes:**
+- Final QA: T06/T41/T46 are done. The [D74 inventory delta](../../docs/t52-route-evidence.md#d74-authorization-delta) adds a bearer-exempt route coverage guard. STAFF saved-reply retirement policy and independent acceptance remain open.
 - 2026-11-24 reconciliation: PR #10 retains FinancialResponsePrivacyTest, four historical focused passes, 19 read and 23 write mappings per privileged role, and unchanged financial rows. Prior combined verify 261/261. T41/T46 remain acceptance dependencies.
 - 2026-11-21 Thilina: Added disabled-account JWT checks for USER, STAFF and ADMIN across discovered protected endpoints. EndpointAuthTest: 6/6 PASS, 0 failures/errors/skips, Java 17 and MySQL 8. Full role matrix, ownership tests, privacy checks and CI confirmation remain pending.
 - 2026-11-22 audit: current T53 verify includes EndpointAuthTest and RoleAccessTest; existing discovery covers implemented endpoints, but does not assert exact error-field privacy. Highest-priority independent follow-up: T52.3 response-field privacy assertions on existing finance endpoints, on a separate T52 branch. T41/T46 and CI acceptance remain blocked; no new T52 tests or completion claimed here.
@@ -43,6 +44,7 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 - [ ] `docs/security-checklist.md` filled with real results
 
 **Handoff notes:**
+- Final QA: [Redacted Git history scan](../../docs/security-checklist.md#final-qa-baseline-29-november-2026) classified eight test-fixture matches. OWASP data and triage, deployed log evidence, T14/T27 review and independent acceptance remain open.
 - 2026-11-22: Initial static security audit recorded in docs/security-checklist.md. BCrypt strength 12, password encoding/matching and JWT expiry/signature verification located. HTTPS deployment, log redaction, live SMS/AI privacy, comprehensive secret scanning and dependency scanning remain unverified. T53 in-progress.
 - 2026-11-22 recovery: fixed pre-existing expiry fixture using database UTC and EntityManager.clear; clearing managed state alone still failed. Preserved 401 INVALID_REFRESH_TOKEN; AuthService unchanged. Added disabled-refresh/wrong-signature regressions and disabled auth MockMvc payload dumps.
 - Unexpected-error logger now omits raw URLs and exception details; dedicated privacy regression added. Focused 17/17 passed; final offline Java 17 Maven verify: 151/151, zero failures/errors/skips, exit 0, isolated finora_test only (`api/target/t53-verify.log`).
@@ -69,6 +71,7 @@ The [27 November checklist](../../docs/security-checklist.md) reconciles T53.2 o
 - [ ] Pass-rate report from actual runs saved
 
 **Handoff notes:**
+- Final QA: T29 remains in review. The bounded synthetic provider plan requires exact account, model, quota and call-budget authorization. The prior Gemini 503 left nine candidates unexecuted and yielded no numeric pass rate.
 - T54.1 uses the [six hand-calculated user-month oracles](../../docs/t54-financial-fixtures.md) and the retained 6/6 dry evaluation. The focus-goal study and live provider acceptance remain separate.
 - 2026-11-24 reconciliation: PR #11 retains FinancialJourneyTest and six financial fixture oracles. Historical focused 8/8 and verify 265/265. Mocked evidence only. Live acceptance remains open.
 - 2026-11-22 audit: recovered T27-T29 branch contains mocked client/verifier/fallback tests; historical 253-test result is branch-specific and was not rerun here. Real LLM pass-rate testing remains unauthorized; T29 acceptance blocks T54 completion. Do not report mocked results as real pass rates.
@@ -90,6 +93,7 @@ four deterministic validation tests and contribution evidence. No production see
 - [ ] `docs/evaluation.md` contains real measured numbers
 
 **Handoff notes:**
+- Final QA: PR #43 retains provisional handset cohorts. [Raw CSV reconciliation](../../docs/evaluation.md#retained-evidence-on-29-november-main) confirms counts and maxima. Current-build performance acceptance, T16/T38 review, consented SUS and a D03-compatible advice study remain open.
 - 2026-11-24 reconciliation: PR #12 retains the 826-transaction fixture, guarded rollback-only seeding and historical 4/4 focused and 261/261 full verification. Dataset and contribution evidence remain in docs. Real measurements remain open.
 - 2026-11-22 audit: T16/T38 remain todo; no device timing, SMS accuracy, SUS participants or ratings measurements available. T55 remains todo. Beta comparison wording also needs reconciliation with D03 V1-only scope before evaluation; no measurements invented.
 - Later 2026-11-22: built two-user synthetic Dec 2025–Nov 2026 dataset: 826 transactions, 24 budgets, 2 bills/18 paid markers, 2 goals/18 contributions and 21 declarations; existing V6 categories only. Loopback finora_test transaction guard, identity-collision refusal, no existing-row updates/deletes; actual rollback checked.

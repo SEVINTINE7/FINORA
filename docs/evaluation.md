@@ -728,3 +728,9 @@ the phone. No session Perfetto, API, MySQL or ADB listener remained.
 These measurements complete the requested physical cohorts. Formal T55.2
 acceptance still requires the documented device classification and
 measurement criteria and independent review.
+
+### Retained evidence on 29 November main
+
+PR #43 retains the HMD Crest results at the tested revision. Recounting the raw CSV confirmed 30 qualified measured rows each for Home, Insights and Budgets, with maxima of 192.390, 349.957 and 192.134 ms. All five cold rows qualified, with a usable-Home maximum of 1730.653 ms. The separately retained Records cohort has 30 qualified rows and a 163.762 ms maximum.
+
+Main through `14b2974` changes Home and Insights code after the measured harness. The retained timings remain revision-specific. Requalify the affected routes under the approved device and measurement criteria before assigning a current-build acceptance verdict. SUS scoring passed all three synthetic unit tests. Participant consent, completed questionnaires and a D03-compatible advice comparison protocol remain required for study results.
