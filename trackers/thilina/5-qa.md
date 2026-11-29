@@ -46,8 +46,8 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 **Handoff notes:**
 - Historical BCrypt, token, log-privacy, SMS-wire and secret-scan evidence is summarized in [security-checklist.md](../../docs/security-checklist.md); T14/T27 review and independent acceptance remain open.
 - 2026-11-29: online Dependency-Check 13.0.0 used the populated NVD DB (`autoUpdate=false`, JSON). Exact Java/Go/npm false-positive suppressions are recorded; four real MySQL Connector/J 9.7.0 CVEs remain, including two above the CVSS 7 gate.
-- Cached Connector/J 26.10.0 scans clean but Oracle's specific compatibility matrix requires MySQL 8.4+, so no driver or database change was adopted while FINORA remains on MySQL 8.0. T53.3 stays unchecked pending a supported MySQL 8.0 fix.
-- Android classpath findings resolve to patched versions including KGP 2.4.21; final Gradle resolution and unit tests pass. Prior full Android builds, instrumentation APK and lint pass are retained. OSV re-query was blocked by DNS; no external providers or production were contacted.
+- Connector/J 26.10.0 scans clean but Oracle's version-specific docs require MySQL 8.4+. Connector/J 9.6.0 is an older GA release compatible with MySQL 8.0 and outside Oracle's listed affected range, but is not a verified patched successor. Its candidate OWASP scan could not resolve Maven Central; no dependency or server was changed. The actual 9.7.0 graph still has two CVSS ≥7 findings, so T53.3 stays unchecked.
+- PR #45 Android full build-classpath and V1 debug runtime graphs resolved successfully using the retained Gradle cache; all eight corrected coordinates resolved to the pinned versions. The owner supplied a fresh OSV querybatch result with zero findings for all eight; it was not rerun. Existing PR CI regression evidence is reused.
 - T53 remains in-progress. Deployed log-retention evidence, T14/T27 review and independent security acceptance remain outstanding.
 
 ### T54 · AI and financial correctness tests · `FR06–FR09`
