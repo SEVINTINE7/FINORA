@@ -206,7 +206,7 @@ New requirement from Sevindu on 2026-11-28 (D72): a signed-in USER cannot change
 ### T75 · Plan and Insights tab landing pages · `UX-14`
 **Lead:** Sevindu · **Support:** Sahan (review) · **Depends on:** T62 · **Touches:** `and:ui/main/MainActivity`, `res:layout/`, `res:values*/`, Plan/Insights instrumented tests
 Found on 2026-11-29 when Sevindu tested the signed release: T63/T64/T66 redesigned the screens behind the Plan and Insights tabs, and T68 only the More tab, so both tab landing pages were still the old stack of plain buttons. Sevindu asked for the landing pages only (D73: no per-step approval).
-- [ ] T75.1 Mockups of the Plan tab and Insights tab — drawn (boards PlanTab/InsightsTab, row "T75 · Plan and Insights tabs") but not yet published to https://claude.ai/artifact/HSXdxkzAczzeM2Q1WS7X14
+- [x] T75.1 Mockups of the Plan tab and Insights tab — drawn locally, not put on the design canvas (publishing was blocked by the session permission check); on 2026-11-29 Sevindu chose to skip the canvas and use the T75.4 screenshots instead (D73)
 - [x] T75.2 Plan tab as grouped rows like More: Spending limits (Budgets, Bills), Saving (Savings goals), Planning tools (Daily spending guide, Goal simulation)
 - [x] T75.3 Insights tab as grouped rows: Your money (Spending insights and health score), Advice (Monthly advice, keeps its focus-returning route)
 - [x] T75.4 Screenshots — 12 PNGs (Plan + Insights × EN/SI light+dark, EN/SI 130%), self-approved under D73
