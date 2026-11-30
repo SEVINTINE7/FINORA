@@ -416,9 +416,9 @@ class T54ProviderEvaluationIT extends IntegrationTest {
         return new RunTotals(attempted, accepted, rejected, failed, skipped, attempts, controls);
     }
 
-    private RunTotals runGroqOnly(List<Fixture> all, LlmClient client,
+    private RunTotals runIndependentArm(List<Fixture> all, LlmClient client,
             String scenario) {
-        assertEquals("GROQ", client.provider());
+        assertTrue(List.of("GROQ","GEMINI").contains(client.provider()));
         var eligible = all.stream().filter(f -> !f.eligible().isEmpty()).toList();
         var controls = all.stream().filter(f -> f.eligible().isEmpty()).toList();
         assertEquals(5, eligible.size());
@@ -429,7 +429,7 @@ class T54ProviderEvaluationIT extends IntegrationTest {
         boolean stopped=false;
         for (var f : eligible) {
             if (stopped) {
-                System.out.printf("T54_GROQ_SKIPPED fixture=%s%n", f.name());
+                System.out.printf("T54_ARM_SKIPPED provider=%s fixture=%s%n", client.provider(), f.name());
                 continue;
             }
             assertTrue(sends < 5 && attempted < 5);
@@ -448,7 +448,7 @@ class T54ProviderEvaluationIT extends IntegrationTest {
         assertEquals(attempted, sends);
         var totals = new RunTotals(attempted, accepted, rejected,
                 failed, 5-attempted, sends, 1);
-        System.out.printf("T54_GROQ_ONLY_SUMMARY scenario=%s %s%n",
+        System.out.printf("T54_%s_ONLY_SUMMARY scenario=%s %s%n", client.provider(),
                 scenario, totals);
         return totals;
     }
@@ -465,7 +465,7 @@ class T54ProviderEvaluationIT extends IntegrationTest {
         HttpClient fake = mock(HttpClient.class);
         var calls = new AtomicInteger();
         var client = preflightClient("GROQ", fake, scenario, calls);
-        var totals = runGroqOnly(fixtures(), client, "FAKE_PREFLIGHT");
+        var totals = runIndependentArm(fixtures(), client, "FAKE_PREFLIGHT");
 
         boolean success = scenario.equals("EXACT");
         boolean rejected = scenario.equals("NUMERIC_MISMATCH");
@@ -508,9 +508,80 @@ class T54ProviderEvaluationIT extends IntegrationTest {
                 jsonMapper, required("GROQ_API_KEY"),
                 required("FINORA_LLM_GROQ_MODEL")));
 
-        var totals = runGroqOnly(fixtures(), client, "REAL");
+        var totals = runIndependentArm(fixtures(), client, "REAL");
         assertEquals(5, totals.accepted(),
                 "Full Groq acceptance not established");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings={"EXACT","NUMERIC_MISMATCH","HTTP_429",
+            "HTTP_503","TIMEOUT","MALFORMED_ENVELOPE"})
+    void fakeGeminiIndependentPreflight(String scenario, CapturedOutput output)
+            throws Exception {
+        assertNull(System.getenv("GROQ_API_KEY"));
+        assertNull(System.getenv("GEMINI_API_KEY"));
+
+        HttpClient fake = mock(HttpClient.class);
+        var calls = new AtomicInteger();
+        var client = preflightClient("GEMINI", fake, scenario, calls);
+        var totals = runIndependentArm(fixtures(), client, "FAKE_PREFLIGHT");
+
+        boolean success = scenario.equals("EXACT");
+        boolean rejected = scenario.equals("NUMERIC_MISMATCH");
+        assertEquals(new RunTotals(success?5:1, success?5:0,
+                rejected?1:0, success||rejected?0:1,
+                success?0:4, success?5:1, 1), totals);
+
+        assertEquals(totals.attempted(), calls.get());
+        var requests = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(fake, times(totals.attempts())).send(requests.capture(), any());
+
+        assertThat(requests.getAllValues()).allSatisfy(r -> {
+            assertEquals("generativelanguage.googleapis.com", r.uri().getHost());
+            assertEquals(Duration.ofSeconds(60), r.timeout().orElseThrow());
+        });
+
+        assertThat(output).contains("T54_GEMINI_ONLY_SUMMARY",
+                "T54_CONTROL provider=GEMINI")
+                .doesNotContain("T54_SYNTHETIC_KEY", "PRIVATE_JOURNEY",
+                        "Authorization:", "T54_PRIVATE_RESPONSE",
+                        "T54_PRIVATE_TIMEOUT");
+        if (!success) assertThat(output).contains("fallback=PASS");
+    }
+
+    @Test void liveGroqGeminiEvaluation() throws Exception {
+        assertEquals("true", System.getenv("FINORA_T54_BOTH_APPROVED"));
+        assertNotEquals("true", System.getenv("FINORA_T54_APPROVED"));
+        assertEquals("10", System.getenv("FINORA_T54_HTTP_LIMIT"));
+        assertEquals("false", System.getenv("FINORA_LLM_ENABLED"));
+        assertTrue(required("TEST_DB_URL").matches(
+                "jdbc:mariadb://127\\.0\\.0\\.1:[0-9]+/finora_test"));
+        assertTrue(Boolean.getBoolean("jdk.httpclient.disableRetryConnect"));
+        assertEquals("false", System.getProperty("jdk.httpclient.enableAllMethodRetry"));
+        assertEquals("openai/gpt-oss-120b", required("FINORA_LLM_GROQ_MODEL"));
+        assertEquals("gemini-3.8-flash", required("FINORA_LLM_GEMINI_MODEL"));
+
+        var http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(60))
+                .proxy(ProxySelector.of(null)).followRedirects(HttpClient.Redirect.NEVER)
+                .version(HttpClient.Version.HTTP_1_1).build();
+
+        var groq = new SingleSendEvaluationClient(new GroqClient(http,
+                jsonMapper, required("GROQ_API_KEY"),
+                required("FINORA_LLM_GROQ_MODEL")));
+
+        var gemini = new SingleSendEvaluationClient(new GeminiClient(http,
+                jsonMapper, required("GEMINI_API_KEY"),
+                required("FINORA_LLM_GEMINI_MODEL")));
+
+        var all = fixtures();
+        var g = runIndependentArm(all, groq, "REAL");
+        var m = runIndependentArm(all, gemini, "REAL");
+
+        assertTrue(g.attempts()+m.attempts() <= 10);
+        System.out.printf("T54_BOTH_SUMMARY groq=%s gemini=%s%n",g,m);
+
+        assertEquals(10, g.accepted()+m.accepted(),
+                "Full two-provider acceptance not established");
     }
 
     private static String required(String name) {
