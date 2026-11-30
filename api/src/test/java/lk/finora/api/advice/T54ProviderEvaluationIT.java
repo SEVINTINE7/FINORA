@@ -416,6 +416,103 @@ class T54ProviderEvaluationIT extends IntegrationTest {
         return new RunTotals(attempted, accepted, rejected, failed, skipped, attempts, controls);
     }
 
+    private RunTotals runGroqOnly(List<Fixture> all, LlmClient client,
+            String scenario) {
+        assertEquals("GROQ", client.provider());
+        var eligible = all.stream().filter(f -> !f.eligible().isEmpty()).toList();
+        var controls = all.stream().filter(f -> f.eligible().isEmpty()).toList();
+        assertEquals(5, eligible.size());
+        assertEquals(1, controls.size());
+        evaluate(controls.get(0), client, "CONTROL", true);
+
+        int attempted=0, accepted=0, rejected=0, failed=0, sends=0;
+        boolean stopped=false;
+        for (var f : eligible) {
+            if (stopped) {
+                System.out.printf("T54_GROQ_SKIPPED fixture=%s%n", f.name());
+                continue;
+            }
+            assertTrue(sends < 5 && attempted < 5);
+            var outcome = evaluate(f, client, scenario, true);
+            attempted++;
+            sends += outcome.attempts();
+            if (outcome.accepted()) accepted++;
+            else if (outcome.transportFailed()) failed++;
+            else rejected++;
+
+            stopped = outcome.transportFailed()
+                    || (attempted == 1 && !outcome.accepted());
+        }
+
+        assertEquals(attempted, accepted + rejected + failed);
+        assertEquals(attempted, sends);
+        var totals = new RunTotals(attempted, accepted, rejected,
+                failed, 5-attempted, sends, 1);
+        System.out.printf("T54_GROQ_ONLY_SUMMARY scenario=%s %s%n",
+                scenario, totals);
+        return totals;
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings={"EXACT","NUMERIC_MISMATCH","HTTP_429",
+            "HTTP_503","TIMEOUT","MALFORMED_ENVELOPE"})
+    void fakeGroqOnlyPreflight(String scenario, CapturedOutput output)
+            throws Exception {
+        assertNull(System.getenv("GROQ_API_KEY"));
+        assertNull(System.getenv("GEMINI_API_KEY"));
+        assertNotEquals("true", System.getenv("FINORA_T54_GROQ_ONLY_APPROVED"));
+
+        HttpClient fake = mock(HttpClient.class);
+        var calls = new AtomicInteger();
+        var client = preflightClient("GROQ", fake, scenario, calls);
+        var totals = runGroqOnly(fixtures(), client, "FAKE_PREFLIGHT");
+
+        boolean success = scenario.equals("EXACT");
+        boolean rejected = scenario.equals("NUMERIC_MISMATCH");
+        assertEquals(new RunTotals(success?5:1, success?5:0,
+                rejected?1:0, success||rejected?0:1,
+                success?0:4, success?5:1, 1), totals);
+
+        assertEquals(totals.attempted(), calls.get());
+        var requests = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(fake, times(totals.attempts())).send(requests.capture(), any());
+        assertThat(requests.getAllValues()).allSatisfy(r -> {
+            assertEquals("api.groq.com", r.uri().getHost());
+            assertEquals(Duration.ofSeconds(60), r.timeout().orElseThrow());
+        });
+        assertThat(output).contains("T54_GROQ_ONLY_SUMMARY",
+                "T54_CONTROL provider=GROQ")
+                .doesNotContain("T54_SYNTHETIC_KEY", "PRIVATE_JOURNEY",
+                        "Authorization:", "T54_PRIVATE_RESPONSE",
+                        "T54_PRIVATE_TIMEOUT", "provider=GEMINI");
+        if (!success) assertThat(output).contains("fallback=PASS");
+    }
+
+    @Test void liveGroqOnlyEvaluation() throws Exception {
+        assertEquals("true", System.getenv("FINORA_T54_GROQ_ONLY_APPROVED"));
+        assertNotEquals("true", System.getenv("FINORA_T54_APPROVED"));
+        assertEquals("5", System.getenv("FINORA_T54_HTTP_LIMIT"));
+        assertEquals("false", System.getenv("FINORA_LLM_ENABLED"));
+        assertNull(System.getenv("GEMINI_API_KEY"));
+        assertTrue(required("TEST_DB_URL").matches(
+                "jdbc:mariadb://127\\.0\\.0\\.1:[0-9]+/finora_test"));
+        assertTrue(Boolean.getBoolean("jdk.httpclient.disableRetryConnect"));
+        assertEquals("false", System.getProperty("jdk.httpclient.enableAllMethodRetry"));
+        assertEquals("openai/gpt-oss-120b", required("FINORA_LLM_GROQ_MODEL"));
+
+        var http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(60))
+                .proxy(ProxySelector.of(null)).followRedirects(HttpClient.Redirect.NEVER)
+                .version(HttpClient.Version.HTTP_1_1).build();
+
+        var client = new SingleSendEvaluationClient(new GroqClient(http,
+                jsonMapper, required("GROQ_API_KEY"),
+                required("FINORA_LLM_GROQ_MODEL")));
+
+        var totals = runGroqOnly(fixtures(), client, "REAL");
+        assertEquals(5, totals.accepted(),
+                "Full Groq acceptance not established");
+    }
+
     private static String required(String name) {
         String value=System.getenv(name);
         if (value==null || value.isBlank()) throw new IllegalStateException("Missing "+name);
