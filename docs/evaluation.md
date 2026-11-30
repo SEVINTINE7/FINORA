@@ -745,3 +745,71 @@ on the isolated evaluation emulator; and resolve the approved SUS protocol,
 consent revision, and T55.4 D03-compatible study design. Keep the synthetic
 rehearsal separate from recruited-user observations and SUS scoring. No
 participant data, approval or rehearsal result is asserted by this preparation.
+
+
+## Current-build V26 requalification - 30 November 2026
+
+Source: 28980481b08e538e940cd4cea4ef3ad7dab0c996.
+HMD Crest, Android 14/API 34, isolated temporary profile,
+provider-disabled API and disposable 826-transaction dataset.
+
+| Route | Qualified | Median ms | p95 ms | Maximum ms |
+|---|---:|---:|---:|---:|
+| Home | 30/30 | 117.1965 | 166.283 | 170.014 |
+| Insights | 30/30 | 209.9305 | 229.148 | 284.685 |
+| Budgets | 30/30 | 166.8715 | 185.011 | 191.637 |
+| Cold first presentation | 5/5 | 744.523 | 776.084 | 776.084 |
+| Cold usable Home | 5/5 | 1568.222 | 1621.826 | 1621.826 |
+
+All measured samples were below 2000 ms. All 24 calibration
+and warm-up samples qualified. Records retains its earlier
+30/30 historical cohort, maximum 163.762 ms.
+
+Raw metadata: t55-performance/handset-v26-warm.csv and
+t55-performance/handset-v26-cold.csv.
+
+Cold trace SHA-256: CE4F7EF5F57C4A1428482A1FBA658DDC61D7E11792E52A8D49AA82822FA77C15
+
+The session exited 0. All eight dataset counts and the canonical
+digest were preserved. Initial temporary-user removal failed,
+but recovery succeeded and original users and APK paths were
+verified. USB reverse baseline restored; session listeners closed.
+
+The operator confirmed team authorization for isolated testing
+while T16/T38 remain under review. Formal device classification,
+acceptance criteria and independent review remain outstanding.
+
+The measured session predates the merged JDBC replacement in PR #48. Its timings remain specific to revision 2898048; the reconciled launcher uses MariaDB Connector/J.
+
+## MariaDB build requalification - 30 November 2026
+
+Measured revision: 554c4b6e240925975d820cf2864adb9acf2e3274
+API SHA-256: 7D8065723841EE5FC044D131D19AB29AEA8F4EEB065CC901DE456E8190796C13
+APK SHA-256: E14456731E6CB0F99BB56C014A2290464E080F283A6C49AC39BDCDC74ADE89C5
+
+| Screen | Samples | Median ms | p95 ms | Maximum ms |
+|---|---:|---:|---:|---:|
+| HOME | 30 | 125.175 | 161.899 | 168.739 |
+| INSIGHTS | 30 | 197.52 | 222.354 | 239.376 |
+| PLAN | 30 | 165.212 | 184.936 | 187.04 |
+| first_presentation_ms | 5 | 740.249 | 837.974 | 837.974 |
+| usable_home_ms | 5 | 1553.208 | 1660.918 | 1660.918 |
+
+Observed maximum below 2000 ms: PASS
+
+HMD Crest, Android 14, 826 synthetic transactions.
+All 114 warm-cohort rows and five cold presentations qualified.
+The two initial startup failures produced no handset measurements.
+The disposable RSA key normalization and pinning correction
+enabled successful MariaDB authentication without unrestricted
+public-key retrieval. Production configuration was unchanged.
+
+Session exit 0. Dataset counts and digest preserved.
+Initial profile-removal error recovered; original users,
+APK paths, USB reverse and listener cleanup verified.
+
+Raw CSVs: t55-performance/handset-mariadb-warm.csv and
+t55-performance/handset-mariadb-cold.csv.
+
+Records retains its historical cohort. Formal device classification,
+remaining coverage review and independent acceptance are pending.
