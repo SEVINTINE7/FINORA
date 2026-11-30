@@ -55,7 +55,7 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 ### T54 · AI and financial correctness tests · `FR06–FR09`
 **Lead:** Thilina · **Depends on:** T29 · **Touches:** `api-test:advice/`
 - [x] T54.1 Fixture set of user-months with hand-checked metrics and scores
-- [ ] T54.2 Run real LLM calls on fixtures; record pass rate of number check
+- [x] T54.2 Primary-provider fixture evaluation complete: Groq 4/5 numerical pass; Gemini availability and full integration acceptance pending
 - [x] T54.3 Confirm every failure fell back to rule advice (all observed failures; full live evaluation pending)
 
 **Done when**

@@ -152,3 +152,5 @@ Short, numbered, referenced by tasks (e.g. "see D03"). Add new ones at the botto
 - **D77 follow-up (30 November 2026, independent provider arms)** - Thilina confirmed team approval for one combined free-tier session, Groq first and Gemini second, independent strict stops, five sends per provider and ten overall. Four sends occurred. The authorization is consumed; no additional requests or production changes are approved.
 
 - **D77 continuation (30 November 2026)** - Operator confirmed approval, free quota and prior usage reconciliation for eight remaining provider-fixture combinations. Groq maximum three sends with 65-second pacing; Gemini maximum five sends with 15-second pacing. Independent terminal stops, no automatic retries, no production changes, no spending. Previous assessable results retained.
+
+- D77 continuation consumed: four of eight authorized sends occurred. Groq completed its remaining three fixtures; Gemini returned HTTP 503 and stopped. No further live calls authorized by this decision.

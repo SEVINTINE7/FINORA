@@ -333,3 +333,28 @@ Gemini: TIMEOUT.
 Groq token-rate exhaustion is plausible but unconfirmed.
 Future evaluation requires rate-aware pacing and new approval.
 No verifier weakening or automatic retries.
+
+## Final isolated provider evaluation - 30 November 2026
+
+Rate-paced continuation: four mocked preflight tests passed.
+Groq: three remaining fixtures attempted and accepted.
+Gemini: one HTTP 503, four skipped.
+Continuation fallback: 1/1. Zero-call controls: 2/2.
+
+Combined actual results from the two independent sessions:
+- Eight application sends.
+- Four accepted replies, one numeric rejection, three transport failures.
+- Groq: all five eligible fixtures assessed; numerical reply pass rate 4/5 (80%).
+- Gemini: no assessable reply; numerical pass rate undefined.
+- Canonical RULE fallback: 4/4.
+- Individual numeric-claim counts were not collected.
+
+Primary-provider numerical testing completed for the fixture set.
+Full two-provider acceptance remains incomplete.
+Maven exit 1 reflects incomplete combined acceptance.
+No automatic retry or verifier weakening.
+
+Evidence: t54-live-remaining-20261130.txt
+SHA256: 02098B2F2D004B6D469D914E1A67E0567BF3D59F10EDBDEC4D6A4ED47A34832C
+
+Post-run provider usage and billing reconciliation remain external checks.
