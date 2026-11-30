@@ -65,7 +65,7 @@ The [criterion audit](../docs/sahan-final-audit.md) supports **81/84 verified** 
 | T57 | End-to-end acceptance and handoff | Sevindu | Sahan, Thilina | all tasks | [sevindu/7-testing-release.md](sevindu/7-testing-release.md) | todo |
 | T58 | Modern Material 3 UI | Sahan | — | T37 (D61) | [sahan/6-ui-redesign.md](sahan/6-ui-redesign.md) | in-progress |
 | T59 | Admin creates admin accounts | Sevindu | Thilina, Sahan | T41, T43 | [sevindu/8-admin-accounts.md](sevindu/8-admin-accounts.md) | done |
-| T60 | Promote a USER to STAFF | Sevindu | Thilina, Sahan | T36, T42, T43 | [sevindu/8-admin-accounts.md](sevindu/8-admin-accounts.md) | in-progress |
+| T60 | Promote a USER to STAFF | Sevindu | Thilina, Sahan | T36, T42, T43 | [sevindu/8-admin-accounts.md](sevindu/8-admin-accounts.md) | review |
 | T61 | Forgot password by emailed code | Thilina | Sevindu, Sahan | T05 | [thilina/6-password-reset.md](thilina/6-password-reset.md) | review |
 | T62 | Redesign Home, Records, Add transaction | Sevindu | Sahan | T58.1–T58.2 (D65) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | done |
 | T63 | Redesign budgets and bills | Sevindu | Sahan | T62 | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | done |
@@ -79,7 +79,7 @@ The [criterion audit](../docs/sahan-final-audit.md) supports **81/84 verified** 
 | T71 | Redesign admin screens | Sevindu | Sahan | T62 | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | review |
 | T72 | One sign-in page for every role | Sevindu | Sahan, Thilina | T46, T59 (D66) | [sevindu/8-admin-accounts.md](sevindu/8-admin-accounts.md) | review |
 | T73 | Loading animation for slow screens | Sevindu | Sahan, Thilina | T62 (D67) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | review |
-| T74 | Edit profile and change password | Sevindu | Sahan, Thilina | T68, T61 (D72) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | todo |
+| T74 | Edit profile and change password | Sevindu | Sahan, Thilina | T68, T61 (D72) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | in-progress |
 | T75 | Plan and Insights tab landing pages | Sevindu | Sahan | T62 (D73) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | review |
 | T76 | More bank SMS formats | Sevindu | Sahan, Thilina | T14, T45 (D76) | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | todo |
 

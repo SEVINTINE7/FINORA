@@ -18,6 +18,10 @@ public final class ErrorCodes {
     public static final String ACCOUNT_DISABLED = "ACCOUNT_DISABLED";
     public static final String INVALID_REFRESH_TOKEN = "INVALID_REFRESH_TOKEN";
     public static final String INVALID_RESET_CODE = "INVALID_RESET_CODE";
+    public static final String TOO_MANY_REQUESTS = "TOO_MANY_REQUESTS";
+
+    // Profile changes (T74)
+    public static final String INVALID_EMAIL_CODE = "INVALID_EMAIL_CODE";
 
     // Records (T09)
     public static final String IN_USE = "IN_USE";

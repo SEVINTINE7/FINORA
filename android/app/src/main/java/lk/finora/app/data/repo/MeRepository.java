@@ -66,8 +66,8 @@ public final class MeRepository {
     }
 
     /**
-     * Planned in T74 (D72), see docs/api-contract.md: POST /api/v1/me/password {currentPassword, newPassword}
-     * returns 204 and revokes every session. Until the API has it the server answers 404.
+     * T74 (D72/D78), see docs/api-contract.md: POST /api/v1/me/password {currentPassword, newPassword}
+     * returns 204 and revokes every session. An older server answers 404.
      */
     public Call changePassword(String currentPassword, String newPassword) {
         return requests.call(new Request.Builder().url(passwordUrl(requests.origin()))
@@ -75,13 +75,13 @@ public final class MeRepository {
                         "newPassword", newPassword))).build());
     }
 
-    /** Planned in T74 (D72): POST /api/v1/me/email {newEmail, password} returns 202 and emails a code. */
+    /** T74 (D72): POST /api/v1/me/email {newEmail, password} returns 202 and emails a code. */
     public Call requestEmailChange(String newEmail, String password) {
         return requests.call(new Request.Builder().url(emailUrl(requests.origin()))
                 .post(AccountRepository.json(java.util.Map.of("newEmail", newEmail, "password", password))).build());
     }
 
-    /** Planned in T74 (D72): POST /api/v1/me/email/confirm {newEmail, code} returns 200 with the profile. */
+    /** T74 (D72): POST /api/v1/me/email/confirm {newEmail, code} returns 200 with the profile. */
     public Call confirmEmailChange(String newEmail, String code) {
         return requests.call(new Request.Builder().url(emailConfirmUrl(requests.origin()))
                 .post(AccountRepository.json(java.util.Map.of("newEmail", newEmail, "code", code))).build());

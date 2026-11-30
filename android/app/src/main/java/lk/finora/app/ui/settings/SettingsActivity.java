@@ -92,7 +92,7 @@ public final class SettingsActivity extends SecureActivity {
         model.alertWork.changes.observe(this, ignored -> render());
     }
 
-    /** T68.2/D72: profile card plus Edit profile and Change password (their API calls are planned in T74). */
+    /** T68.2/D72: profile card plus Edit profile and Change password (their API calls are T74). */
     private void bindProfile() {
         profile = new ViewModelProvider(this).get(ProfileViewModel.class);
         View card = findViewById(R.id.settings_profile_card);

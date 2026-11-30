@@ -19,7 +19,7 @@ import lk.finora.app.ui.auth.HomeViewModel;
 import lk.finora.app.ui.auth.SessionNavigation;
 
 /**
- * T68.2/D72 Change password. On success the API revokes every session (planned in T74), so the app signs out
+ * T68.2/D72 Change password. On success the API revokes every session (T74), so the app signs out
  * here too and the user signs in again with the new password.
  */
 public final class ChangePasswordActivity extends SecureActivity {

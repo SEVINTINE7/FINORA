@@ -13,7 +13,11 @@ param(
     [string]$ExpectedApiSha256,
     [ValidateRange(1024, 65535)][int]$DbPort = 3330,
     [ValidateRange(1024, 65535)][int]$AdbPort = 5039,
-    [ValidateRange(5554, 5682)][int]$EmulatorPort = 5582
+    [ValidateRange(5554, 5682)][int]$EmulatorPort = 5582,
+    # Connected mode only: UserJourneyTest method names to run instead of the default four.
+    [ValidatePattern('^[A-Za-z][A-Za-z0-9_]*$')][string[]]$Cases,
+    # Connected mode only: bootstrap the disposable ADMIN fixture and pass finoraAdminFixture=true.
+    [switch]$AdminFixture
 )
 
 $ErrorActionPreference = 'Stop'
@@ -37,6 +41,7 @@ if ($Mode -eq 'Handset') {
     if (-not $AndroidSdk -or $EmulatorPort % 2) { throw 'Supply the SDK and an even emulator port.' }
     $ports += @(8080, $AdbPort, $EmulatorPort, ($EmulatorPort + 1))
 }
+if (($Cases -or $AdminFixture) -and $Mode -ne 'Connected') { throw '-Cases and -AdminFixture apply to Connected mode only.' }
 if (($ports | Select-Object -Unique).Count -ne $ports.Count -or
         (Get-NetTCPConnection -State Listen -LocalPort $ports -ErrorAction SilentlyContinue)) {
     throw 'A required local port is occupied or repeated.'
@@ -186,6 +191,12 @@ try {
             throw 'The dedicated FINORA AVD is already in use.'
         }
     }
+    if ($AdminFixture) {
+        $env:FINORA_BOOTSTRAP_ADMIN_EMAIL = 'delivery-admin@example.test'
+        $env:FINORA_BOOTSTRAP_ADMIN_PASSWORD = 'Synthetic9-delivery-admin'
+        $env:FINORA_MAIL_HOST = ''
+        $env:FINORA_MAIL_FROM = ''
+    }
     $env:DB_URL = $url
     $env:DB_USER = $dbUser
     $env:DB_PASS = $dbPass
@@ -233,7 +244,8 @@ try {
     if ($Mode -eq 'Connected') { $emulatorArgs += '-no-window'; $window = 'Hidden' }
     $emulator = Start-Process $emulatorExe -ArgumentList $emulatorArgs -WindowStyle $window -PassThru -RedirectStandardOutput (Join-Path $session 'emulator.out') -RedirectStandardError (Join-Path $session 'emulator.err')
     for ($i = 0; $i -lt 90; $i++) {
-        $boot = (& $adb -P $AdbPort -s $serial shell getprop sys.boot_completed 2>$null) -join ''
+        # Windows PowerShell 5.1 turns adb stderr ("device not found" while booting) into a terminating error.
+        $boot = & { $ErrorActionPreference = 'Continue'; (& $adb -P $AdbPort -s $serial shell getprop sys.boot_completed 2>$null) -join '' }
         if ($boot.Trim() -eq '1') { break }
         if ($emulator.HasExited) { throw 'Dedicated emulator exited early.' }
         Start-Sleep -Seconds 2
@@ -260,16 +272,19 @@ try {
         $permissionChanged = $true
     }
     $suite = 'lk.finora.app.acceptance.UserJourneyTest'
-    $cases = @(
-        "$suite#dailyGuideAndGoalSimulationFromPlanUseTheSignedInOwner",
-        "$suite#syntheticPasteFeedsInsightsAndPlanningSupportsSinhala",
-        "$suite#rotatingDuringSimulationKeepsRestoredCutControlsLocked",
-        "$suite#editingAfterInitialChoiceFailureKeepsRetryAvailable"
-    ) -join ','
-    $output = Invoke-Device shell am instrument -w -r -e finoraIsolatedEmulator true -e class $cases "$testId/androidx.test.runner.AndroidJUnitRunner"
+    $names = if ($Cases) { $Cases } else { @(
+        'dailyGuideAndGoalSimulationFromPlanUseTheSignedInOwner',
+        'syntheticPasteFeedsInsightsAndPlanningSupportsSinhala',
+        'rotatingDuringSimulationKeepsRestoredCutControlsLocked',
+        'editingAfterInitialChoiceFailureKeepsRetryAvailable') }
+    $caseFilter = @($names | ForEach-Object { "$suite#$_" }) -join ','
+    $fixture = @('-e','finoraIsolatedEmulator','true')
+    if ($AdminFixture) { $fixture += @('-e','finoraAdminFixture','true') }
+    $output = Invoke-Device shell am instrument -w -r @fixture -e class $caseFilter "$testId/androidx.test.runner.AndroidJUnitRunner"
     $output | Set-Content -LiteralPath (Join-Path $session 'connected.log')
     $output | Select-String -Pattern '^(OK|FAILURES|Tests run|Time:|INSTRUMENTATION_STATUS: test=)'
-    if (-not ($output -match '^OK \(4 tests\)')) { throw 'Connected verification failed. Inspect the session log.' }
+    $expected = '^OK \(' + @($names).Count + ' tests?\)'
+    if (-not ($output -match $expected)) { throw 'Connected verification failed. Inspect the session log.' }
 } finally {
     try {
         if ($emulator -and -not $emulator.HasExited) {
