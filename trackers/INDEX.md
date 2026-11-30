@@ -61,6 +61,8 @@ The [criterion audit](../docs/sahan-final-audit.md) supports **81/84 verified** 
 | T53 | Privacy and security checks | Thilina | Sevindu | T14, T27 | [thilina/5-qa.md](thilina/5-qa.md) | in-progress |
 | T54 | AI and financial correctness tests | Thilina | — | T29 | [thilina/5-qa.md](thilina/5-qa.md) | review |
 | T53 | Privacy and security checks | Thilina | Sevindu | T14, T27 | [thilina/5-qa.md](thilina/5-qa.md) | review |
+| T54 | AI and financial correctness tests | Thilina | — | T29 | [thilina/5-qa.md](thilina/5-qa.md) | review |
+| T55 | SMS, usability and performance checks | Thilina | Sahan | T16, T38 | [thilina/5-qa.md](thilina/5-qa.md) | review |
 | T54 | AI and financial correctness tests | Thilina | — | T29 | [thilina/5-qa.md](thilina/5-qa.md) | in-progress |
 | T55 | SMS, usability and performance checks | Thilina | Sahan | T16, T38 | [thilina/5-qa.md](thilina/5-qa.md) | in-progress |
 | T56 | Deployment and backups | Sevindu | — | T04 | [sevindu/7-testing-release.md](sevindu/7-testing-release.md) | review |
@@ -123,3 +125,10 @@ Tracker sync (2026-11-26): T31, T32, T54 and T55 moved from todo to **in-progres
 | T55 | PR #49: all 90 warm and five cold samples below 2 seconds; PR #52: proposal-aligned study tooling | Performance coverage acceptance and genuine participant study |
 
 Team review, integration and outstanding acceptance criteria remain pending. No unperformed tests or participant results are claimed.
+
+### Consolidated independent QA disposition
+
+T53, T54 and T55 submitted for review under the approved
+independent testing scope. T55 preliminary technical evaluation
+passed. Final human review, academic participant-study acceptance
+and original-system integration remain outstanding.

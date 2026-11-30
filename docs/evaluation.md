@@ -813,3 +813,9 @@ t55-performance/handset-mariadb-cold.csv.
 
 Records retains its historical cohort. Formal device classification,
 remaining coverage review and independent acceptance are pending.
+
+## Independent technical evaluation
+
+See [T55 independent evaluation](t55-independent-evaluation.md).
+The preliminary technical evaluation passed. Original participant
+study and final integration acceptance remain outstanding.
