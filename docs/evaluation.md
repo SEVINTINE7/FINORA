@@ -733,7 +733,19 @@ measurement criteria and independent review.
 
 PR #43 retains the HMD Crest results at the tested revision. Recounting the raw CSV confirmed 30 qualified measured rows each for Home, Insights and Budgets, with maxima of 192.390, 349.957 and 192.134 ms. All five cold rows qualified, with a usable-Home maximum of 1730.653 ms. The separately retained Records cohort has 30 qualified rows and a 163.762 ms maximum.
 
-Main through `14b2974` changes Home and Insights code after the measured harness. The retained timings remain revision-specific. Requalify the affected routes under the approved device and measurement criteria before assigning a current-build acceptance verdict. SUS scoring passed all three synthetic unit tests. Participant consent, completed questionnaires and a D03-compatible advice comparison protocol remain required for study results.
+Main through `14b2974` changes Home and Insights code after the measured harness. The later T75 change to `MainActivity` also changes Plan and Insights tab landing behavior. The retained timings remain revision-specific. The current-build requalification is therefore limited to Home, Plan/Budgets and Insights; Records and other unchanged routes retain their existing historical evidence. Requalify those three routes under the approved device and measurement criteria before assigning a current-build acceptance verdict. T16 and T38 remain `review`, so no dependent T55 emulator rehearsal or acceptance session is run until both are `done`. SUS scoring passed all three synthetic unit tests. Participant consent, completed questionnaires and a D03-compatible advice comparison protocol remain required for study results.
+
+### Consolidated human session preparation
+
+After T16 and T38 are formally `done`, use one coordinated session to confirm the
+approved mid-range device/profile and acceptance statistic; run current-build
+Home, Plan/Budgets and Insights requalification only; conduct the six-task
+synthetic moderator rehearsal from [the run sheet](t55-moderator-run-sheet.md)
+on the isolated evaluation emulator; and resolve the approved SUS protocol,
+consent revision, and T55.4 D03-compatible study design. Keep the synthetic
+rehearsal separate from recruited-user observations and SUS scoring. No
+participant data, approval or rehearsal result is asserted by this preparation.
+
 
 ## Current-build V26 requalification - 30 November 2026
 
@@ -766,3 +778,5 @@ verified. USB reverse baseline restored; session listeners closed.
 The operator confirmed team authorization for isolated testing
 while T16/T38 remain under review. Formal device classification,
 acceptance criteria and independent review remain outstanding.
+
+The measured session predates the merged JDBC replacement in PR #48. Its timings remain specific to revision 2898048; the reconciled launcher uses MariaDB Connector/J.

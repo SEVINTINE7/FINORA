@@ -36,7 +36,7 @@ final class PersistentEvaluationDatasetLoader {
         }
 
         String url() {
-            return "jdbc:mysql://127.0.0.1:" + port + "/" + SCHEMA;
+            return "jdbc:mariadb://127.0.0.1:" + port + "/" + SCHEMA;
         }
     }
 
@@ -121,7 +121,13 @@ final class PersistentEvaluationDatasetLoader {
     }
 
     static void verifyConnection(Connection connection, Target target) throws SQLException {
-        if (!target.url().equals(connection.getMetaData().getURL())
+        String metadataUrl = connection.getMetaData().getURL();
+        String endpoint = metadataUrl == null ? "" : metadataUrl.split("\\?", 2)[0];
+        String options = metadataUrl != null && metadataUrl.contains("?")
+                ? metadataUrl.substring(metadataUrl.indexOf('?') + 1) : "";
+        boolean safeOptions = options.isEmpty() || java.util.Arrays.stream(options.split("&"))
+                .allMatch(option -> option.startsWith("user=") || option.startsWith("password="));
+        if (!target.url().equals(endpoint) || !safeOptions
                 || !SCHEMA.equals(connection.getCatalog()) || connection.getAutoCommit()) {
             throw new IllegalStateException("Wrong evaluation JDBC endpoint, catalog or transaction state");
         }

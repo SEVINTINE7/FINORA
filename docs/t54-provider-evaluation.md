@@ -50,7 +50,7 @@ Original proposal, superseded by the single-send plan below:
 - No automatic rerun.
 
 T54 acceptance remains open pending live evidence,
-applicable dependency approval and independent review.
+billing reconciliation and independent review.
 
 ## Execution 24: live evaluation
 
@@ -143,18 +143,47 @@ Offline Java 17 and disposable loopback MySQL 8.0.46 verification passed 40 test
 with zero failures, errors or skips. This includes the eight T54 invocations
 and 32 existing provider transport and pipeline tests.
 
+### Credential-free strict-stop preflight on 29 November 2026
+
+The PR #44 command `T54ProviderEvaluationIT#dryEvaluation+fakeStrictPreflight`
+completed against the loopback-only MySQL 8.0.46 instance at
+`127.0.0.1:3338/finora_test`. Provider keys were absent; the test configuration
+kept production LLMs disabled and approval false. Maven reported 8 tests, 0
+failures, 0 errors, 0 skips, `BUILD SUCCESS` (exit 0). The dry run rechecked all
+six D58 oracles, 10 simulated accepts, 20 exact canonical fallbacks, two no-records
+controls and `liveHttpAttempts=0`. Fake transports verified exact-run ceiling 10,
+numeric first-response stop, later mismatch fallback, global stops after 429/503,
+timeout and malformed envelope, nine skipped candidates on terminal failure, and
+zero external requests in every scenario. This is offline harness qualification,
+not live model accuracy. The isolated MySQL instance remains available at the stated
+loopback endpoint for the later guarded invocation.
+
 ### Release gates and invocation
 
-1. Record authorization for the exact account, model pair, quota, deadline and maximum
-   sends. Reconcile Execution 24's single Gemini 503 against provider usage and billing.
-   Confirm remaining free quota and no automatic paid fallback for both accounts.
-2. Use the authorized disposable loopback `finora_test` instance and Java 17 in the
-   qualified checkout. Verify database name, host, port and instance identity before
-   starting Maven. With provider keys absent, run
-   `T54ProviderEvaluationIT#dryEvaluation+fakeStrictPreflight` and require six passing
-   oracles, ten simulated acceptances, twenty canonical fallbacks and passing
-   fake-transport cases.
-3. After authorization, inject provider secrets out of band. The historical candidate
+#### D77 authorization and T29 exception (2026-11-29)
+
+The owner confirmed in the task instruction that Sevindu approved live testing. D77
+records a T54-only exception to gather synthetic D58 evaluation evidence with the
+provisional verifier while T29 remains in review. It does not approve T29's production
+policy or close the dependency. Authorized scope: Groq Personal / Default Project with
+`openai/gpt-oss-120b`, Gemini FINORA with `gemini-3.8-flash`, free plans only, at most
+five application requests per provider and ten overall, LKR 0, synthetic data only.
+PR #44's strict-stop rules and unchanged production retry behavior continue to apply.
+No provider keys were present for the local preflight. Execution 30 is the sole
+live run recorded by this PR correction; do not repeat it. Before interpreting
+provider usage or considering any separately authorized future run, reconcile both
+Execution 24 and Execution 30 with account usage/billing and recheck free quota
+headroom and paid-fallback settings for both accounts. The task authorization itself
+does not verify those external account facts.
+
+1. For interpretation only, reconcile both recorded Gemini 503 runs (Execution 24
+   and Execution 30) against provider usage and billing. Confirm remaining free
+   quota and no automatic paid fallback for both accounts before any future run.
+2. Reuse the credential-free strict-stop preflight recorded above; do not repeat it
+   absent a material change. At live invocation, confirm the dedicated loopback
+   `finora_test` instance is still reachable at the recorded host and port.
+3. After the account checks pass, inject provider secrets out of band. The historical
+   candidate
    identifiers are gemini-3.8-flash and openai/gpt-oss-120b. Reconfirm both on the approved
    accounts; a mismatch stops the run. Set FINORA_T54_APPROVED=true and
    FINORA_T54_HTTP_LIMIT=10 only for that process. Keep production advice providers disabled
@@ -213,3 +242,54 @@ controls separately. Keep provider transport latency, pipeline duration, and usa
 separate. Reconcile actual provider requests, token counts and expenditure after execution
 before interpreting quota or billing. Execution 24 fallback evidence is not a live AI accuracy
 measurement.
+
+### Execution 30: sanitized live run at 22:18 on 29 November 2026
+
+Source: `api/target/t54-live-sanitized-20261129-221813.log` (SHA-256
+`B6BFCF74E8D83EAD14774D0313CB8BDC6EFBE756D9C7344B852187BE9DCD5DE1`). The
+sanitized harness report records six D58 fixture oracles PASS, both provider
+no-records controls PASS with zero calls, and one Gemini worker send attempt.
+The confirmed provider response was HTTP 503; the harness classified it as
+`HTTP_ERROR` / `PROVIDER_FAILURE`, so schema, claim and numeric evaluation were
+not run. Canonical rule fallback passed, and the global terminal stop skipped
+the remaining nine candidates. Summary: eligible 10, attempted 1, accepted 0,
+rejected 0, failed 1, skipped 9, HTTP send attempts 1, zero-call controls 2.
+This yields no live model accuracy observations. The actual test process exited
+1 (`MAVEN_EXIT=1`) because the expected live test ended on the provider failure;
+the retained preflight evidence is separate and remains a passing offline run.
+
+Execution 24 remains the separately preserved historical Gemini 503 record; it
+is not merged into Execution 30's denominators. No provider call was repeated
+to produce this correction. Provider usage, free quota headroom and billing
+reconciliation remain external account checks and are not inferred from this
+sanitized test report.
+
+### 30 November 2026 - final bounded attempts
+
+| Time | Deadline | Gemini result | Accepted | Failed | Skipped |
+|---|---|---|---|---|---|
+| 00:11 | 15 seconds | TIMEOUT, 15043 ms | 0 | 1 | 9 |
+| 00:32 | 60 seconds | HTTP 503, 8659 ms | 0 | 1 | 9 |
+
+Each run passed six fixture oracles, two zero-call controls,
+canonical rule fallback and global strict-stop enforcement.
+Each attempted one send and exited Maven with status 1.
+No assessable AI replies; numerical accuracy is undefined.
+Groq was not reached. All attempts remain separate measurements.
+
+Previous sanitized evidence SHA-256: 7025B7D55E721635CD9B1B90F5F11FE2791672DC3039FD04A9FFDDB07996166B
+Latest sanitized evidence SHA-256: 147C1BABD1884F0A08F6FF6B00CDA1973F78388F9C51784D1CFAA7695379321B
+
+The 60-second evaluation-only correction at db9a276 passed
+31 local regression tests across two runs and both hosted CI jobs.
+Production retains its 15-second deadline.
+
+All observed live failures delivered canonical RULE advice.
+The operator confirmed the pre-invocation account conditions;
+post-run provider usage and billing remain externally reconciled
+only when separately evidenced.
+
+STOP: All currently authorized attempts are consumed.
+Earlier invocation instructions are historical, not authorization.
+No additional calls without a new decision. Preserve both models.
+T54.2 and final live pass-rate acceptance remain open.

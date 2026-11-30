@@ -39,9 +39,9 @@ Profiles: `dev` (local run), `test` (JUnit), `prod` (server). Defaults below app
 
 | Variable | Default (dev / test) | Used for |
 |---|---|---|
-| `DB_URL` | `jdbc:mysql://localhost:3306/finora` | running the API |
+| `DB_URL` | `jdbc:mariadb://localhost:3306/finora` | running the API |
 | `DB_USER` / `DB_PASS` | `finora` / `finora` | running the API |
-| `TEST_DB_URL` | `jdbc:mysql://localhost:3306/finora_test` | tests |
+| `TEST_DB_URL` | `jdbc:mariadb://localhost:3306/finora_test` | tests |
 | `TEST_DB_USER` / `TEST_DB_PASS` | `finora` / `finora` | tests |
 | `JWT_SECRET` | — (test profile has a test-only value) | signing tokens (T05) |
 | `GROQ_API_KEY` / `GEMINI_API_KEY` | — | AI advice (T27) |

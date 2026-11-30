@@ -96,20 +96,20 @@ $restoreBlock = New-ComponentBlock $restore $environmentCommands
 
 function Test-EnvironmentComponent {
     $seed = @{
-        SPRING_DATASOURCE_URL = 'jdbc:mysql://foreign.invalid/fixture'
+        SPRING_DATASOURCE_URL = 'jdbc:mariadb://foreign.invalid/fixture'
         SPRING_DATASOURCE_USERNAME = 'synthetic-original-user'
         SPRING_DATASOURCE_PASSWORD = 'synthetic-original-password'
-        SPRING_DATASOURCE_HIKARI_JDBC_URL = 'jdbc:mysql://foreign.invalid/hikari'
+        SPRING_DATASOURCE_HIKARI_JDBC_URL = 'jdbc:mariadb://foreign.invalid/hikari'
         SPRING_DATASOURCE_HIKARI_DATASOURCEPROPERTIES_SERVERNAME = 'foreign.invalid'
         SPRING_DATASOURCE_JNDI_NAME = 'java:comp/env/synthetic-foreign'
-        SPRING_FLYWAY_URL = 'jdbc:mysql://foreign.invalid/migrations'
+        SPRING_FLYWAY_URL = 'jdbc:mariadb://foreign.invalid/migrations'
         SPRING_FLYWAY_USER = 'synthetic-original-migration-user'
         SPRING_FLYWAY_SCHEMAS = 'synthetic_foreign'
         SPRING_FLYWAY_LOCATIONS = 'filesystem:synthetic-foreign'
-        MAVEN_OPTS = '-Dspring.datasource.url=jdbc:mysql://foreign.invalid/options'
-        MAVEN_ARGS = '-Dspring.flyway.url=jdbc:mysql://foreign.invalid/arguments'
-        MAVEN_DEBUG_OPTS = '-Dspring.datasource.url=jdbc:mysql://foreign.invalid/debug'
-        JVM_CONFIG_MAVEN_OPTS = '-Dspring.datasource.url=jdbc:mysql://foreign.invalid/jvm'
+        MAVEN_OPTS = '-Dspring.datasource.url=jdbc:mariadb://foreign.invalid/options'
+        MAVEN_ARGS = '-Dspring.flyway.url=jdbc:mariadb://foreign.invalid/arguments'
+        MAVEN_DEBUG_OPTS = '-Dspring.datasource.url=jdbc:mariadb://foreign.invalid/debug'
+        JVM_CONFIG_MAVEN_OPTS = '-Dspring.datasource.url=jdbc:mariadb://foreign.invalid/jvm'
         MAVEN_BASEDIR = 'synthetic-foreign-maven-base'
         MAVEN_SKIP_RC = 'synthetic-original-rc-setting'
         FINORA_FIREBASE_CREDENTIALS = 'synthetic-direct-firebase'
@@ -155,7 +155,7 @@ function Test-EnvironmentComponent {
         Assert-Component ($env:FINORA_LLM_ENABLED -ceq 'false' -and $env:MAVEN_SKIP_RC -ceq '1' -and
             $env:SPRING_CONFIG_NAME -ceq 'application' -and $env:SPRING_PROFILES_ACTIVE -ceq 'test') 'provider disabled and Maven/config/profile pinned'
         . $pinBlock
-        $expectedUrl = 'jdbc:mysql://127.0.0.1:3339/finora_test'
+        $expectedUrl = 'jdbc:mariadb://127.0.0.1:3339/finora_test'
         $expected = @{
             SPRING_DATASOURCE_URL = $expectedUrl; SPRING_DATASOURCE_USERNAME = $dbUser
             SPRING_DATASOURCE_PASSWORD = $dbPass; SPRING_FLYWAY_URL = $expectedUrl

@@ -6,7 +6,7 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 
 ### T52 · Three-role authorization tests · `ROLE-CR`
 **Lead:** Thilina · **Support:** Sevindu · **Depends on:** T06, T41, T46 · **Touches:** `api-test:security/`
-- [ ] T52.1 Matrix test: every endpoint × {none, USER, other USER, STAFF, ADMIN, disabled} → expected status
+- [x] T52.1 Matrix test: every endpoint × {none, USER, other USER, STAFF, ADMIN, disabled} → expected status
 - [x] T52.2 ID-guessing tests on every `{id}` endpoint
 - [x] T52.3 Confirm Admin/Staff responses never include amounts or transactions
 
@@ -14,7 +14,7 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 - [x] Matrix test green in CI
 
 **Handoff notes:**
-- Final QA: T06/T41/T46 are done. The [D74 inventory delta](../../docs/t52-route-evidence.md#d74-authorization-delta) adds a bearer-exempt route coverage guard. STAFF saved-reply retirement policy and independent acceptance remain open.
+- Final QA: T06/T41/T46 are done. The [D74 inventory delta](../../docs/t52-route-evidence.md#d74-authorization-delta) adds a bearer-exempt route coverage guard. The T52.1 matrix and D49-authorized STAFF catalog retirement behavior now match the API contract and Execution 73; T52 moves to review pending independent human acceptance.
 - 2026-11-24 reconciliation: PR #10 retains FinancialResponsePrivacyTest, four historical focused passes, 19 read and 23 write mappings per privileged role, and unchanged financial rows. Prior combined verify 261/261. T41/T46 remain acceptance dependencies.
 - 2026-11-21 Thilina: Added disabled-account JWT checks for USER, STAFF and ADMIN across discovered protected endpoints. EndpointAuthTest: 6/6 PASS, 0 failures/errors/skips, Java 17 and MySQL 8. Full role matrix, ownership tests, privacy checks and CI confirmation remain pending.
 - 2026-11-22 audit: current T53 verify includes EndpointAuthTest and RoleAccessTest; existing discovery covers implemented endpoints, but does not assert exact error-field privacy. Highest-priority independent follow-up: T52.3 response-field privacy assertions on existing finance endpoints, on a separate T52 branch. T41/T46 and CI acceptance remain blocked; no new T52 tests or completion claimed here.
@@ -44,39 +44,30 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 - [ ] `docs/security-checklist.md` filled with real results
 
 **Handoff notes:**
-- Final QA: [Redacted Git history scan](../../docs/security-checklist.md#final-qa-baseline-29-november-2026) classified eight test-fixture matches. OWASP data and triage, deployed log evidence, T14/T27 review and independent acceptance remain open.
-- 2026-11-22: Initial static security audit recorded in docs/security-checklist.md. BCrypt strength 12, password encoding/matching and JWT expiry/signature verification located. HTTPS deployment, log redaction, live SMS/AI privacy, comprehensive secret scanning and dependency scanning remain unverified. T53 in-progress.
-- 2026-11-22 recovery: fixed pre-existing expiry fixture using database UTC and EntityManager.clear; clearing managed state alone still failed. Preserved 401 INVALID_REFRESH_TOKEN; AuthService unchanged. Added disabled-refresh/wrong-signature regressions and disabled auth MockMvc payload dumps.
-- Unexpected-error logger now omits raw URLs and exception details; dedicated privacy regression added. Focused 17/17 passed; final offline Java 17 Maven verify: 151/151, zero failures/errors/skips, exit 0, isolated finora_test only (`api/target/t53-verify.log`).
-- JaCoCo service gate PASS: 602/610 lines (98.69%); report api/target/site/jacoco/index.html. Limited tracked-content secret patterns found no matches; gitleaks/dependency-check not on PATH, so comprehensive scans remain unchecked.
-- Recovered pipeline commits 72ec247/ed33c41 match fork branch; static inspection confirms mock-only tests, strict provisional verifier, bounded audit metadata and rule fallback. PRs #5/#6/#7 confirmed merged; no new PR/push, no live calls or policy changes.
-- Final PR compatibility: preserved 8d38725, merged origin/main a0b5dfb; offline verify 206/206 passed, zero failures/errors/skips, exit 0; service lines 668/677 (98.67%), gate passed (api/target/final-t53-verify.log). Pipeline PR #8 open; next: reviewer acceptance, T14 capture, deployed TLS/proxy/log review and comprehensive scans. T53 remains in-progress.
-- Execution 29 preserves the [classified local scan](../../docs/t53-local-security-evidence.md). Dependency reports remain blocked by feed TLS; D56 deployed HTTPS and runtime captures remain open.
+- Historical BCrypt, token, log-privacy, SMS-wire and secret-scan evidence is summarized in [security-checklist.md](../../docs/security-checklist.md); T14/T27 review and independent acceptance remain open.
+- 2026-11-29: online Dependency-Check 13.0.0 used the populated NVD DB (`autoUpdate=false`, JSON). Exact Java/Go/npm false-positive suppressions are recorded; four real MySQL Connector/J 9.7.0 CVEs remain, including two above the CVSS 7 gate.
+- Connector/J 26.10.0 scans clean but Oracle's version-specific docs require MySQL 8.4+. Connector/J 9.6.0 is an older GA release compatible with MySQL 8.0 and outside Oracle's listed affected range, but is not a verified patched successor. Its candidate OWASP scan could not resolve Maven Central; no dependency or server was changed. The actual 9.7.0 graph still has two CVSS ≥7 findings, so T53.3 stays unchecked.
+- PR #45 Android full build-classpath and V1 debug runtime graphs resolved successfully using the retained Gradle cache; all eight corrected coordinates resolved to the pinned versions. The owner supplied a fresh OSV querybatch result with zero findings for all eight; it was not rerun. Existing PR CI regression evidence is reused.
+- T53 remains in-progress. Deployed log-retention evidence, T14/T27 review and independent security acceptance remain outstanding.
 
-- Execution 40: dedicated emulator NSB paste/inbox connected test passed. Six actual POSTs passed approved field and raw-marker checks, including one diagnostic and one byte-identical explicit retry. Three rows persisted solely under a disposable owner. See [wire evidence](../../docs/t53-android-sms-wire-evidence.md). Dependency remediation, OWASP, deployed HTTPS and independent review remain open.
-
----
-
-Execution 33 verified Groq/Gemini request shape and log privacy on loopback, the Android batch repository wire shape, and differential secret scanning. The complementary OSV query reports 11 Android build-classpath advisory matches. OWASP, deployed HTTPS, UI-level synthetic SMS capture and independent review remain open. See [security evidence](../../docs/t53-local-security-evidence.md#execution-33-security-and-advice-verification).
-
-The [27 November checklist](../../docs/security-checklist.md) reconciles T53.2 on synthetic screen and loopback captures, the live public TLS check, the redacted history scan, and the remaining authenticated and operational checks.
+- T53.3 candidate follow-up: PR #45 baseline plus MariaDB Connector/J 3.5.11, explicit UTF-8 export text for all four JSON fields, native JDBC URL reconciliation and verified deployment TLS. Focused checks passed 13 tests with one existing optional skip; final Java 17/MySQL 8.0.46 verify passed 549 tests, zero failures/errors and one optional skip, with packaging and coverage passing. Wrong-CA/hostname/plaintext checks ran locally. Reused unchanged OWASP CVSS 7 pass and exact OSV zero findings. Candidate awaits team approval; T53 remains in progress. See docs/security-checklist.md.
 
 ### T54 · AI and financial correctness tests · `FR06–FR09`
 **Lead:** Thilina · **Depends on:** T29 · **Touches:** `api-test:advice/`
 - [x] T54.1 Fixture set of user-months with hand-checked metrics and scores
 - [ ] T54.2 Run real LLM calls on fixtures; record pass rate of number check
-- [ ] T54.3 Confirm every failure fell back to rule advice
+- [x] T54.3 Confirm every failure fell back to rule advice (all observed failures; full live evaluation pending)
 
 **Done when**
 - [ ] Pass-rate report from actual runs saved
 
 **Handoff notes:**
-- Final QA: The [D58 dry regression](../../docs/t54-provider-evaluation.md#d58-dry-run-regression-on-29-november-main) passed 6/6 oracles, 10 simulated acceptances, 20 exact fallbacks and two zero-call controls. T29 review and exact live account, model, quota and call-budget authorization remain open.
+- Final QA: The [D58 dry regression](../../docs/t54-provider-evaluation.md#d58-dry-run-regression-on-29-november-main) passed 6/6 oracles, 10 simulated acceptances, 20 exact fallbacks and two zero-call controls. D77 records the owner's confirmation of Sevindu's T54-only live-evaluation approval: Groq Personal/Default Project (`openai/gpt-oss-120b`) and Gemini FINORA (`gemini-3.8-flash`), free plans only, LKR 0, five application sends per provider / ten total, synthetic D58 data. T29 remains in review under this narrow evidence-gathering exception; this does not approve its production policy.
 - T54.1 uses the [six hand-calculated user-month oracles](../../docs/t54-financial-fixtures.md) and the retained 6/6 dry evaluation. The focus-goal study and live provider acceptance remain separate.
 - 2026-11-24 reconciliation: PR #11 retains FinancialJourneyTest and six financial fixture oracles. Historical focused 8/8 and verify 265/265. Mocked evidence only. Live acceptance remains open.
 - 2026-11-22 audit: recovered T27-T29 branch contains mocked client/verifier/fallback tests; historical 253-test result is branch-specific and was not rerun here. Real LLM pass-rate testing remains unauthorized; T29 acceptance blocks T54 completion. Do not report mocked results as real pass rates.
 - D44 now authorizes a bounded synthetic live check for T30 once approved models, isolated credentials and a numeric call budget are available. The T54 pass-rate evaluation and its T29 prerequisite remain open.
-- Execution 29 carries the [guarded evaluation](../../docs/t54-provider-evaluation.md): 6/6 oracles, one observed Gemini HTTP 503, canonical fallback, global stop and nine unexecuted candidates. Billing and live acceptance remain open.
+- Execution 29 preserves the earlier [guarded evaluation](../../docs/t54-provider-evaluation.md): 6/6 oracles, Gemini HTTP 503, canonical fallback, global stop and nine skipped candidates. Execution 30 corrects PR #46 from the actual sanitized 22:18 report; it records the one-send stop and fallback, with zero assessable replies. Execution 24 remains distinct historical evidence. No further provider calls were made; account usage/quota/billing reconciliation and live accuracy remain open.
 
 ---
 
@@ -119,3 +110,4 @@ four deterministic validation tests and contribution evidence. No production see
 - T55.2 finalizer recovery qualified three more Home rehearsal presentations. The wrapper argument fault stopped the session before any full cohort or external cold launches. The fixture and device baseline were preserved. [Evidence](../../docs/evaluation.md#hmd-crest-trace-finalizer-recovery-28-november-2026).
 - T55.2 launcher preflight completed on the dedicated emulator, including injected trace failure recovery, the 3/3 rehearsal gate, accounting for all 35 Insights attempts, and separate first-app and usable-Home cold results. [Evidence](../../docs/evaluation.md#launcher-lifecycle-qualification-on-the-isolated-emulator-28-november-2026). Handset acceptance remains open.
 - T55.2 HMD Crest: Home, Insights and Budgets each qualified 30/30 warm attempts. Records 30/30 was retained. Five independently started cold launches qualified both first app and usable Home presentation. Cleanup and the 826-transaction digest verified. [Raw measurements and limitations](../../docs/evaluation.md#targeted-hmd-crest-warm-cohorts-and-independent-cold-launch-28-november-2026). Formal device classification, criteria and independent review remain open.
+- T55.2 current-build scope is prepared from retained handset evidence: requalify only Home, Plan/Budgets and Insights affected by post-measurement source changes; preserve unchanged Records and frozen benchmark rows as historical. Execution is gated on T16/T38 closure, approved device classification and acceptance statistic. T55.3 six-task synthetic moderator rehearsal was not run because T16 and T38 remain `review`, not `done`; the existing run sheet is ready for the same isolated evaluation emulator after gates close. No participant or SUS results are claimed. Consolidate dependency closure, device/statistic decisions, SUS consent/protocol confirmation, and T55.4 study-design decision into one human session.

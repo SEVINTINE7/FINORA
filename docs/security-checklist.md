@@ -6,6 +6,28 @@ Gitleaks 8.30.0 scanned 404 commits reachable from upstream `14b29740f21506826cb
 
 T53.1 still requires deployed log redaction and retention evidence. OWASP Dependency-Check 13.0.0 ran against a copy of the retained database with updates disabled and exited 1 with `NoDataException: No documents exist`. T53.3 still requires a usable advisory data source and triage of remaining build-tool advisories. The local staging harness, including certificate and hostname checks, and the SUS scoring tools passed 11/11 Python tests using the existing OpenSSL installation.
 
+## 29 November 2026 — populated-database dependency remediation
+
+Dependency-Check 13.0.0 ran online through Maven (no Maven offline flag), with `autoUpdate=false`, JSON output, and the existing `$LOCALAPPDATA/FINORA/owasp-data` database. Its NVD data was last checked at `2026-11-29T16:30:03+0530` (modified `2026-11-29T10:16:59Z`). The RetireJS analyzer completed using its retained local feed; this avoided the prior DNS lookup but did not repair DNS or refresh that feed. The Sonatype OSS Index analyzer remained unavailable because it requires credentials; no credentials were searched for or supplied.
+
+The actual Spring Boot 4.1.2 dependency graph resolves MySQL Connector/J 9.7.0. The JSON report associates four Oracle Connector/J findings with that exact package/version: CVE-2026-60586 (7.7), CVE-2026-60623 (7.1), CVE-2026-60624 (6.5), and CVE-2026-61082 (6.5). Oracle's [July 2026 MySQL advisory](https://www.oracle.com/security-alerts/cpujul2026.html) confirms the first two high findings affect Connector/J 9.7.0–9.7.1. The configured CVSS 7 gate therefore correctly fails; no true finding was suppressed.
+
+The already cached Connector/J 26.10.0 candidate completed a separate JSON scan with zero unsuppressed vulnerability associations. It was not adopted: Oracle's [Connector/J 26.10 compatibility matrix](https://dev.mysql.com/doc/connector-j/en/connector-j-versions.html) specifies MySQL Server 8.4 and later, while FINORA and its CI remain on MySQL 8.0. The [26.10.0 release notes](https://dev.mysql.com/doc/relnotes/connector-j/en/news-26-10-0.html) state the same minimum. A broad overview elsewhere in the guide says 8.0+, so the specific compatibility matrix controls this release decision. No server or production configuration changed. A vendor-supported security fix compatible with MySQL 8.0, or an explicitly authorized database-version change, is still needed to pass the gate.
+
+Fifteen exact package-URL/version/CVE suppressions in `api/dependency-check-suppressions.xml` correct confirmed CPE false positives: the OpenTelemetry advisory [GHSA-8988-4f7v-96qf](https://github.com/advisories/GHSA-8988-4f7v-96qf) applies to the npm `@opentelemetry/core` package, and the separately cited OpenTelemetry advisories apply to Go modules, not the identified Java Maven coordinates. The candidate JSON report contains no remaining unsuppressed associations; the actual-version report retains only the four Connector/J findings above.
+
+Android build-classpath pins resolve the retained advisories to Guava 33.7.2-jre, Commons Lang 3.20.0, jose4j 0.9.6, Bouncy Castle 1.85, JDOM2 2.0.6.1, and Kotlin Gradle Plugin 2.4.21. The final resolved Gradle environment shows the KGP upgrade; `:app:testV1DebugUnitTest` passed (26 tasks), and the earlier complete run passed V1 debug/release, instrumentation APK, unit tests, and lint (134 tasks). A fresh OSV query could not resolve `api.osv.dev` (`getaddrinfo failed`); the retained query had identified the now-replaced KGP 2.2.10 as its remaining match. No live provider calls, server upgrades, or dependency database downloads occurred.
+
+### Follow-up verification, 29 November 2026
+
+The PR #45 worktree's full Android graphs were resolved from the checked-in Gradle declarations with Java 17 and the retained Gradle cache: `:app:buildEnvironment` and `:app:dependencies --configuration v1DebugRuntimeClasspath` completed with `BUILD SUCCESSFUL` in offline mode. The complete build-classpath graph selected all eight corrected coordinates: Guava 33.7.2-jre, Commons Lang 3.20.0, jose4j 0.9.6, Bouncy Castle `bcpkix`/`bcprov`/`bcutil` 1.85, JDOM2 2.0.6.1, and Kotlin Gradle Plugin 2.4.21. The V1 debug runtime graph also resolved successfully. This reused existing CI test evidence; no test suite was rerun for graph collection.
+
+The owner supplied a fresh OSV querybatch result in the 29 November follow-up: zero findings for each of those eight corrected Android dependencies. The query was not repeated; this is recorded as supplied verification, not as an independently rerun query.
+
+Oracle's [Connector/J 9.6.0 release notes](https://dev.mysql.com/doc/relnotes/connector-j/en/news-9-6-0.html) describe it as a GA release recommended for production and compatible with MySQL Server 8.0+. Oracle's [July 2026 security advisory](https://www.oracle.com/security-alerts/cpujul2026.html) lists the four current Connector/J CVEs as affecting 9.7.0–9.7.1; 9.6.0 is outside that listed range, but is an older pre-range release rather than a patched successor. Its current security posture was not verified. Connector/J 26.7 supersedes 9.7 and is production-recommended, but its [release notes](https://docs.oracle.com/cd/E17952_01/connector-j-relnotes-en/news-26-7-0.html) require MySQL Server 8.4+. The already scanned 26.10.0 candidate has the same 8.4 minimum in the [version-specific compatibility matrix](https://dev.mysql.com/doc/connector-j/en/connector-j-versions.html).
+
+An exploratory full-project scan with `-Dmysql.version=9.6.0`, Dependency-Check 13.0.0, JSON output, `autoUpdate=false`, and the retained database stopped before analysis: Maven Central could not resolve `repo.maven.apache.org` (`No such host is known`) for the 9.6.0 POM. No dependency was adopted. No vendor-patched Connector/J release verified here is both free of the current findings and supported with MySQL Server 8.0. The actual 9.7.0 gate remains failed; no server upgrade or production change was made.
+
 ## 27 November 2026 — D59 staging
 
 The reviewed repository revision is `f52f3163a59e05b47b28e46bbed5c0aa670c2851`. The T56 operator identifies the deployed API as `api-20261127T070942Z.jar`, built from `29e73a91b045c58f9a861d8a4a8d040636e17519`. The synchronized project checkout is older (`e53b8e5`).
@@ -110,3 +132,61 @@ See [Execution 33 security evidence](t53-local-security-evidence.md#execution-33
 ### PR #39 integrated candidate follow-up
 
 The unsigned D59 V1 Release passed vital lint and the scoped static package checks in the [integrated acceptance evidence](acceptance.md#integrated-acceptance-follow-up). This adds no authenticated signed-release or deployed evidence. The D59 operator’s signed invalid-login check and earlier anonymous trusted-HTTPS probe remain the observed deployed scope. No staging requests, external provider calls, SMTP sends or physical-device operations were made for this follow-up.
+
+## T53.3 MariaDB Connector/J 3.5.11 candidate
+
+Candidate base is PR #45 at b7ec521. The runtime driver is
+org.mariadb.jdbc:mariadb-java-client:3.5.11. MariaDB lists this release as GA and
+documents MySQL server and Java 17 compatibility
+([compatibility](https://mariadb.com/docs/connectors/mariadb-connector-j/about-mariadb-connector-j),
+[release list](https://mariadb.org/connector-java/all-releases/)).
+Flyway 12.4.0 retains its MySQL module and identifies MySQL 8.0 correctly.
+
+All four exported JSON columns use explicit utf8mb4 text conversion with their
+existing aliases: insights.facts, health_scores.parts, monthly_history.insights,
+and advice.body. Regression coverage checks both owners, Sinhala, Tamil, emoji,
+nested JSON null and top-level JSON null. The four schema columns are NOT NULL.
+Existing export response and owner-isolation assertions remain in place.
+
+Application defaults, CI and isolated runners use the native jdbc:mariadb URL.
+Flyway shares the datasource URL unless explicitly overridden. Deployment
+templates require sslMode=verify-full and connectionTimeZone=UTC. Deployment
+requires a trusted MySQL CA and a certificate identifying the URL host, including
+any separate Flyway URL. JdbcTlsVerificationTest retains actual wrong-CA,
+wrong-hostname and plaintext rejection checks. Its dedicated local fixture
+requires FINORA_TEST_TLS_WRONG_CA and a TEST_DB_URL with an explicit trusted CA.
+Ordinary CI skips this fixture-dependent test.
+
+The isolated MySQL 8.0.46 instance used loopback port 3347 and required secure
+transport. All 26 existing migrations applied successfully in the initial
+candidate run. The unchanged migration files are validated on subsequent runs.
+The initial driver-only run exposed Base64 export output and failed one of 547
+tests. This correction addresses that observed failure.
+
+Retained OWASP evidence applies to the same dependency graph and exact JAR.
+Dependency-Check 13.0.0 ran online with autoUpdate=false, JSON output and the
+existing database. The CVSS 7 gate passed over 144 dependencies with zero
+unsuppressed findings. RetireJS completed using the cached feed. OSS Index was
+unavailable without credentials. Report SHA-256:
+064C0494F472327E68AD8507D21B6D09858A74D9AFEC302D62E987A351B9B97F.
+The NVD last-checked timestamp was 2026-11-29T16:30:03+0530.
+The exact OSV query for 3.5.11 returned HTTP 200 and an empty object.
+
+The Central JAR SHA-256 matches the publisher's checksum:
+42604178B9E57EC08EE0035079961516F086E455D0141F0B22C6EFF29FB2FFF4.
+[Publisher checksums](https://dlm.mariadb.com/Connectors/java/connector-java-3.5.11/sha256sums.txt).
+The export correction changes source and URL configuration while retaining that
+dependency graph, scan settings and suppression file.
+
+Focused export, guard and TLS verification reported 13 tests, zero failures,
+zero errors and one optional fixture skip. The local evaluation script passed
+10 component checks. Logs remain under api/target/t53-export-focused.log and
+api/target/t53-local-harness-check.log in the isolated candidate worktree.
+
+Final Java 17 backend verification passed: 549 tests, 0 failures, 0 errors,
+1 existing optional persistent-fixture skip, BUILD SUCCESS, exit 0.
+Packaging and the existing JaCoCo service coverage gate passed. This run included
+the expanded Unicode export assertion and the live local TLS rejection test.
+Log: api/target/t53-mariadb-final-verify.log. The 27 concurrency tests passed.
+Team approval of this driver candidate and the existing T53 independent review
+and deployed operational evidence remain required.

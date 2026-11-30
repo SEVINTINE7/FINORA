@@ -14,7 +14,7 @@ public final class EvaluationDatasetSeeder {
     public EvaluationDatasetSeeder(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     public static void validateTarget(String url, String catalog, boolean transactional, boolean autoCommit) {
-        if (url == null || !url.matches("jdbc:mysql://(127\\.0\\.0\\.1|localhost)(:[0-9]+)?/finora_test(?:\\?.*)?")
+        if (url == null || !url.matches("jdbc:(?:mysql|mariadb)://(127\\.0\\.0\\.1|localhost)(:[0-9]+)?/finora_test(?:\\?.*)?")
                 || !"finora_test".equals(catalog) || !transactional || autoCommit)
             throw new IllegalStateException("Evaluation seed requires a loopback finora_test transaction");
     }

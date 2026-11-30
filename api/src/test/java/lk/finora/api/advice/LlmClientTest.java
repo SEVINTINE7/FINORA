@@ -74,6 +74,7 @@ class LlmClientTest {
         assertThat(run(new GeminiClient(http, AdviceTestFixtures.JSON, "MOCK_KEY", "mock-model")).success()).isTrue();
         ArgumentCaptor<HttpRequest> request = ArgumentCaptor.forClass(HttpRequest.class);
         verify(http).send(request.capture(), any(HttpResponse.BodyHandler.class));
+        assertThat(request.getValue().timeout()).contains(Duration.ofSeconds(15));
         assertThat(request.getValue().headers().firstValue("x-goog-api-key")).contains("MOCK_KEY");
         assertThat(request.getValue().uri().getQuery()).isNull();
         assertThat(body(request.getValue())).contains("responseMimeType", "application/json", "eligibleActions");
