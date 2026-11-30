@@ -324,3 +324,12 @@ The operator confirmed approval, free quotas and prior billing
 reconciliation before execution. Post-run provider reconciliation
 remains pending. This authorization is consumed. No automatic retry.
 T54.2 remains open; production behavior and model IDs are unchanged.
+
+### Transport reconciliation
+
+Groq: HTTP 200 (2131 input, 2841 output tokens);
+HTTP 200 (2039 input, 1980 output tokens); HTTP 429.
+Gemini: TIMEOUT.
+Groq token-rate exhaustion is plausible but unconfirmed.
+Future evaluation requires rate-aware pacing and new approval.
+No verifier weakening or automatic retries.
