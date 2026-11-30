@@ -78,8 +78,10 @@ Independent dataset preparation explicitly authorized 2026-11-22: pure 12-month 
 four deterministic validation tests and contribution evidence. No production seed/startup hook or device-results claim.
 - [x] T55.1 SMS field accuracy from T16 ≥ 90%
 - [x] T55.2 Isolated handset performance measurements passed; Records historical cohort, device classification and integration review retained
-- [ ] T55.3 SUS questionnaire with trial users; target ≥ 70
-- [ ] T55.4 Beta advice ratings: compare RULE vs AI with a statistical test
+- [ ] T55.3 Original participant SUS requirement; deferred
+  - [x] Approved preliminary alternative: usability evidence and SUS scoring validation passed
+- [ ] T55.4 Original participant advice-rating requirement; deferred
+  - [x] Approved preliminary alternative: synthetic fixture comparison and statistical analysis completed
 
 **Done when**
 - [x] `docs/evaluation.md` contains real measured numbers (SMS and performance; participant results pending)
