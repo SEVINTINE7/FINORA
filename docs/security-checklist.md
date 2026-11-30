@@ -190,3 +190,25 @@ the expanded Unicode export assertion and the live local TLS rejection test.
 Log: api/target/t53-mariadb-final-verify.log. The 27 concurrency tests passed.
 Team approval of this driver candidate and the existing T53 independent review
 and deployed operational evidence remain required.
+
+## T53.3 merged security remediation - 30 November 2026
+
+PRs #45 and #48 are merged. Main f440700 retains MariaDB
+Connector/J 3.5.11, the Android dependency corrections and
+the verified dependency-check configuration.
+
+Reused OWASP CVSS 7 gate: PASS, 144 backend dependencies.
+The eight corrected Android coordinates returned zero OSV
+findings. OSS Index remained unavailable.
+
+Gitleaks 8.30.0 scanned 17 new commits from 14b2974 through
+f440700. One generic-api-key finding occurred in
+docs/security-checklist.md at line 170, commit c8ae3a8.
+Source inspection confirmed a documented OWASP report
+SHA-256 checksum, not a credential. No confirmed new secrets.
+
+Merged-main CI: 549 tests, zero failures/errors, one skip.
+Coverage and Android CI passed.
+
+T53.3 technical verification complete. T53.1 deployed
+security verification and independent review remain open.
