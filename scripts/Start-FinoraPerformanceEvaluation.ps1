@@ -96,7 +96,7 @@ try {
     Listener $DbPort $db.Id
     Confirm-Data
     $migrationSecret = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
-    $adminSql="CREATE USER 'finora_t55_migrate'@'127.0.0.1' IDENTIFIED BY '$migrationSecret'; GRANT SELECT,INSERT,UPDATE,CREATE,ALTER,INDEX,REFERENCES,LOCK TABLES ON finora_t55_perf.* TO 'finora_t55_migrate'@'127.0.0.1';"
+    $adminSql="CREATE USER 'finora_t55_migrate'@'127.0.0.1' IDENTIFIED BY '$migrationSecret'; GRANT SELECT,INSERT,UPDATE,CREATE,ALTER,INDEX,REFERENCES,LOCK TABLES ON finora_t55_perf.* TO 'finora_t55_migrate'@'127.0.0.1'; GRANT DELETE ON finora_t55_perf.users TO 'finora_t55_migrate'@'127.0.0.1'; GRANT DROP ON finora_t55_perf.staff_activations TO 'finora_t55_migrate'@'127.0.0.1';"
     $oldPassword=$env:MYSQL_PWD
     try {
         $env:MYSQL_PWD=Secret 'root'
@@ -138,7 +138,7 @@ try {
     if(!$healthy){throw 'Disposable API did not become healthy.'}
     Confirm-Data
     $versions=@(Query 'SELECT version FROM flyway_schema_history WHERE success=1 AND version IS NOT NULL ORDER BY installed_rank')
-    if(!$versions.Count -or $versions[-1] -ne '25'){throw 'Disposable schema did not reach candidate V25.'}
+    if(!$versions.Count -or $versions[-1] -ne '26'){throw 'Disposable schema did not reach candidate V26.'}
     $app=Join-Path $repo 'android/app/build/outputs/apk/v1/debug/app-v1-debug.apk'
     $test=Join-Path $repo 'android/app/build/outputs/apk/androidTest/v1/debug/app-v1-debug-androidTest.apk'
     & (Join-Path $PSScriptRoot 'Invoke-FinoraHandsetJourneys.ps1') -Sdk $Sdk -Serial $Serial -AppApk $app -TestApk $test -Evidence $session -ApiPid $api.Id -PerformanceWorkerPassword $keys['worker'] -TraceProcessor (Join-Path $RetainedEvaluation 'execution41-trace-processor.exe') -EmulatorPreflight:$EmulatorPreflight

@@ -734,3 +734,35 @@ measurement criteria and independent review.
 PR #43 retains the HMD Crest results at the tested revision. Recounting the raw CSV confirmed 30 qualified measured rows each for Home, Insights and Budgets, with maxima of 192.390, 349.957 and 192.134 ms. All five cold rows qualified, with a usable-Home maximum of 1730.653 ms. The separately retained Records cohort has 30 qualified rows and a 163.762 ms maximum.
 
 Main through `14b2974` changes Home and Insights code after the measured harness. The retained timings remain revision-specific. Requalify the affected routes under the approved device and measurement criteria before assigning a current-build acceptance verdict. SUS scoring passed all three synthetic unit tests. Participant consent, completed questionnaires and a D03-compatible advice comparison protocol remain required for study results.
+
+## Current-build V26 requalification - 30 November 2026
+
+Source: 28980481b08e538e940cd4cea4ef3ad7dab0c996.
+HMD Crest, Android 14/API 34, isolated temporary profile,
+provider-disabled API and disposable 826-transaction dataset.
+
+| Route | Qualified | Median ms | p95 ms | Maximum ms |
+|---|---:|---:|---:|---:|
+| Home | 30/30 | 117.1965 | 166.283 | 170.014 |
+| Insights | 30/30 | 209.9305 | 229.148 | 284.685 |
+| Budgets | 30/30 | 166.8715 | 185.011 | 191.637 |
+| Cold first presentation | 5/5 | 744.523 | 776.084 | 776.084 |
+| Cold usable Home | 5/5 | 1568.222 | 1621.826 | 1621.826 |
+
+All measured samples were below 2000 ms. All 24 calibration
+and warm-up samples qualified. Records retains its earlier
+30/30 historical cohort, maximum 163.762 ms.
+
+Raw metadata: t55-performance/handset-v26-warm.csv and
+t55-performance/handset-v26-cold.csv.
+
+Cold trace SHA-256: CE4F7EF5F57C4A1428482A1FBA658DDC61D7E11792E52A8D49AA82822FA77C15
+
+The session exited 0. All eight dataset counts and the canonical
+digest were preserved. Initial temporary-user removal failed,
+but recovery succeeded and original users and APK paths were
+verified. USB reverse baseline restored; session listeners closed.
+
+The operator confirmed team authorization for isolated testing
+while T16/T38 remain under review. Formal device classification,
+acceptance criteria and independent review remain outstanding.
