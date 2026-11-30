@@ -44,22 +44,13 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 - [ ] `docs/security-checklist.md` filled with real results
 
 **Handoff notes:**
-- Final QA: [Redacted Git history scan](../../docs/security-checklist.md#final-qa-baseline-29-november-2026) classified eight test-fixture matches. OWASP data and triage, deployed log evidence, T14/T27 review and independent acceptance remain open.
-- 2026-11-22: Initial static security audit recorded in docs/security-checklist.md. BCrypt strength 12, password encoding/matching and JWT expiry/signature verification located. HTTPS deployment, log redaction, live SMS/AI privacy, comprehensive secret scanning and dependency scanning remain unverified. T53 in-progress.
-- 2026-11-22 recovery: fixed pre-existing expiry fixture using database UTC and EntityManager.clear; clearing managed state alone still failed. Preserved 401 INVALID_REFRESH_TOKEN; AuthService unchanged. Added disabled-refresh/wrong-signature regressions and disabled auth MockMvc payload dumps.
-- Unexpected-error logger now omits raw URLs and exception details; dedicated privacy regression added. Focused 17/17 passed; final offline Java 17 Maven verify: 151/151, zero failures/errors/skips, exit 0, isolated finora_test only (`api/target/t53-verify.log`).
-- JaCoCo service gate PASS: 602/610 lines (98.69%); report api/target/site/jacoco/index.html. Limited tracked-content secret patterns found no matches; gitleaks/dependency-check not on PATH, so comprehensive scans remain unchecked.
-- Recovered pipeline commits 72ec247/ed33c41 match fork branch; static inspection confirms mock-only tests, strict provisional verifier, bounded audit metadata and rule fallback. PRs #5/#6/#7 confirmed merged; no new PR/push, no live calls or policy changes.
-- Final PR compatibility: preserved 8d38725, merged origin/main a0b5dfb; offline verify 206/206 passed, zero failures/errors/skips, exit 0; service lines 668/677 (98.67%), gate passed (api/target/final-t53-verify.log). Pipeline PR #8 open; next: reviewer acceptance, T14 capture, deployed TLS/proxy/log review and comprehensive scans. T53 remains in-progress.
-- Execution 29 preserves the [classified local scan](../../docs/t53-local-security-evidence.md). Dependency reports remain blocked by feed TLS; D56 deployed HTTPS and runtime captures remain open.
+- Historical BCrypt, token, log-privacy, SMS-wire and secret-scan evidence is summarized in [security-checklist.md](../../docs/security-checklist.md); T14/T27 review and independent acceptance remain open.
+- 2026-11-29: online Dependency-Check 13.0.0 used the populated NVD DB (`autoUpdate=false`, JSON). Exact Java/Go/npm false-positive suppressions are recorded; four real MySQL Connector/J 9.7.0 CVEs remain, including two above the CVSS 7 gate.
+- Connector/J 26.10.0 scans clean but Oracle's version-specific docs require MySQL 8.4+. Connector/J 9.6.0 is an older GA release compatible with MySQL 8.0 and outside Oracle's listed affected range, but is not a verified patched successor. Its candidate OWASP scan could not resolve Maven Central; no dependency or server was changed. The actual 9.7.0 graph still has two CVSS ≥7 findings, so T53.3 stays unchecked.
+- PR #45 Android full build-classpath and V1 debug runtime graphs resolved successfully using the retained Gradle cache; all eight corrected coordinates resolved to the pinned versions. The owner supplied a fresh OSV querybatch result with zero findings for all eight; it was not rerun. Existing PR CI regression evidence is reused.
+- T53 remains in-progress. Deployed log-retention evidence, T14/T27 review and independent security acceptance remain outstanding.
 
-- Execution 40: dedicated emulator NSB paste/inbox connected test passed. Six actual POSTs passed approved field and raw-marker checks, including one diagnostic and one byte-identical explicit retry. Three rows persisted solely under a disposable owner. See [wire evidence](../../docs/t53-android-sms-wire-evidence.md). Dependency remediation, OWASP, deployed HTTPS and independent review remain open.
-
----
-
-Execution 33 verified Groq/Gemini request shape and log privacy on loopback, the Android batch repository wire shape, and differential secret scanning. The complementary OSV query reports 11 Android build-classpath advisory matches. OWASP, deployed HTTPS, UI-level synthetic SMS capture and independent review remain open. See [security evidence](../../docs/t53-local-security-evidence.md#execution-33-security-and-advice-verification).
-
-The [27 November checklist](../../docs/security-checklist.md) reconciles T53.2 on synthetic screen and loopback captures, the live public TLS check, the redacted history scan, and the remaining authenticated and operational checks.
+- T53.3 candidate follow-up: PR #45 baseline plus MariaDB Connector/J 3.5.11, explicit UTF-8 export text for all four JSON fields, native JDBC URL reconciliation and verified deployment TLS. Focused checks passed 13 tests with one existing optional skip; final Java 17/MySQL 8.0.46 verify passed 549 tests, zero failures/errors and one optional skip, with packaging and coverage passing. Wrong-CA/hostname/plaintext checks ran locally. Reused unchanged OWASP CVSS 7 pass and exact OSV zero findings. Candidate awaits team approval; T53 remains in progress. See docs/security-checklist.md.
 
 ### T54 · AI and financial correctness tests · `FR06–FR09`
 **Lead:** Thilina · **Depends on:** T29 · **Touches:** `api-test:advice/`

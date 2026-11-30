@@ -32,14 +32,14 @@ public class ExportService {
                     SELECT c.id, c.goal_id, c.amount, CAST(c.contrib_date AS CHAR) AS contrib_date, c.created_at FROM goal_contributions c
                     JOIN goals g ON g.id=c.goal_id WHERE g.user_id = ? ORDER BY c.id
                     """),
-            Map.entry("insights", "SELECT month, type, facts, created_at FROM insights WHERE user_id = ? ORDER BY id"),
-            Map.entry("healthScores", "SELECT month, total, parts, created_at FROM health_scores WHERE user_id = ? ORDER BY id"),
+            Map.entry("insights", "SELECT month, type, CAST(facts AS CHAR CHARACTER SET utf8mb4) AS facts, created_at FROM insights WHERE user_id = ? ORDER BY id"),
+            Map.entry("healthScores", "SELECT month, total, CAST(parts AS CHAR CHARACTER SET utf8mb4) AS parts, created_at FROM health_scores WHERE user_id = ? ORDER BY id"),
             Map.entry("scoreInputs", """
                     SELECT month, emergency_reserve, CAST(reserve_as_of AS CHAR) AS reserve_as_of, no_applicable_debt, no_applicable_goals, confirmed_at
                     FROM score_inputs WHERE user_id = ? ORDER BY id
                     """),
-            Map.entry("history", "SELECT month, income, expense, score, insights FROM monthly_history WHERE user_id = ? ORDER BY month"),
-            Map.entry("advice", "SELECT id, month, source, mode, body, verified, created_at FROM advice WHERE user_id = ? ORDER BY id"),
+            Map.entry("history", "SELECT month, income, expense, score, CAST(insights AS CHAR CHARACTER SET utf8mb4) AS insights FROM monthly_history WHERE user_id = ? ORDER BY month"),
+            Map.entry("advice", "SELECT id, month, source, mode, CAST(body AS CHAR CHARACTER SET utf8mb4) AS body, verified, created_at FROM advice WHERE user_id = ? ORDER BY id"),
             Map.entry("ratings", "SELECT advice_id, rating, created_at FROM advice_ratings WHERE user_id = ? ORDER BY id"),
             Map.entry("tickets", "SELECT id, subject, body, status, error_code, created_at FROM support_tickets WHERE user_id = ? ORDER BY id"),
             Map.entry("ticketReplies", """
