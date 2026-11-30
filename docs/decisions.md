@@ -150,3 +150,5 @@ Short, numbered, referenced by tasks (e.g. "see D03"). Add new ones at the botto
 - **D77 follow-up (2026-11-30)** - Thilina reports approval for a 60-second evaluation-only deadline and one further combined attempt. Original models, free-only limits, strict stops and 15-second production timeout remain unchanged. Offline verification and account reconciliation required before execution.
 
 - **D77 follow-up (30 November 2026, independent provider arms)** - Thilina confirmed team approval for one combined free-tier session, Groq first and Gemini second, independent strict stops, five sends per provider and ten overall. Four sends occurred. The authorization is consumed; no additional requests or production changes are approved.
+
+- **D77 continuation (30 November 2026)** - Operator confirmed approval, free quota and prior usage reconciliation for eight remaining provider-fixture combinations. Groq maximum three sends with 65-second pacing; Gemini maximum five sends with 15-second pacing. Independent terminal stops, no automatic retries, no production changes, no spending. Previous assessable results retained.
