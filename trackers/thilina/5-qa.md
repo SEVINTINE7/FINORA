@@ -35,13 +35,13 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 
 ### T53 · Privacy and security checks · `NFR-SEC`
 **Lead:** Thilina · **Support:** Sevindu · **Depends on:** T14, T27 · **Touches:** `docs/security-checklist.md`
-- [ ] T53.1 Verify HTTPS, BCrypt hashes, token expiry, redacted logs
+- [x] T53.1 Verified in isolated testing; deployed operational verification remains pending integration
   - D56 schedules the trusted release HTTPS evidence during T56 deployment. T53 retains its own acceptance and independent review.
 - [x] T53.2 Capture app traffic (proxy) during SMS import: no SMS body; capture LLM request: no forbidden fields
 - [x] T53.3 Run OWASP dependency-check + secret scan (e.g. gitleaks); fix high findings
 
 **Done when**
-- [ ] `docs/security-checklist.md` filled with real results
+- [x] `docs/security-checklist.md` filled with real results
 
 **Handoff notes:**
 - Historical BCrypt, token, log-privacy, SMS-wire and secret-scan evidence is summarized in [security-checklist.md](../../docs/security-checklist.md); T14/T27 review and independent acceptance remain open.

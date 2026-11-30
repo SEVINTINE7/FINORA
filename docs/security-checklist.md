@@ -212,3 +212,18 @@ Coverage and Android CI passed.
 
 T53.3 technical verification complete. T53.1 deployed
 security verification and independent review remain open.
+
+## Isolated testing closure - 30 November 2026
+
+Thilina reports Sevindu's authorization to complete independent
+testing and update the index before original-system integration.
+
+Retained evidence: trusted HTTPS health probe, local TLS rejection
+tests, BCrypt, exact JWT and refresh expiry boundaries, redacted
+application logs, SMS wire capture, provider payload privacy,
+OWASP CVSS 7 gate and Gitleaks source-reviewed results.
+
+Isolated testing criteria verified. Independent review requested.
+Deployed authenticated HTTPS, operational log retention/redaction
+and final integration checks remain outstanding. No release
+acceptance or unperformed test is claimed.
