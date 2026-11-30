@@ -6,8 +6,8 @@ import lk.finora.app.ui.accounts.AccountListViewModel.Work;
 import lk.finora.app.util.RegisterInput;
 
 /**
- * T68.2/D72 checks for Edit profile and Change password, and the messages for the planned T74 API answers
- * (see docs/api-contract.md). Before T74 is deployed the API answers 404 for the email and password calls.
+ * T68.2/D72 checks for Edit profile and Change password, and the messages for the T74 API answers
+ * (see docs/api-contract.md). A server without T74 answers 404 for the email and password calls.
  */
 public final class ProfileRules {
     private ProfileRules() {}

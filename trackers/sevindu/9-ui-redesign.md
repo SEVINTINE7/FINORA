@@ -193,13 +193,16 @@ Builds on the T58 Material 3 foundation (theme, colours, fonts, bottom navigatio
 **Detail: outline** — expand before coding (exact fields, endpoints, error codes, tests) and show to Sevindu.
 
 New requirement from Sevindu on 2026-11-28 (D72): a signed-in USER cannot change their password, email or other profile details. `PATCH /api/v1/me` already accepts `fullName` and `language`, but the app only uses it for language, and there are no endpoints for email or password changes.
-- [ ] T74.1 Outline expanded and approved: fields, endpoints, validation, error JSON, which sessions are revoked, audit events (draft contract already in `docs/api-contract.md`, "planned (T74)" — the app calls exactly these shapes)
-- [ ] T74.2 API change password: current password + new password (same rules as Register), wrong current password → 400 without saying which part failed, rate-limited, other refresh tokens revoked, no password in logs; tests
-- [ ] T74.3 API change email: password confirmation + code emailed to the new address (reuses the T61 mail sender), `CONFLICT` if the email is taken, old address told of the change; tests
-- [x] T74.4 Android Edit profile (name, email with code step) and Change password screens, `FLAG_SECURE`, inline errors, EN + SI strings — built early in T68.2 against the planned contract (D72); recheck against the API once T74.2–T74.3 land
+- [x] T74.1 Outline expanded and approved (D78, 2026-11-30): fields, endpoints, validation, error JSON, which sessions are revoked, audit events (draft contract already in `docs/api-contract.md`, "planned (T74)" — the app calls exactly these shapes)
+- [x] T74.2 API change password: current password + new password (same rules as Register), wrong current password → 400 without saying which part failed, rate-limited, other refresh tokens revoked, no password in logs; tests
+- [x] T74.3 API change email: password confirmation + code emailed to the new address (reuses the T61 mail sender), `CONFLICT` if the email is taken, old address told of the change; tests
+- [x] T74.4 Android Edit profile (name, email with code step) and Change password screens, `FLAG_SECURE`, inline errors, EN + SI strings — built early in T68.2 against the planned contract (D72); recheck against the API once T74.2–T74.3 land (rechecked 2026-11-30: shapes, codes and sign-out match, no app change)
 - [ ] T74.5 `docs/api-contract.md` updated; unit + Espresso tests; screenshots approved
 
 **Handoff notes:**
+- 2026-11-30 Sevindu: T74.1 outline approved as D78. API = `api:user/ProfileCredentialsService` + `ProfileChangeMailer` (same FINORA_MAIL_* transport as T61), endpoints in `MeController`, `mig:V27__profile_changes.sql` (email_change_codes, email_change_issuances, credential_failures), codes `INVALID_EMAIL_CODE`/`TOO_MANY_REQUESTS`. Contract no longer "planned".
+- Checks: `mvnw test` 562 tests, 0 failures/errors, 2 skips (TLS + evaluation dataset, unrelated); new ProfileCredentialsControllerTest 11/11, ProfileChangeMailerTest 2/2. Android `testV1DebugUnitTest assembleV1Debug lintV1Debug` OK: 204 unit tests, lint 4 = baseline (Studio JDK).
+- Leftovers (T74.5): Espresso run of Edit profile/Change password against a live API, EN/SI light/dark/130% screenshots (D73), release the API jar so the live server has the endpoints, and a live email-change mail check on a disposable mailbox. Sinhala mail text needs a native read.
 
 ---
 
