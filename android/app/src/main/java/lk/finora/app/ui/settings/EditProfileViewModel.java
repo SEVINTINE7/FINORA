@@ -8,7 +8,7 @@ import lk.finora.app.ui.accounts.AccountListViewModel.Work;
 
 /**
  * T68.2/D72 Edit profile. The name is saved with PUT /me (exists). An email change asks for the password,
- * then a code sent to the new address (POST /me/email, then /me/email/confirm: planned in T74).
+ * then a code sent to the new address (POST /me/email, then /me/email/confirm: T74).
  */
 public final class EditProfileViewModel extends ViewModel {
     final Work work = new Work(() -> {});

@@ -30,11 +30,13 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`. Decisi
 - [x] T60.4 [API·Thilina] Privacy tests: the promoted account sees no finance endpoints (403) and no data remains; other users untouched
 
 **Done when**
-- [ ] Tests: all T60.1 error cases; row counts for the promoted user are zero in every financial table and unchanged for another user; old access/refresh tokens rejected; promoted user signs in as STAFF and gets the Staff home
+- [x] Tests: all T60.1 error cases; row counts for the promoted user are zero in every financial table and unchanged for another user; old access/refresh tokens rejected; promoted user signs in as STAFF and gets the Staff home
 
 **Handoff notes:**
 
 - PR #39 implements D63 and shares financial erasure with T36. Role-aware owner locking rejects late financial writes. The disposable MySQL regression verifies financial row counts, preserved login identity, revoked credentials, ADMIN role and confirmation rules and the privacy allowlist. The isolated emulator confirmed typed promotion and STAFF sign-in. Parent acceptance remains open for independent review and the T36/T42 dependency reviews.
+- 2026-11-30 Sevindu: Done-when rerun on `main` after T72. API: `UserPromotionControllerTest` 2/2 (all T60.1 errors, zero rows in every financial table, other user unchanged, old tokens 401, STAFF login + finance 403) and `DataRightsControllerTest` 2/2. Android: `UserJourneyTest#adminManagesAdminsAndPromotesAnIsolatedSyntheticUser` OK (1 test, status 0, not skipped) on the isolated `FINORA_T55_Evaluation` emulator (Pixel_8 image, read-only) with disposable MySQL + bootstrap ADMIN; ends on `StaffHomeActivity`.
+- `scripts/Start-FinoraLocalEvaluation.ps1` gained `-Cases` and `-AdminFixture` (Connected mode) and a PS 5.1-safe boot wait. Run: `-Mode Connected -Cases <UserJourneyTest method> -AdminFixture`.
 
 ---
 
