@@ -103,7 +103,85 @@ try {
         $adminSql | & $mysql --no-defaults --protocol=TCP -h 127.0.0.1 -P $DbPort -u root 2>$null | Out-Null
         if($LASTEXITCODE){throw 'Could not create the disposable schema-scoped migration account.'}
     } finally {$env:MYSQL_PWD=$oldPassword; $adminSql=$null}
-    $url="jdbc:mariadb://127.0.0.1:$DbPort/finora_t55_perf"
+    $keyName = @(Query 'SELECT @@GLOBAL.caching_sha2_password_public_key_path')
+    if ($keyName.Count -ne 1 -or $keyName[0] -cne 'public_key.pem') {
+        throw 'Unexpected MySQL RSA key configuration.'
+    }
+
+    $publicKey = Join-Path $copy 'public_key.pem'
+    if (!(Test-Path -LiteralPath $publicKey -PathType Leaf)) {
+        throw 'Disposable server public key missing.'
+    }
+
+    function Normalize-FinoraPublicKey([string]$source, [string]$destination) {
+    if (-not ('FinoraPublicKey' -as [type])) {
+        Add-Type -TypeDefinition @"
+using System;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+
+public static class FinoraPublicKey {
+    public static string Normalize(string path) {
+        var raw = File.ReadAllText(path);
+        var tail = raw.TrimEnd('\r', '\n', ' ', '\t');
+        int zeros = raw.Count(c => c == '\0');
+        if (zeros > 0 && (zeros != 1 ||
+                !tail.EndsWith("\0", StringComparison.Ordinal)))
+            throw new Exception("Unexpected NUL position");
+
+        var lines = tail.TrimEnd('\0').Split('\n')
+            .Select(x => x.Trim())
+            .Where(x => x.Length != 0).ToArray();
+
+        if (lines.Length < 3)
+            throw new Exception("Incomplete PEM");
+
+        bool spki = lines[0] == "-----BEGIN PUBLIC KEY-----"
+            && lines[lines.Length-1] == "-----END PUBLIC KEY-----";
+        bool pkcs1 = lines[0] == "-----BEGIN RSA PUBLIC KEY-----"
+            && lines[lines.Length-1] == "-----END RSA PUBLIC KEY-----";
+
+        if (!spki && !pkcs1)
+            throw new Exception("Unsupported public-key envelope");
+
+        byte[] der = Convert.FromBase64String(
+            String.Concat(lines.Skip(1).Take(lines.Length-2)));
+
+        using (RSA rsa = RSA.Create()) {
+            int consumed;
+            if (spki)
+                rsa.ImportSubjectPublicKeyInfo(der, out consumed);
+            else
+                rsa.ImportRSAPublicKey(der, out consumed);
+
+            if (consumed != der.Length || rsa.KeySize < 2048)
+                throw new Exception("Invalid RSA public key");
+
+            return rsa.ExportSubjectPublicKeyInfoPem()
+                .Replace("\r\n", "\n").TrimEnd('\n') + "\n";
+        }
+    }
+}
+"@
+    }
+
+    $normalized = [FinoraPublicKey]::Normalize($source)
+    [IO.File]::WriteAllText(
+        $destination, $normalized, [Text.Encoding]::ASCII
+    )
+}
+
+    $normalizedKey = Join-Path $session 'mysql-rsa-public.pem'
+    Normalize-FinoraPublicKey $publicKey $normalizedKey
+
+    $keyPath = $normalizedKey.Replace('\','/')
+    if ($keyPath -notmatch '^[A-Za-z]:/[A-Za-z0-9._/-]+$') {
+        throw 'Unsupported key path.'
+    }
+
+    $url="jdbc:mariadb://127.0.0.1:$DbPort/finora_t55_perf?serverRsaPublicKeyFile=$keyPath&allowPublicKeyRetrieval=false"
+    Write-Host 'DISPOSABLE_RSA_KEY_PINNED'
     $jwt=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
     $old=@{}
     foreach($name in @(Get-ChildItem Env: | Where-Object Name -match '^(SPRING_|FINORA_|DB_|JWT_|GROQ_|GEMINI_|FIREBASE_|GOOGLE_APPLICATION_CREDENTIALS$|JAVA_TOOL_OPTIONS$|JDK_JAVA_OPTIONS$|_JAVA_OPTIONS$)' | ForEach-Object Name)){

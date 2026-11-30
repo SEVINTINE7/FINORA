@@ -780,3 +780,36 @@ while T16/T38 remain under review. Formal device classification,
 acceptance criteria and independent review remain outstanding.
 
 The measured session predates the merged JDBC replacement in PR #48. Its timings remain specific to revision 2898048; the reconciled launcher uses MariaDB Connector/J.
+
+## MariaDB build requalification - 30 November 2026
+
+Measured revision: 554c4b6e240925975d820cf2864adb9acf2e3274
+API SHA-256: 7D8065723841EE5FC044D131D19AB29AEA8F4EEB065CC901DE456E8190796C13
+APK SHA-256: E14456731E6CB0F99BB56C014A2290464E080F283A6C49AC39BDCDC74ADE89C5
+
+| Screen | Samples | Median ms | p95 ms | Maximum ms |
+|---|---:|---:|---:|---:|
+| HOME | 30 | 125.175 | 161.899 | 168.739 |
+| INSIGHTS | 30 | 197.52 | 222.354 | 239.376 |
+| PLAN | 30 | 165.212 | 184.936 | 187.04 |
+| first_presentation_ms | 5 | 740.249 | 837.974 | 837.974 |
+| usable_home_ms | 5 | 1553.208 | 1660.918 | 1660.918 |
+
+Observed maximum below 2000 ms: PASS
+
+HMD Crest, Android 14, 826 synthetic transactions.
+All 114 warm-cohort rows and five cold presentations qualified.
+The two initial startup failures produced no handset measurements.
+The disposable RSA key normalization and pinning correction
+enabled successful MariaDB authentication without unrestricted
+public-key retrieval. Production configuration was unchanged.
+
+Session exit 0. Dataset counts and digest preserved.
+Initial profile-removal error recovered; original users,
+APK paths, USB reverse and listener cleanup verified.
+
+Raw CSVs: t55-performance/handset-mariadb-warm.csv and
+t55-performance/handset-mariadb-cold.csv.
+
+Records retains its historical cohort. Formal device classification,
+remaining coverage review and independent acceptance are pending.
