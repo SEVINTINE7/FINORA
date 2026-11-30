@@ -321,6 +321,7 @@ class T54ProviderEvaluationIT extends IntegrationTest {
         assertEquals(totals.attempted(), modeledCalls.get());
         var requests = ArgumentCaptor.forClass(HttpRequest.class);
         verify(fake, times(totals.attempts())).send(requests.capture(), any());
+        assertThat(requests.getAllValues()).allSatisfy(request -> assertEquals(Duration.ofSeconds(60), request.timeout().orElseThrow()));
         var hosts = requests.getAllValues().stream().map(request -> request.uri().getHost()).toList();
         if (success || later) {
             assertThat(hosts.subList(0, 5)).containsOnly("generativelanguage.googleapis.com");
@@ -429,7 +430,7 @@ class T54ProviderEvaluationIT extends IntegrationTest {
         assertEquals("false", System.getProperty("jdk.httpclient.enableAllMethodRetry"));
         assertEquals("openai/gpt-oss-120b",required("FINORA_LLM_GROQ_MODEL"));
         assertEquals("gemini-3.8-flash",required("FINORA_LLM_GEMINI_MODEL"));
-        var http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15))
+        var http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(60))
                 .proxy(ProxySelector.of(null)).followRedirects(HttpClient.Redirect.NEVER)
                 .version(HttpClient.Version.HTTP_1_1).build();
         var clients = List.<LlmClient>of(

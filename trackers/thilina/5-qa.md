@@ -56,18 +56,18 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 **Lead:** Thilina · **Depends on:** T29 · **Touches:** `api-test:advice/`
 - [x] T54.1 Fixture set of user-months with hand-checked metrics and scores
 - [ ] T54.2 Run real LLM calls on fixtures; record pass rate of number check
-- [ ] T54.3 Confirm every failure fell back to rule advice
+- [x] T54.3 Confirm every failure fell back to rule advice (all observed failures; full live evaluation pending)
 
 **Done when**
 - [ ] Pass-rate report from actual runs saved
 
 **Handoff notes:**
-- Final QA: The [D58 dry regression](../../docs/t54-provider-evaluation.md#d58-dry-run-regression-on-29-november-main) passed 6/6 oracles, 10 simulated acceptances, 20 exact fallbacks and two zero-call controls. T29 review and exact live account, model, quota and call-budget authorization remain open.
+- Final QA: The [D58 dry regression](../../docs/t54-provider-evaluation.md#d58-dry-run-regression-on-29-november-main) passed 6/6 oracles, 10 simulated acceptances, 20 exact fallbacks and two zero-call controls. D77 records the owner's confirmation of Sevindu's T54-only live-evaluation approval: Groq Personal/Default Project (`openai/gpt-oss-120b`) and Gemini FINORA (`gemini-3.8-flash`), free plans only, LKR 0, five application sends per provider / ten total, synthetic D58 data. T29 remains in review under this narrow evidence-gathering exception; this does not approve its production policy.
 - T54.1 uses the [six hand-calculated user-month oracles](../../docs/t54-financial-fixtures.md) and the retained 6/6 dry evaluation. The focus-goal study and live provider acceptance remain separate.
 - 2026-11-24 reconciliation: PR #11 retains FinancialJourneyTest and six financial fixture oracles. Historical focused 8/8 and verify 265/265. Mocked evidence only. Live acceptance remains open.
 - 2026-11-22 audit: recovered T27-T29 branch contains mocked client/verifier/fallback tests; historical 253-test result is branch-specific and was not rerun here. Real LLM pass-rate testing remains unauthorized; T29 acceptance blocks T54 completion. Do not report mocked results as real pass rates.
 - D44 now authorizes a bounded synthetic live check for T30 once approved models, isolated credentials and a numeric call budget are available. The T54 pass-rate evaluation and its T29 prerequisite remain open.
-- Execution 29 carries the [guarded evaluation](../../docs/t54-provider-evaluation.md): 6/6 oracles, one observed Gemini HTTP 503, canonical fallback, global stop and nine unexecuted candidates. Billing and live acceptance remain open.
+- Execution 29 preserves the earlier [guarded evaluation](../../docs/t54-provider-evaluation.md): 6/6 oracles, Gemini HTTP 503, canonical fallback, global stop and nine skipped candidates. Execution 30 corrects PR #46 from the actual sanitized 22:18 report; it records the one-send stop and fallback, with zero assessable replies. Execution 24 remains distinct historical evidence. No further provider calls were made; account usage/quota/billing reconciliation and live accuracy remain open.
 
 ---
 
@@ -110,3 +110,4 @@ four deterministic validation tests and contribution evidence. No production see
 - T55.2 finalizer recovery qualified three more Home rehearsal presentations. The wrapper argument fault stopped the session before any full cohort or external cold launches. The fixture and device baseline were preserved. [Evidence](../../docs/evaluation.md#hmd-crest-trace-finalizer-recovery-28-november-2026).
 - T55.2 launcher preflight completed on the dedicated emulator, including injected trace failure recovery, the 3/3 rehearsal gate, accounting for all 35 Insights attempts, and separate first-app and usable-Home cold results. [Evidence](../../docs/evaluation.md#launcher-lifecycle-qualification-on-the-isolated-emulator-28-november-2026). Handset acceptance remains open.
 - T55.2 HMD Crest: Home, Insights and Budgets each qualified 30/30 warm attempts. Records 30/30 was retained. Five independently started cold launches qualified both first app and usable Home presentation. Cleanup and the 826-transaction digest verified. [Raw measurements and limitations](../../docs/evaluation.md#targeted-hmd-crest-warm-cohorts-and-independent-cold-launch-28-november-2026). Formal device classification, criteria and independent review remain open.
+- T55.2 current-build scope is prepared from retained handset evidence: requalify only Home, Plan/Budgets and Insights affected by post-measurement source changes; preserve unchanged Records and frozen benchmark rows as historical. Execution is gated on T16/T38 closure, approved device classification and acceptance statistic. T55.3 six-task synthetic moderator rehearsal was not run because T16 and T38 remain `review`, not `done`; the existing run sheet is ready for the same isolated evaluation emulator after gates close. No participant or SUS results are claimed. Consolidate dependency closure, device/statistic decisions, SUS consent/protocol confirmation, and T55.4 study-design decision into one human session.
