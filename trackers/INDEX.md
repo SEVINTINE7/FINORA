@@ -59,6 +59,8 @@ The [criterion audit](../docs/sahan-final-audit.md) supports **81/84 verified** 
 | T51 | Android functional tests | Sahan | Thilina | T38 | [sahan/5-privacy-staff-tests.md](sahan/5-privacy-staff-tests.md) | review |
 | T52 | Three-role authorization tests | Thilina | Sevindu | T06, T41, T46 | [thilina/5-qa.md](thilina/5-qa.md) | review |
 | T53 | Privacy and security checks | Thilina | Sevindu | T14, T27 | [thilina/5-qa.md](thilina/5-qa.md) | review |
+| T54 | AI and financial correctness tests | Thilina | — | T29 | [thilina/5-qa.md](thilina/5-qa.md) | review |
+| T55 | SMS, usability and performance checks | Thilina | Sahan | T16, T38 | [thilina/5-qa.md](thilina/5-qa.md) | review |
 | T54 | AI and financial correctness tests | Thilina | — | T29 | [thilina/5-qa.md](thilina/5-qa.md) | in-progress |
 | T55 | SMS, usability and performance checks | Thilina | Sahan | T16, T38 | [thilina/5-qa.md](thilina/5-qa.md) | in-progress |
 | T56 | Deployment and backups | Sevindu | — | T04 | [sevindu/7-testing-release.md](sevindu/7-testing-release.md) | review |
@@ -111,3 +113,20 @@ Tracker sync (2026-11-26): T31, T32, T54 and T55 moved from todo to **in-progres
 
 
 2026-11-27 acceptance reconciliation: proposed T23, T31 and T32 `done` based on Thilina's report of the requested team confirmations, closed prerequisites and the retained green PR #39 evidence (API job 140646145075; scoring 38/38, daily guide 28/28, simulator 31/31). Original confirmation messages were not independently inspected. Review these proposed changes before merging. T52 retirement semantics are not inferred; T52–T55 and T61 retain their existing statuses. No other ownership or acceptance criteria change.
+
+### T53-T55 final evidence handoff - 30 November 2026
+
+| Task | Submitted evidence | Remaining acceptance |
+|---|---|---|
+| T53 | PR #50: dependency remediation, OWASP gate, secret scans, privacy and token checks | Deployment operator evidence and independent review |
+| T54 | PR #51: 20/20 preflight checks, real verified Groq advice, actual numerical results, 3/3 safe fallbacks | Review of limited live coverage and remaining provider evaluation |
+| T55 | PR #49: all 90 warm and five cold samples below 2 seconds; PR #52: proposal-aligned study tooling | Performance coverage acceptance and genuine participant study |
+
+Team review, integration and outstanding acceptance criteria remain pending. No unperformed tests or participant results are claimed.
+
+### Consolidated independent QA disposition
+
+T53, T54 and T55 submitted for review under the approved
+independent testing scope. T55 preliminary technical evaluation
+passed. Final human review, academic participant-study acceptance
+and original-system integration remain outstanding.

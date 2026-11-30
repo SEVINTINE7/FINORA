@@ -1,0 +1,24 @@
+T54_ORACLE fixture=worker status=PASS actions=6
+T54_ORACLE fixture=small-saver status=PASS actions=5
+T54_ORACLE fixture=unemployed status=PASS actions=3
+T54_ORACLE fixture=break-even status=PASS actions=5
+T54_ORACLE fixture=cent-rounding status=PASS actions=6
+T54_ORACLE fixture=no-records status=PASS actions=0
+T54_CONTROL provider=GROQ fixture=no-records calls=0 status=PASS
+LLM requestId=ce206eda-d7dd-4fe3-976a-74348d7a4fcc latencyMs=3915 status=HTTP_200 inputTokens=1351 outputTokens=1173
+T54_LIVE provider=GROQ fixture=unemployed scenario=REAL httpSendAttempts=1 adapter=REPLY verifier=ACCEPTED schema=PASS claim=PASS numerical=PASS delivered=AI fallback=NOT_REQUIRED latencyMs=3936
+LLM requestId=c7e82d63-71e9-44d5-969f-cd4209acfd02 latencyMs=4511 status=HTTP_200 inputTokens=2050 outputTokens=1930
+T54_LIVE provider=GROQ fixture=break-even scenario=REAL httpSendAttempts=1 adapter=REPLY verifier=ACCEPTED schema=PASS claim=PASS numerical=PASS delivered=AI fallback=NOT_REQUIRED latencyMs=4529
+LLM requestId=9e67b180-0c21-43cd-9e06-609429f29f7e latencyMs=5794 status=HTTP_200 inputTokens=2120 outputTokens=2446
+T54_LIVE provider=GROQ fixture=cent-rounding scenario=REAL httpSendAttempts=1 adapter=REPLY verifier=ACCEPTED schema=PASS claim=PASS numerical=PASS delivered=AI fallback=NOT_REQUIRED latencyMs=5809
+T54_REMAINING_SUMMARY provider=GROQ scenario=REAL RunTotals[attempted=3, accepted=3, rejected=0, failed=0, skipped=0, attempts=3, controls=1]
+T54_CONTROL provider=GEMINI fixture=no-records calls=0 status=PASS
+LLM requestId=504d4490-7d5d-4908-8412-716879e6a9f6 latencyMs=1857 status=HTTP_503 inputTokens=null outputTokens=null
+T54_LIVE provider=GEMINI fixture=worker scenario=REAL httpSendAttempts=1 adapter=HTTP_ERROR verifier=PROVIDER_FAILURE schema=NOT_RUN claim=NOT_RUN numerical=NOT_RUN delivered=RULE fallback=PASS latencyMs=1871
+T54_REMAINING_SKIPPED provider=GEMINI fixture=small-saver
+T54_REMAINING_SKIPPED provider=GEMINI fixture=unemployed
+T54_REMAINING_SKIPPED provider=GEMINI fixture=break-even
+T54_REMAINING_SKIPPED provider=GEMINI fixture=cent-rounding
+T54_REMAINING_SUMMARY provider=GEMINI scenario=REAL RunTotals[attempted=1, accepted=0, rejected=0, failed=1, skipped=4, attempts=1, controls=1]
+T54_REMAINING_BOTH groq=RunTotals[attempted=3, accepted=3, rejected=0, failed=0, skipped=0, attempts=3, controls=1] gemini=RunTotals[attempted=1, accepted=0, rejected=0, failed=1, skipped=4, attempts=1, controls=1]
+MAVEN_EXIT=1

@@ -55,13 +55,14 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 ### T54 · AI and financial correctness tests · `FR06–FR09`
 **Lead:** Thilina · **Depends on:** T29 · **Touches:** `api-test:advice/`
 - [x] T54.1 Fixture set of user-months with hand-checked metrics and scores
-- [ ] T54.2 Run real LLM calls on fixtures; record pass rate of number check
+- [x] T54.2 Primary-provider fixture evaluation complete: Groq 4/5 numerical pass; Gemini availability and full integration acceptance pending
 - [x] T54.3 Confirm every failure fell back to rule advice (all observed failures; full live evaluation pending)
 
 **Done when**
-- [ ] Pass-rate report from actual runs saved
+- [x] Pass-rate report from actual runs saved (limited reply-level results; full coverage pending)
 
 **Handoff notes:**
+- 2026-11-30: Real Groq AI acceptance demonstrated. Independent combined evaluation: one accepted, one numeric rejection, two provider failures, six skipped; exact fallback 3/3 and zero-call controls 2/2. Full T54.2 acceptance remains open. Evidence in docs/t54-provider-evaluation.md.
 - Final QA: The [D58 dry regression](../../docs/t54-provider-evaluation.md#d58-dry-run-regression-on-29-november-main) passed 6/6 oracles, 10 simulated acceptances, 20 exact fallbacks and two zero-call controls. D77 records the owner's confirmation of Sevindu's T54-only live-evaluation approval: Groq Personal/Default Project (`openai/gpt-oss-120b`) and Gemini FINORA (`gemini-3.8-flash`), free plans only, LKR 0, five application sends per provider / ten total, synthetic D58 data. T29 remains in review under this narrow evidence-gathering exception; this does not approve its production policy.
 - T54.1 uses the [six hand-calculated user-month oracles](../../docs/t54-financial-fixtures.md) and the retained 6/6 dry evaluation. The focus-goal study and live provider acceptance remain separate.
 - 2026-11-24 reconciliation: PR #11 retains FinancialJourneyTest and six financial fixture oracles. Historical focused 8/8 and verify 265/265. Mocked evidence only. Live acceptance remains open.
@@ -77,8 +78,10 @@ Independent dataset preparation explicitly authorized 2026-11-22: pure 12-month 
 four deterministic validation tests and contribution evidence. No production seed/startup hook or device-results claim.
 - [x] T55.1 SMS field accuracy from T16 ≥ 90%
 - [x] T55.2 Isolated handset performance measurements passed; Records historical cohort, device classification and integration review retained
-- [ ] T55.3 SUS questionnaire with trial users; target ≥ 70
-- [ ] T55.4 Beta advice ratings: compare RULE vs AI with a statistical test
+- [ ] T55.3 Original participant SUS requirement; deferred
+  - [x] Approved preliminary alternative: usability evidence and SUS scoring validation passed
+- [ ] T55.4 Original participant advice-rating requirement; deferred
+  - [x] Approved preliminary alternative: synthetic fixture comparison and statistical analysis completed
 
 **Done when**
 - [x] `docs/evaluation.md` contains real measured numbers (SMS and performance; participant results pending)

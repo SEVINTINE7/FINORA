@@ -293,3 +293,68 @@ STOP: All currently authorized attempts are consumed.
 Earlier invocation instructions are historical, not authorization.
 No additional calls without a new decision. Preserve both models.
 T54.2 and final live pass-rate acceptance remain open.
+
+## Independent live provider evaluation - 30 November 2026
+
+Revision: 48d1f74b89760dd62e4d5306e37c4e311a81b34a
+Hosted preflight: 20/20 passed.
+Local dry evaluation: six oracles, 30 cases, two zero-call controls, PASS.
+
+| Provider | Attempted | Accepted | Rejected | Failed | Skipped |
+|---|---:|---:|---:|---:|---:|
+| Groq | 3 | 1 | 1 | 1 | 2 |
+| Gemini | 1 | 0 | 0 | 1 | 4 |
+
+Groq worker: accepted, 7346 ms.
+Groq small-saver: TEXT_NUMBER_MISMATCH, 4781 ms.
+Groq unemployed: HTTP_ERROR, 173 ms.
+Gemini worker: TIMEOUT, 60027 ms.
+
+Groq reply-level numerical pass rate: 1/2 (50%).
+Individual numeric-claim counts were not captured.
+Gemini numerical pass rate: undefined (no assessable replies).
+Canonical fallback: 3/3. Zero-call controls: 2/2.
+Four application sends; six eligible candidates skipped.
+Maven exit 1. Full candidate acceptance not established.
+
+Evidence: t54-live-20261130-both.txt
+SHA-256: 63BD1AAB819E346AC188FA5B4103118A3D15AD20E7B058D05E7201B67C21D274
+
+The operator confirmed approval, free quotas and prior billing
+reconciliation before execution. Post-run provider reconciliation
+remains pending. This authorization is consumed. No automatic retry.
+T54.2 remains open; production behavior and model IDs are unchanged.
+
+### Transport reconciliation
+
+Groq: HTTP 200 (2131 input, 2841 output tokens);
+HTTP 200 (2039 input, 1980 output tokens); HTTP 429.
+Gemini: TIMEOUT.
+Groq token-rate exhaustion is plausible but unconfirmed.
+Future evaluation requires rate-aware pacing and new approval.
+No verifier weakening or automatic retries.
+
+## Final isolated provider evaluation - 30 November 2026
+
+Rate-paced continuation: four mocked preflight tests passed.
+Groq: three remaining fixtures attempted and accepted.
+Gemini: one HTTP 503, four skipped.
+Continuation fallback: 1/1. Zero-call controls: 2/2.
+
+Combined actual results from the two independent sessions:
+- Eight application sends.
+- Four accepted replies, one numeric rejection, three transport failures.
+- Groq: all five eligible fixtures assessed; numerical reply pass rate 4/5 (80%).
+- Gemini: no assessable reply; numerical pass rate undefined.
+- Canonical RULE fallback: 4/4.
+- Individual numeric-claim counts were not collected.
+
+Primary-provider numerical testing completed for the fixture set.
+Full two-provider acceptance remains incomplete.
+Maven exit 1 reflects incomplete combined acceptance.
+No automatic retry or verifier weakening.
+
+Evidence: t54-live-remaining-20261130.txt
+SHA256: 02098B2F2D004B6D469D914E1A67E0567BF3D59F10EDBDEC4D6A4ED47A34832C
+
+Post-run provider usage and billing reconciliation remain external checks.

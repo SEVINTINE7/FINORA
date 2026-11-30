@@ -63,7 +63,7 @@ jobs:
       # T50.2/T50.3: tests on MySQL 8 + JaCoCo report; fails below 70% line coverage on services
       - run: ./mvnw -B verify
       - name: T54 dry evaluation and strict-stop preflight
-        run: ./mvnw -B '-Dtest=T54ProviderEvaluationIT#dryEvaluation+fakeStrictPreflight' test
+        run: ./mvnw -B '-Dtest=T54ProviderEvaluationIT#dryEvaluation+fakeStrictPreflight+fakeGroqOnlyPreflight+fakeGeminiIndependentPreflight' test
         env:
           FINORA_T54_APPROVED: 'false'
           FINORA_LLM_ENABLED: 'false'

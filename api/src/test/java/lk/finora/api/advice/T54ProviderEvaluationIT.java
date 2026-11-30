@@ -416,6 +416,315 @@ class T54ProviderEvaluationIT extends IntegrationTest {
         return new RunTotals(attempted, accepted, rejected, failed, skipped, attempts, controls);
     }
 
+    private RunTotals runIndependentArm(List<Fixture> all, LlmClient client,
+            String scenario) {
+        assertTrue(List.of("GROQ","GEMINI").contains(client.provider()));
+        var eligible = all.stream().filter(f -> !f.eligible().isEmpty()).toList();
+        var controls = all.stream().filter(f -> f.eligible().isEmpty()).toList();
+        assertEquals(5, eligible.size());
+        assertEquals(1, controls.size());
+        evaluate(controls.get(0), client, "CONTROL", true);
+
+        int attempted=0, accepted=0, rejected=0, failed=0, sends=0;
+        boolean stopped=false;
+        for (var f : eligible) {
+            if (stopped) {
+                System.out.printf("T54_ARM_SKIPPED provider=%s fixture=%s%n", client.provider(), f.name());
+                continue;
+            }
+            assertTrue(sends < 5 && attempted < 5);
+            var outcome = evaluate(f, client, scenario, true);
+            attempted++;
+            sends += outcome.attempts();
+            if (outcome.accepted()) accepted++;
+            else if (outcome.transportFailed()) failed++;
+            else rejected++;
+
+            stopped = outcome.transportFailed()
+                    || (attempted == 1 && !outcome.accepted());
+        }
+
+        assertEquals(attempted, accepted + rejected + failed);
+        assertEquals(attempted, sends);
+        var totals = new RunTotals(attempted, accepted, rejected,
+                failed, 5-attempted, sends, 1);
+        System.out.printf("T54_%s_ONLY_SUMMARY scenario=%s %s%n", client.provider(),
+                scenario, totals);
+        return totals;
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings={"EXACT","NUMERIC_MISMATCH","HTTP_429",
+            "HTTP_503","TIMEOUT","MALFORMED_ENVELOPE"})
+    void fakeGroqOnlyPreflight(String scenario, CapturedOutput output)
+            throws Exception {
+        assertNull(System.getenv("GROQ_API_KEY"));
+        assertNull(System.getenv("GEMINI_API_KEY"));
+        assertNotEquals("true", System.getenv("FINORA_T54_GROQ_ONLY_APPROVED"));
+
+        HttpClient fake = mock(HttpClient.class);
+        var calls = new AtomicInteger();
+        var client = preflightClient("GROQ", fake, scenario, calls);
+        var totals = runIndependentArm(fixtures(), client, "FAKE_PREFLIGHT");
+
+        boolean success = scenario.equals("EXACT");
+        boolean rejected = scenario.equals("NUMERIC_MISMATCH");
+        assertEquals(new RunTotals(success?5:1, success?5:0,
+                rejected?1:0, success||rejected?0:1,
+                success?0:4, success?5:1, 1), totals);
+
+        assertEquals(totals.attempted(), calls.get());
+        var requests = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(fake, times(totals.attempts())).send(requests.capture(), any());
+        assertThat(requests.getAllValues()).allSatisfy(r -> {
+            assertEquals("api.groq.com", r.uri().getHost());
+            assertEquals(Duration.ofSeconds(60), r.timeout().orElseThrow());
+        });
+        assertThat(output).contains("T54_GROQ_ONLY_SUMMARY",
+                "T54_CONTROL provider=GROQ")
+                .doesNotContain("T54_SYNTHETIC_KEY", "PRIVATE_JOURNEY",
+                        "Authorization:", "T54_PRIVATE_RESPONSE",
+                        "T54_PRIVATE_TIMEOUT", "provider=GEMINI");
+        if (!success) assertThat(output).contains("fallback=PASS");
+    }
+
+    @Test void liveGroqOnlyEvaluation() throws Exception {
+        assertEquals("true", System.getenv("FINORA_T54_GROQ_ONLY_APPROVED"));
+        assertNotEquals("true", System.getenv("FINORA_T54_APPROVED"));
+        assertEquals("5", System.getenv("FINORA_T54_HTTP_LIMIT"));
+        assertEquals("false", System.getenv("FINORA_LLM_ENABLED"));
+        assertNull(System.getenv("GEMINI_API_KEY"));
+        assertTrue(required("TEST_DB_URL").matches(
+                "jdbc:mariadb://127\\.0\\.0\\.1:[0-9]+/finora_test"));
+        assertTrue(Boolean.getBoolean("jdk.httpclient.disableRetryConnect"));
+        assertEquals("false", System.getProperty("jdk.httpclient.enableAllMethodRetry"));
+        assertEquals("openai/gpt-oss-120b", required("FINORA_LLM_GROQ_MODEL"));
+
+        var http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(60))
+                .proxy(ProxySelector.of(null)).followRedirects(HttpClient.Redirect.NEVER)
+                .version(HttpClient.Version.HTTP_1_1).build();
+
+        var client = new SingleSendEvaluationClient(new GroqClient(http,
+                jsonMapper, required("GROQ_API_KEY"),
+                required("FINORA_LLM_GROQ_MODEL")));
+
+        var totals = runIndependentArm(fixtures(), client, "REAL");
+        assertEquals(5, totals.accepted(),
+                "Full Groq acceptance not established");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings={"EXACT","NUMERIC_MISMATCH","HTTP_429",
+            "HTTP_503","TIMEOUT","MALFORMED_ENVELOPE"})
+    void fakeGeminiIndependentPreflight(String scenario, CapturedOutput output)
+            throws Exception {
+        assertNull(System.getenv("GROQ_API_KEY"));
+        assertNull(System.getenv("GEMINI_API_KEY"));
+
+        HttpClient fake = mock(HttpClient.class);
+        var calls = new AtomicInteger();
+        var client = preflightClient("GEMINI", fake, scenario, calls);
+        var totals = runIndependentArm(fixtures(), client, "FAKE_PREFLIGHT");
+
+        boolean success = scenario.equals("EXACT");
+        boolean rejected = scenario.equals("NUMERIC_MISMATCH");
+        assertEquals(new RunTotals(success?5:1, success?5:0,
+                rejected?1:0, success||rejected?0:1,
+                success?0:4, success?5:1, 1), totals);
+
+        assertEquals(totals.attempted(), calls.get());
+        var requests = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(fake, times(totals.attempts())).send(requests.capture(), any());
+
+        assertThat(requests.getAllValues()).allSatisfy(r -> {
+            assertEquals("generativelanguage.googleapis.com", r.uri().getHost());
+            assertEquals(Duration.ofSeconds(60), r.timeout().orElseThrow());
+        });
+
+        assertThat(output).contains("T54_GEMINI_ONLY_SUMMARY",
+                "T54_CONTROL provider=GEMINI")
+                .doesNotContain("T54_SYNTHETIC_KEY", "PRIVATE_JOURNEY",
+                        "Authorization:", "T54_PRIVATE_RESPONSE",
+                        "T54_PRIVATE_TIMEOUT");
+        if (!success) assertThat(output).contains("fallback=PASS");
+    }
+
+    @Test void liveGroqGeminiEvaluation() throws Exception {
+        assertEquals("true", System.getenv("FINORA_T54_BOTH_APPROVED"));
+        assertNotEquals("true", System.getenv("FINORA_T54_APPROVED"));
+        assertEquals("10", System.getenv("FINORA_T54_HTTP_LIMIT"));
+        assertEquals("false", System.getenv("FINORA_LLM_ENABLED"));
+        assertTrue(required("TEST_DB_URL").matches(
+                "jdbc:mariadb://127\\.0\\.0\\.1:[0-9]+/finora_test"));
+        assertTrue(Boolean.getBoolean("jdk.httpclient.disableRetryConnect"));
+        assertEquals("false", System.getProperty("jdk.httpclient.enableAllMethodRetry"));
+        assertEquals("openai/gpt-oss-120b", required("FINORA_LLM_GROQ_MODEL"));
+        assertEquals("gemini-3.8-flash", required("FINORA_LLM_GEMINI_MODEL"));
+
+        var http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(60))
+                .proxy(ProxySelector.of(null)).followRedirects(HttpClient.Redirect.NEVER)
+                .version(HttpClient.Version.HTTP_1_1).build();
+
+        var groq = new SingleSendEvaluationClient(new GroqClient(http,
+                jsonMapper, required("GROQ_API_KEY"),
+                required("FINORA_LLM_GROQ_MODEL")));
+
+        var gemini = new SingleSendEvaluationClient(new GeminiClient(http,
+                jsonMapper, required("GEMINI_API_KEY"),
+                required("FINORA_LLM_GEMINI_MODEL")));
+
+        var all = fixtures();
+        var g = runIndependentArm(all, groq, "REAL");
+        var m = runIndependentArm(all, gemini, "REAL");
+
+        assertTrue(g.attempts()+m.attempts() <= 10);
+        System.out.printf("T54_BOTH_SUMMARY groq=%s gemini=%s%n",g,m);
+
+        assertEquals(10, g.accepted()+m.accepted(),
+                "Full two-provider acceptance not established");
+    }
+
+
+    private static List<String> remainingNames(String provider) {
+        return switch (provider) {
+            case "GROQ" -> List.of("unemployed", "break-even", "cent-rounding");
+            case "GEMINI" -> List.of("worker", "small-saver", "unemployed",
+                    "break-even", "cent-rounding");
+            default -> throw new IllegalArgumentException("Unexpected provider");
+        };
+    }
+
+    private RunTotals runRemainingArm(List<Fixture> all, LlmClient client,
+            String scenario, Runnable pace) {
+        var names = remainingNames(client.provider());
+        var eligible = all.stream()
+                .filter(f -> !f.eligible().isEmpty() && names.contains(f.name()))
+                .toList();
+        var controls = all.stream().filter(f -> f.eligible().isEmpty()).toList();
+
+        assertEquals(names, eligible.stream().map(Fixture::name).toList());
+        assertEquals(1, controls.size());
+        evaluate(controls.get(0), client, "CONTROL", true);
+
+        int attempted=0, accepted=0, rejected=0, failed=0, sends=0;
+        boolean stopped=false;
+
+        for (var f : eligible) {
+            if (stopped) {
+                System.out.printf("T54_REMAINING_SKIPPED provider=%s fixture=%s%n",
+                        client.provider(), f.name());
+                continue;
+            }
+
+            assertTrue(sends < names.size());
+            if (attempted > 0) pace.run();
+
+            var outcome = evaluate(f, client, scenario, true);
+            attempted++;
+            sends += outcome.attempts();
+
+            if (outcome.accepted()) accepted++;
+            else if (outcome.transportFailed()) failed++;
+            else rejected++;
+
+            stopped = outcome.transportFailed()
+                    || (attempted == 1 && !outcome.accepted());
+        }
+
+        assertEquals(attempted, sends);
+        assertEquals(attempted, accepted + rejected + failed);
+
+        var totals = new RunTotals(attempted, accepted, rejected,
+                failed, names.size()-attempted, sends, 1);
+        System.out.printf("T54_REMAINING_SUMMARY provider=%s scenario=%s %s%n",
+                client.provider(), scenario, totals);
+        return totals;
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings={"EXACT","NUMERIC_MISMATCH","HTTP_429","TIMEOUT"})
+    void fakeRemainingPreflight(String scenario) throws Exception {
+        assertNull(System.getenv("GROQ_API_KEY"));
+        assertNull(System.getenv("GEMINI_API_KEY"));
+
+        var all = fixtures();
+
+        for (String provider : List.of("GROQ","GEMINI")) {
+            var fake = mock(HttpClient.class);
+            var calls = new AtomicInteger();
+            var pauses = new AtomicInteger();
+            var client = preflightClient(provider, fake, scenario, calls);
+            var totals = runRemainingArm(all, client, "FAKE_PREFLIGHT",
+                    pauses::incrementAndGet);
+
+            int n = remainingNames(provider).size();
+            boolean exact = scenario.equals("EXACT");
+            boolean rejected = scenario.equals("NUMERIC_MISMATCH");
+
+            assertEquals(new RunTotals(exact?n:1, exact?n:0,
+                    rejected?1:0, exact||rejected?0:1,
+                    exact?0:n-1, exact?n:1, 1), totals);
+            assertEquals(totals.attempts(), calls.get());
+            assertEquals(Math.max(0,totals.attempted()-1), pauses.get());
+
+            var requests = ArgumentCaptor.forClass(HttpRequest.class);
+            verify(fake, times(totals.attempts())).send(requests.capture(), any());
+
+            assertThat(requests.getAllValues()).allSatisfy(r -> {
+                assertEquals(provider.equals("GROQ") ? "api.groq.com"
+                        : "generativelanguage.googleapis.com", r.uri().getHost());
+                assertEquals(Duration.ofSeconds(60), r.timeout().orElseThrow());
+            });
+        }
+    }
+
+    private static void pauseSeconds(long seconds) {
+        try {
+            Thread.sleep(seconds * 1000L);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Evaluation pacing interrupted");
+        }
+    }
+
+    @Test void liveRemainingEvaluation() throws Exception {
+        assertEquals("true", System.getenv("FINORA_T54_REMAINING_APPROVED"));
+        assertNotEquals("true", System.getenv("FINORA_T54_APPROVED"));
+        assertNotEquals("true", System.getenv("FINORA_T54_BOTH_APPROVED"));
+        assertNotEquals("true", System.getenv("FINORA_T54_GROQ_ONLY_APPROVED"));
+        assertEquals("8", System.getenv("FINORA_T54_HTTP_LIMIT"));
+        assertEquals("false", System.getenv("FINORA_LLM_ENABLED"));
+        assertEquals("jdbc:mariadb://127.0.0.1:3307/finora_test",
+                required("TEST_DB_URL"));
+        assertTrue(Boolean.getBoolean("jdk.httpclient.disableRetryConnect"));
+        assertEquals("false", System.getProperty("jdk.httpclient.enableAllMethodRetry"));
+        assertEquals("openai/gpt-oss-120b", required("FINORA_LLM_GROQ_MODEL"));
+        assertEquals("gemini-3.8-flash", required("FINORA_LLM_GEMINI_MODEL"));
+
+        var http = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(60))
+                .proxy(ProxySelector.of(null))
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .version(HttpClient.Version.HTTP_1_1).build();
+
+        var all = fixtures();
+        var groq = new SingleSendEvaluationClient(new GroqClient(http,
+                jsonMapper, required("GROQ_API_KEY"),
+                required("FINORA_LLM_GROQ_MODEL")));
+
+        var gemini = new SingleSendEvaluationClient(new GeminiClient(http,
+                jsonMapper, required("GEMINI_API_KEY"),
+                required("FINORA_LLM_GEMINI_MODEL")));
+
+        var g = runRemainingArm(all, groq, "REAL", () -> pauseSeconds(65));
+        var m = runRemainingArm(all, gemini, "REAL", () -> pauseSeconds(15));
+
+        assertTrue(g.attempts()+m.attempts() <= 8);
+        System.out.printf("T54_REMAINING_BOTH groq=%s gemini=%s%n",g,m);
+        assertEquals(8,g.accepted()+m.accepted(),
+                "Full remaining candidate acceptance not established");
+    }
+
     private static String required(String name) {
         String value=System.getenv(name);
         if (value==null || value.isBlank()) throw new IllegalStateException("Missing "+name);
