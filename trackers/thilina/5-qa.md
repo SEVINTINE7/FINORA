@@ -59,7 +59,7 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 - [x] T54.3 Confirm every failure fell back to rule advice (all observed failures; full live evaluation pending)
 
 **Done when**
-- [ ] Pass-rate report from actual runs saved
+- [x] Pass-rate report from actual runs saved (limited reply-level results; full coverage pending)
 
 **Handoff notes:**
 - 2026-11-30: Real Groq AI acceptance demonstrated. Independent combined evaluation: one accepted, one numeric rejection, two provider failures, six skipped; exact fallback 3/3 and zero-call controls 2/2. Full T54.2 acceptance remains open. Evidence in docs/t54-provider-evaluation.md.
