@@ -62,6 +62,7 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 - [ ] Pass-rate report from actual runs saved
 
 **Handoff notes:**
+- 2026-11-30: Real Groq AI acceptance demonstrated. Independent combined evaluation: one accepted, one numeric rejection, two provider failures, six skipped; exact fallback 3/3 and zero-call controls 2/2. Full T54.2 acceptance remains open. Evidence in docs/t54-provider-evaluation.md.
 - Final QA: The [D58 dry regression](../../docs/t54-provider-evaluation.md#d58-dry-run-regression-on-29-november-main) passed 6/6 oracles, 10 simulated acceptances, 20 exact fallbacks and two zero-call controls. D77 records the owner's confirmation of Sevindu's T54-only live-evaluation approval: Groq Personal/Default Project (`openai/gpt-oss-120b`) and Gemini FINORA (`gemini-3.8-flash`), free plans only, LKR 0, five application sends per provider / ten total, synthetic D58 data. T29 remains in review under this narrow evidence-gathering exception; this does not approve its production policy.
 - T54.1 uses the [six hand-calculated user-month oracles](../../docs/t54-financial-fixtures.md) and the retained 6/6 dry evaluation. The focus-goal study and live provider acceptance remain separate.
 - 2026-11-24 reconciliation: PR #11 retains FinancialJourneyTest and six financial fixture oracles. Historical focused 8/8 and verify 265/265. Mocked evidence only. Live acceptance remains open.

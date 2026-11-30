@@ -293,3 +293,34 @@ STOP: All currently authorized attempts are consumed.
 Earlier invocation instructions are historical, not authorization.
 No additional calls without a new decision. Preserve both models.
 T54.2 and final live pass-rate acceptance remain open.
+
+## Independent live provider evaluation - 30 November 2026
+
+Revision: 48d1f74b89760dd62e4d5306e37c4e311a81b34a
+Hosted preflight: 20/20 passed.
+Local dry evaluation: six oracles, 30 cases, two zero-call controls, PASS.
+
+| Provider | Attempted | Accepted | Rejected | Failed | Skipped |
+|---|---:|---:|---:|---:|---:|
+| Groq | 3 | 1 | 1 | 1 | 2 |
+| Gemini | 1 | 0 | 0 | 1 | 4 |
+
+Groq worker: accepted, 7346 ms.
+Groq small-saver: TEXT_NUMBER_MISMATCH, 4781 ms.
+Groq unemployed: HTTP_ERROR, 173 ms.
+Gemini worker: TIMEOUT, 60027 ms.
+
+Groq reply-level numerical pass rate: 1/2 (50%).
+Individual numeric-claim counts were not captured.
+Gemini numerical pass rate: undefined (no assessable replies).
+Canonical fallback: 3/3. Zero-call controls: 2/2.
+Four application sends; six eligible candidates skipped.
+Maven exit 1. Full candidate acceptance not established.
+
+Evidence: t54-live-20261130-both.txt
+SHA-256: 63BD1AAB819E346AC188FA5B4103118A3D15AD20E7B058D05E7201B67C21D274
+
+The operator confirmed approval, free quotas and prior billing
+reconciliation before execution. Post-run provider reconciliation
+remains pending. This authorization is consumed. No automatic retry.
+T54.2 remains open; production behavior and model IDs are unchanged.
