@@ -1384,6 +1384,143 @@ public class UserJourneyTest {
         clickId(R.id.register_consent);
     }
 
+    @Test public void customCategoriesPersistOnCreatedAndEditedTransactions() throws Exception {
+        String identity = UUID.randomUUID().toString().replace("-", "");
+        String wallet = "Category fixture wallet";
+        String expense = "Custom expense";
+        String income = "Custom income";
+        try (var screen = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(identity);
+            tab(R.string.more_tab);
+            clickText(R.string.account_list_title);
+            awaitId("records_add");
+            clickId(R.id.records_add);
+            enter(R.id.form_name, wallet);
+            enter(R.id.account_balance, "0.00");
+            clickId(R.id.records_save);
+            awaitText(wallet);
+            pressBack();
+            awaitActivity(MainActivity.class);
+            clickText(R.string.category_list_title);
+            awaitActivity(lk.finora.app.ui.categories.CategoryListActivity.class);
+            createFixtureCategory(expense, "පරීක්ෂණ වියදම", R.string.category_expense);
+            createFixtureCategory(income, "පරීක්ෂණ ආදායම", R.string.category_income);
+            var categories = new org.json.JSONArray(readFixtureApi("categories"));
+            long expenseId = categoryFixtureId(categories, expense);
+            long incomeId = categoryFixtureId(categories, income);
+            long foodId = categoryFixtureId(categories, "Food");
+            pressBack();
+            awaitActivity(MainActivity.class);
+
+            tab(R.string.records_tab);
+            createCategorizedTransaction(wallet, R.string.category_expense, expense, income, "12.34", "Fixture debit");
+            assertCategoryAssociation(expenseId, "Fixture debit", "12.34", "EXPENSE");
+            createCategorizedTransaction(wallet, R.string.category_income, income, expense, "45.67", "Fixture credit");
+            assertCategoryAssociation(incomeId, "Fixture credit", "45.67", "INCOME");
+            createCategorizedTransaction(wallet, R.string.category_expense, "Food", income, "1.23", "Fixture reassignment");
+            assertCategoryAssociation(foodId, "Fixture reassignment", "1.23", "EXPENSE");
+
+            onView(allOf(isClickable(), withContentDescription(containsString("Fixture reassignment"))))
+                    .perform(reveal(), activateControl());
+            awaitActivity(lk.finora.app.ui.transactions.TransactionFormActivity.class);
+            tapTransactionCategory(expense);
+            clickId(R.id.form_save);
+            awaitActivity(MainActivity.class);
+            assertCategoryAssociation(expenseId, "Fixture reassignment", "1.23", "EXPENSE");
+            assertTrue(new org.json.JSONObject(readFixtureApi("transactions?categoryId=" + foodId))
+                    .getJSONArray("items").length() == 0);
+
+            tab(R.string.home_tab);
+            await(By.desc(app.getString(R.string.dashboard_expense, "13.57")));
+            await(By.desc(app.getString(R.string.dashboard_income, "45.67")));
+            tab(R.string.more_tab);
+            clickText(R.string.category_list_title);
+            awaitActivity(lk.finora.app.ui.categories.CategoryListActivity.class);
+            awaitShown(expense);
+            onView(allOf(withId(R.id.category_open), androidx.test.espresso.matcher.ViewMatchers.hasDescendant(withText(expense))))
+                    .perform(reveal(), activateControl());
+            awaitActivity(lk.finora.app.ui.categories.CategoryFormActivity.class);
+            enter(R.id.form_name, "Renamed custom expense");
+            clickId(R.id.records_save);
+            awaitActivity(lk.finora.app.ui.categories.CategoryListActivity.class);
+            awaitShown("Renamed custom expense");
+            assertEquals(expenseId, categoryFixtureId(new org.json.JSONArray(readFixtureApi("categories")),
+                    "Renamed custom expense"));
+            assertCategoryAssociation(expenseId, "Fixture debit", "12.34", "EXPENSE");
+            pressBack();
+            awaitActivity(MainActivity.class);
+            signOut();
+            enter(R.id.email, "t51-" + identity + "@example.test");
+            enter(R.id.password, "Test-" + identity + "-9");
+            clickId(R.id.sign_in);
+            awaitActivity(MainActivity.class);
+            assertCategoryAssociation(expenseId, "Fixture reassignment", "1.23", "EXPENSE");
+            assertCategoryAssociation(incomeId, "Fixture credit", "45.67", "INCOME");
+        }
+    }
+
+    private void createFixtureCategory(String name, String sinhala, int kind) {
+        clickId(R.id.records_add);
+        awaitActivity(lk.finora.app.ui.categories.CategoryFormActivity.class);
+        enter(R.id.form_name, name);
+        enter(R.id.category_name_si, sinhala);
+        select(R.id.form_kind, app.getString(kind));
+        clickId(R.id.records_save);
+        awaitActivity(lk.finora.app.ui.categories.CategoryListActivity.class);
+        awaitShown(name);
+    }
+
+    private void createCategorizedTransaction(String wallet, int kind, String category, String incompatible,
+            String amount, String merchant) {
+        clickId(R.id.shell_add_transaction);
+        awaitActivity(lk.finora.app.ui.transactions.TransactionFormActivity.class);
+        select(R.id.form_account, wallet);
+        select(R.id.form_type, app.getString(kind));
+        onView(allOf(withText(incompatible), isDescendantOfA(withId(R.id.form_category)))).check(doesNotExist());
+        tapTransactionCategory(category);
+        enter(R.id.form_amount, amount);
+        enter(R.id.form_merchant, merchant);
+        clickId(R.id.form_date);
+        onView(withId(com.google.android.material.R.id.confirm_button)).inRoot(isDialog()).perform(activateControl());
+        clickId(R.id.form_save);
+        awaitActivity(MainActivity.class);
+    }
+
+    private static void tapTransactionCategory(String label) {
+        onView(allOf(withText(label), isDescendantOfA(withId(R.id.form_category))))
+                .perform(reveal(), click()).check(matches(isChecked()));
+    }
+
+    private static long categoryFixtureId(org.json.JSONArray rows, String name) throws Exception {
+        for (int i = 0; i < rows.length(); i++) {
+            var row = rows.getJSONObject(i);
+            if (name.equals(row.getString("name"))) return row.getLong("id");
+        }
+        throw new AssertionError("Expected category in owner response: " + name);
+    }
+
+    private void assertCategoryAssociation(long category, String merchant, String amount, String kind) throws Exception {
+        var rows = new org.json.JSONObject(readFixtureApi("transactions?categoryId=" + category)).getJSONArray("items");
+        for (int i = 0; i < rows.length(); i++) {
+            var row = rows.getJSONObject(i);
+            if (!merchant.equals(row.optString("merchant"))) continue;
+            assertEquals(category, row.getLong("categoryId"));
+            assertEquals(new java.math.BigDecimal(amount), new java.math.BigDecimal(row.getString("amount")));
+            assertEquals(kind, row.getString("type"));
+            return;
+        }
+        fail("Expected owner transaction in category filter: " + merchant);
+    }
+
+    private String readFixtureApi(String route) throws IOException {
+        var request = new okhttp3.Request.Builder().url(lk.finora.app.BuildConfig.API_BASE_URL + "api/v1/" + route)
+                .build();
+        try (var response = lk.finora.app.data.api.SessionClient.get(sessions).newCall(request).execute()) {
+            assertEquals(200, response.code());
+            return response.body().string();
+        }
+    }
+
     @Test public void adviceIdentifiesEnglishCoachingAfterLocaleSwitch() throws Exception {
         String coaching = "Keep LKR 1250.75 for needs and bills.";
         String catalogue = "Reported spending exceeds recorded income by LKR 50.25.";
