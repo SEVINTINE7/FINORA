@@ -1,0 +1,9 @@
+F01|CREDIT|25000.00|2026-12-01||People's Bank: Cash deposit of Rs. 25,000.00 credited to A/C XX1234 on 2026-12-01 10:30. Available balance Rs. 75,000.00.
+F02|DEBIT|5000.00|2026-12-01||Sampath Bank: ATM withdrawal Rs. 5,000.00 from A/C XX5678 on 2026-12-01 14:15. Available balance Rs. 45,000.00.
+F03|DEBIT|2450.75|2026-12-01|TEST STORE|Commercial Bank: Purchase of LKR 2,450.75 at TEST STORE using card XX9012 on 2026-12-01 16:20. Available balance LKR 32,549.25.
+F04|DEBIT|3500.00|||HNB: Online payment of Rs. 3,500.00 from account XX3456. Available balance Rs. 20,500.00.
+F05|DEBIT|12500.50|2026-12-01||Seylan Bank: Transfer debit Rs. 12,500.50 from A/C XX7890 on 2026-12-01. Fee Rs. 25.00. Available balance Rs. 40,000.00.
+F06|CREDIT|85000.00|2026-12-01||NDB: Your account XX2468 has been credited with LKR 85,000.00 as salary on 2026-12-01. Available balance LKR 120,000.00.
+F07|DEBIT|4250.00|||DFCC Bank: Bill payment successful. Amount Rs. 4,250.00 debited from A/C XX1357. Available balance Rs. 18,750.00.
+F08|CREDIT|1299.99|2026-12-01||NTB: Refund of LKR 1,299.99 credited to A/C XX8642 on 2026-12-01.
+F09|CREDIT|350.25|2026-12-01||Pan Asia Bank: Interest credit Rs. 350.25 to your account XX9753 on 2026-12-01. Available balance Rs. 35,350.25.

@@ -247,6 +247,7 @@
     <string name="sms_direction_debit">හර</string>
     <string name="sms_direction_credit">බැර</string>
     <string name="sms_needs_review">ඔබ විසින් පරීක්ෂා කළ යුතුය.</string>
+    <string name="sms_non_transaction">මෙම පණිවිඩය ගනුදෙනුවක් සම්පූර්ණ වූ බව තහවුරු නොකරයි.</string>
     <string name="sms_transaction_preview">SMS ගනුදෙනු පරීක්ෂා කරන්න</string>
     <string name="sms_preview_choices_unavailable">ගිණුම් හෝ කාණ්ඩ ලබා ගත නොහැකි විය. නැවත උත්සාහ කිරීමට පෙරදසුන විවෘත කරන්න.</string>
     <string name="sms_preview_date">දිනය: %1$s</string>

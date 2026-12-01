@@ -2285,9 +2285,20 @@ public class UserJourneyTest {
     }
 
     @Test public void senderlessTransferRequiresDateAndConfirmationAndDeduplicates() throws Exception {
-        String wallet = "Synthetic transfer wallet";
         String message = "Transfer Credit Rs 400.00 To A/C No XXXXXXXXX034. Balance available Rs 10501.29"
                 + " - Thank you for banking with BOC";
+        verifySenderlessSave(message, "400.00", "400.00", true, false);
+    }
+
+    @Test public void senderlessDebitKeepsDateAndExcludesFeeBeforeConfirmation() throws Exception {
+        var day = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Colombo"));
+        verifySenderlessSave("Fictional Bank: Transfer debit Rs. 12,500.50 from A/C XX7890 on " + day
+                + ". Fee Rs. 25.00. Available balance Rs. 40,000.00.", "12500.50", "12,500.50", false, true);
+    }
+
+    private void verifySenderlessSave(String message, String amount, String dashboardAmount, boolean income,
+                                     boolean dated) throws Exception {
+        String wallet = "Synthetic transfer wallet";
         var date = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Colombo"));
         try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
             signInNewUser(UUID.randomUUID().toString().replace("-", ""));
@@ -2308,13 +2319,16 @@ public class UserJourneyTest {
             for (int attempt = 0; attempt < 2; attempt++) {
                 enter(R.id.sms_paste_input, message);
                 clickId(R.id.sms_analyze_action);
-                await(By.desc(app.getString(R.string.sms_extracted_record, "400.00",
-                        app.getString(R.string.transaction_choose_date), app.getString(R.string.sms_direction_credit))));
+                await(By.desc(app.getString(R.string.sms_extracted_record, amount,
+                        dated ? date.toString() : app.getString(R.string.transaction_choose_date),
+                        app.getString(income ? R.string.sms_direction_credit : R.string.sms_direction_debit))));
                 clickId(R.id.sms_paste_preview);
                 awaitText(app.getString(R.string.sms_review_intro));
-                onView(withId(android.R.id.button1)).inRoot(isDialog()).check(matches(not(isEnabled())));
-                onView(withId(R.id.review_edit)).inRoot(isDialog()).perform(reveal(), activateControl());
-                confirm();
+                if (!dated) {
+                    onView(withId(android.R.id.button1)).inRoot(isDialog()).check(matches(not(isEnabled())));
+                    onView(withId(R.id.review_edit)).inRoot(isDialog()).perform(reveal(), activateControl());
+                    confirm();
+                }
                 onView(withId(R.id.review_account)).inRoot(isDialog()).perform(new ViewAction() {
                     @Override public Matcher<View> getConstraints() { return isAssignableFrom(android.widget.Spinner.class); }
                     @Override public String getDescription() { return "select the disposable transfer account"; }
@@ -2336,14 +2350,14 @@ public class UserJourneyTest {
             var items = new org.json.JSONObject(readFixtureApi("transactions")).getJSONArray("items");
             assertEquals(1, items.length());
             var item = items.getJSONObject(0);
-            assertEquals("INCOME", item.getString("type"));
-            assertEquals(0, new java.math.BigDecimal("400.00").compareTo(new java.math.BigDecimal(item.getString("amount"))));
+            assertEquals(income ? "INCOME" : "EXPENSE", item.getString("type"));
+            assertEquals(0, new java.math.BigDecimal(amount).compareTo(new java.math.BigDecimal(item.getString("amount"))));
             assertEquals(date.toString(), item.getString("txnDate"));
             pressBack();
             pressBack();
             awaitActivity(MainActivity.class);
             tab(R.string.home_tab);
-            await(By.desc(app.getString(R.string.dashboard_income, "400.00")));
+            await(By.desc(app.getString(income ? R.string.dashboard_income : R.string.dashboard_expense, dashboardAmount)));
         }
     }
 

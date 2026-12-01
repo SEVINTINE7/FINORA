@@ -183,13 +183,15 @@ public final class PasteSmsActivity extends SecureActivity {
         task.start((signal, cancelled) -> {
             try {
                 var parser = SmsLocalResults.load(this, store, loginIdentity, signal, cancelled);
+                var analysis = SmsPasteInput.analyze(parser, raw, cancelled);
+                if (analysis.rejected()) return new PasteResult(getString(R.string.sms_non_transaction), null, null, null, null);
                 if (parser.approvedSenderIds().isEmpty()) {
                     return new PasteResult(getString(R.string.sms_no_formats) + "\n"
                             + getString(R.string.sms_needs_review), null, Code.FORMAT_UNAVAILABLE, sourceHash(access, raw), null);
                 }
-                var parsed = SmsPasteInput.parse(parser, raw, cancelled);
+                var parsed = analysis.result();
                 String transferHash = null;
-                if (parsed instanceof SmsParseResult.Parsed transfer && transfer.date() == null) {
+                if (analysis.usesSourceHash()) {
                     transferHash = cancelled.getAsBoolean() ? null : sourceHash(access, raw);
                     if (transferHash == null) return new PasteResult(getString(R.string.sms_scan_failed), null, null, null, null);
                 }

@@ -18,6 +18,44 @@ import lk.finora.app.sms.SmsSenderlessTransfer;
 import lk.finora.app.sms.SmsParseResult.Direction;
 
 public class SmsPasteInputTest {
+    @Test public void recognizesApprovedNoticesWithReplacedOrAbsentBankLabels() throws IOException {
+        try (var templates = getClass().getResourceAsStream("/sms/fictional_formats.json");
+             var fixtures = getClass().getResourceAsStream("/sms/d81_senderless_notices.txt")) {
+            var parser = SmsTemplateLoader.load(templates);
+            var lines = new String(fixtures.readAllBytes(), StandardCharsets.UTF_8).lines().toList();
+            assertEquals(9, lines.size());
+            for (String line : lines) {
+                var fields = line.split("\\|", 6);
+                String body = fields[5].substring(fields[5].indexOf(": ") + 2);
+                var expected = new Parsed(new BigDecimal(fields[2]),
+                        fields[3].isEmpty() ? null : java.time.LocalDate.parse(fields[3]),
+                        Direction.valueOf(fields[1]), fields[4].isEmpty() ? null : fields[4]);
+                for (String message : new String[]{fields[5], body, "Fictional Bank: " + body}) {
+                    var analysis = SmsPasteInput.analyze(parser, message, () -> false);
+                    assertEquals(fields[0], expected, analysis.result());
+                    org.junit.Assert.assertTrue(fields[0], analysis.usesSourceHash());
+                }
+            }
+        }
+    }
+
+    @Test public void rejectsNonTransactionsAndKeepsMalformedFinancialNoticesOutOfPrefill() throws IOException {
+        try (var in = getClass().getResourceAsStream("/sms/fictional_formats.json")) {
+            var parser = SmsTemplateLoader.load(in);
+            for (String text : new String[]{"OTP: 123456", "Fictional Bank: Promotional offer",
+                    "Bank: Online payment failed. Amount Rs. 400.00.",
+                    "Bank: Available balance Rs. 400.00.",
+                    "Please transfer Rs. 400.00 or LKR 800.00."}) {
+                org.junit.Assert.assertTrue(SmsPasteInput.analyze(parser, text, () -> false).rejected());
+            }
+            for (String text : new String[]{"ATM withdrawal Rs. 500.00 from A/C XX1234 on 2026-02-30.",
+                    "ATM withdrawal Rs. 500.00 from A/C XX1234 on 2026-12-01 24:15.",
+                    "Transfer debit Rs. 500.00 from A/C XX1234 on 2026-12-01. Fee Rs. 3,00.00.",
+                    "Purchase of LKR 500.00 at STORE LKR 200.00 using card XX1234 on 2026-12-01."}) {
+                assertEquals(new ManualReview(Reason.UNKNOWN_FORMAT), SmsPasteInput.parse(parser, text, () -> false));
+            }
+        }
+    }
     @Test public void recognizesApprovedTransferWithoutInventingDateOrUsingBalance() throws IOException {
         try (var in = getClass().getResourceAsStream("/sms/fictional_formats.json")) {
             String body = transfer();

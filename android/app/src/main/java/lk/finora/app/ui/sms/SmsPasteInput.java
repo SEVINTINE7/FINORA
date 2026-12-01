@@ -5,18 +5,30 @@ import java.util.function.BooleanSupplier;
 import lk.finora.app.sms.SmsParseResult;
 import lk.finora.app.sms.SmsParser;
 import lk.finora.app.sms.SmsSenderlessTransfer;
+import lk.finora.app.sms.SmsSenderlessNotice;
 
 final class SmsPasteInput {
     private SmsPasteInput() {}
 
     static SmsParseResult parse(SmsParser parser, CharSequence message, BooleanSupplier cancelled) {
+        return analyze(parser, message, cancelled).result();
+    }
+
+    record Analysis(SmsParseResult result, boolean usesSourceHash, boolean rejected) {}
+
+    static Analysis analyze(SmsParser parser, CharSequence message, BooleanSupplier cancelled) {
         // Clipboard text carries neither a trusted sender nor a receipt timestamp.
         var parsed = parser.parse(null, null, message, cancelled);
         if (parser.approvedSenderIds().isEmpty()
                 || !(parsed instanceof SmsParseResult.ManualReview review)
-                || review.reason() != SmsParseResult.Reason.UNKNOWN_FORMAT) return parsed;
-        var transfer = SmsSenderlessTransfer.recognize(message, cancelled);
-        return cancelled.getAsBoolean() ? new SmsParseResult.ManualReview(SmsParseResult.Reason.CANCELLED)
-                : transfer == null ? parsed : transfer.transaction();
+                || review.reason() != SmsParseResult.Reason.UNKNOWN_FORMAT) return new Analysis(parsed, false, false);
+        String text = message.toString();
+        if (SmsSenderlessNotice.isNonTransaction(text)) return new Analysis(parsed, false, true);
+        var transfer = SmsSenderlessTransfer.recognize(text, cancelled);
+        var recognized = transfer == null ? SmsSenderlessNotice.recognize(text, cancelled) : transfer.transaction();
+        if (cancelled.getAsBoolean()) {
+            return new Analysis(new SmsParseResult.ManualReview(SmsParseResult.Reason.CANCELLED), false, false);
+        }
+        return recognized == null ? new Analysis(parsed, false, false) : new Analysis(recognized, true, false);
     }
 }

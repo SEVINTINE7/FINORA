@@ -15,7 +15,7 @@ Sahan reports that Sevindu approved continuing the remaining remediation discuss
 - [ ] T39, T57 and T58 current-build acceptance, including comprehensive financial, functional, security, UI and accessibility checks.
 - [ ] T40.1 and deployed T74.5. Obtain the approved signed APK, deployed API identity, authorized disposable staging accounts and mailbox.
 - [ ] T76 approved sender IDs and redacted structures, synthetic fixtures and matching app/server definitions. The first senderless BOC fixture and explicit missing-date selection are approved. BOC Inbox still needs the exact observed sender ID.
-- [ ] D81 offline bank SMS engine. T76.3 implements generic transfer recognition and confirmation for the [approved senderless fixture](t76-bank-sms-engine.md#acceptance). Broader recognition, fixtures, Inbox senders and release verification remain open.
+- [ ] D81 offline bank SMS engine. The [approved synthetic F01–F10 batch](t76-bank-sms-engine.md#acceptance) is verified for senderless grammar coverage. Official bank formats, Inbox senders, Sinhala/Tamil SMS recognition and release verification remain open. The new `sms_non_transaction` bilingual message awaits native-speaker review alongside the prior pinned inventory.
 - [x] T78.4 Android integration verification for the approved D81 increment. Reused the bilingual senderless evidence at `3cfec06` and passed a fresh NSB Paste-to-Dashboard regression. See the [T78 tracker](../trackers/sahan/7-functional-remediation.md).
 - [ ] T77 owner-approved financial rules and API contracts, ownership and prerequisite closure.
 - [ ] Exact-revision hosted CI, independent audit and verified handover.
