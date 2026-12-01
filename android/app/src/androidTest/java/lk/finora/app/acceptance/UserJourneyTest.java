@@ -1031,7 +1031,15 @@ public class UserJourneyTest {
             String makeStaff = app.getString(R.string.admin_make_staff) + ". Synthetic UI user · "
                     + userEmail + " · " + app.getString(R.string.support_active);
             onView(withContentDescription(makeStaff)).perform(reveal(), activateControl());
-            typeFixture(onView(withHint(R.string.admin_promote_confirmation)).inRoot(isDialog()), "DELETE_FINANCIAL_DATA");
+            var approval = onView(withHint(R.string.admin_promote_confirmation)).inRoot(isDialog());
+            approval.check(matches(isDisplayed()));
+            onView(withText(app.getString(R.string.admin_promote_warning, userEmail)))
+                    .inRoot(isDialog()).check(matches(isDisplayed()));
+            typeFixture(approval, "DELETE_FINANCIAL_DAT");
+            confirm();
+            approval.check(matches(androidx.test.espresso.matcher.ViewMatchers.hasErrorText(
+                    app.getString(R.string.records_invalid))));
+            typeFixture(approval, "DELETE_FINANCIAL_DATA");
             confirm();
             assertTrue(device.wait(Until.gone(By.textContains(userEmail)), UI_TIMEOUT_MS));
             pressBack();
