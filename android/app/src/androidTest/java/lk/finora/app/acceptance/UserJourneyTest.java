@@ -1384,6 +1384,84 @@ public class UserJourneyTest {
         clickId(R.id.register_consent);
     }
 
+    @Test public void homeScoreOpensExistingMonthAwareDetails() {
+        String language = InstrumentationRegistry.getArguments().getString("finoraSmsLanguage", "EN")
+                .toLowerCase(java.util.Locale.ROOT);
+        var details = lk.finora.app.ui.insights.ScoreDetailsActivity.class;
+        var insights = lk.finora.app.ui.insights.InsightsActivity.class;
+        var current = java.time.YearMonth.now(java.time.ZoneId.of("Asia/Colombo"));
+        try (var screen = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            awaitActivity(MainActivity.class);
+            await(By.desc(app.getString(R.string.dashboard_expense, "0.00")));
+            clickId(R.id.dashboard_previous);
+            String previous = displayMonth(current.minusMonths(1), language);
+            await(By.desc(previous));
+            await(By.desc(app.getString(R.string.dashboard_expense, "0.00")));
+
+            onView(withId(R.id.dashboard_score_ring_frame)).perform(reveal(), new ViewAction() {
+                @Override public Matcher<View> getConstraints() { return isDisplayed(); }
+                @Override public String getDescription() { return "open the Home score card twice in one UI frame"; }
+                @Override public void perform(UiController controller, View view) {
+                    var card = (View) view.getParent().getParent();
+                    assertTrue("Home score card is clickable", card.isClickable());
+                    assertTrue(card.isFocusable());
+                    assertTrue(card.createAccessibilityNodeInfo().getActionList().stream().anyMatch(action ->
+                            action.getId() == android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK
+                            && card.getResources().getString(R.string.score_details_title).equals(action.getLabel())));
+                    assertTrue(card.performClick());
+                    card.performClick();
+                }
+            });
+            awaitActivity(details);
+            assertScoreDetailsMonth(current.minusMonths(1), language);
+            androidx.test.espresso.Espresso.closeSoftKeyboard();
+            pressBack();
+            awaitActivity(MainActivity.class);
+            await(By.desc(previous));
+            onView(withId(R.string.home_tab)).check(matches(isSelected()));
+            onView(withId(R.id.dashboard_score_card)).check(matches(isEnabled()));
+
+            tab(R.string.insights_tab);
+            clickText(R.string.insight_open);
+            awaitActivity(insights);
+            var update = By.res(app.getPackageName(), "insights_update").enabled(true);
+            onView(withId(R.id.insights_update)).perform(reveal());
+            await(update);
+            onView(withId(R.id.insights_update)).perform(reveal(), activateControl());
+            awaitActivity(details);
+            assertScoreDetailsMonth(current, language);
+            androidx.test.espresso.Espresso.closeSoftKeyboard();
+            pressBack();
+            awaitActivity(insights);
+            pressBack();
+            awaitActivity(MainActivity.class);
+            onView(withId(R.string.insights_tab)).check(matches(isSelected()));
+        }
+    }
+
+    private static String displayMonth(java.time.YearMonth month, String language) {
+        return month.format(java.time.format.DateTimeFormatter.ofPattern(
+                "LLLL yyyy", java.util.Locale.forLanguageTag(language)));
+    }
+
+    private void assertScoreDetailsMonth(java.time.YearMonth month, String language) {
+        var problems = new java.util.ArrayList<String>();
+        checkScreenText(lk.finora.app.ui.insights.ScoreDetailsActivity.class, language, 1.3f, problems);
+        assertTrue(String.join("\n", problems), problems.isEmpty());
+        var runner = InstrumentationRegistry.getInstrumentation();
+        runner.runOnMainSync(() -> {
+            var activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .stream().filter(lk.finora.app.ui.insights.ScoreDetailsActivity.class::isInstance)
+                    .findFirst().orElseThrow();
+            assertEquals(month.toString(), activity.getIntent().getStringExtra(
+                    lk.finora.app.ui.insights.ScoreDetailsActivity.MONTH));
+            var intro = activity.<android.widget.TextView>findViewById(R.id.score_intro);
+            assertEquals(activity.getString(R.string.score_details_intro, displayMonth(month, language)),
+                    intro.getText().toString());
+        });
+    }
+
     @Test public void customCategoriesPersistOnCreatedAndEditedTransactions() throws Exception {
         String identity = UUID.randomUUID().toString().replace("-", "");
         String wallet = "Category fixture wallet";

@@ -257,6 +257,7 @@
             android:visibility="gone" />
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/dashboard_score_card"
             style="@style/Widget.Finora.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

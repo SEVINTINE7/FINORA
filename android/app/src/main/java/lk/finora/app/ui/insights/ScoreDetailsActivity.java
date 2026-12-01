@@ -1,5 +1,7 @@
 package lk.finora.app.ui.insights;
 
+import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
@@ -30,6 +32,12 @@ public final class ScoreDetailsActivity extends SecureActivity {
     public static final String MONTH = "lk.finora.app.SCORE_MONTH";
     private ScoreDetailsViewModel model;
     private ActivityScoreDetailsBinding view;
+
+    public static void open(Activity activity, YearMonth month) {
+        activity.startActivity(new Intent(activity, ScoreDetailsActivity.class)
+                .putExtra(MONTH, month.toString())
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP));
+    }
 
     @Override protected void onCreate(Bundle state) {
         FinancialDatePicker.protect(this);

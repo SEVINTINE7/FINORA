@@ -50,8 +50,7 @@ public final class InsightsActivity extends SecureActivity {
         view.insightsRetry.setOnClickListener(ignored -> model.load());
         view.insightsUpdate.setOnClickListener(ignored -> {
             if (!model.busy() && model.patternsWork.isCurrent()) {
-                startActivity(new Intent(this, ScoreDetailsActivity.class)
-                        .putExtra(ScoreDetailsActivity.MONTH, model.month.toString()));
+                ScoreDetailsActivity.open(this, model.month);
             }
         });
         view.insightsAdvice.setOnClickListener(ignored -> {

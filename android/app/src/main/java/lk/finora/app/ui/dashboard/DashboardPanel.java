@@ -12,6 +12,9 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 
 import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.charts.Chart;
@@ -50,6 +53,7 @@ import lk.finora.app.ui.Money;
 import lk.finora.app.ui.advice.AdviceActivity;
 import lk.finora.app.ui.bills.BillListActivity;
 import lk.finora.app.ui.budgets.BudgetListActivity;
+import lk.finora.app.ui.insights.ScoreDetailsActivity;
 import lk.finora.app.ui.transactions.TransactionRows;
 
 /** T62.3/D65 Home: greeting, month switcher, balance, score, recent records, budgets, bills, goal and charts. */
@@ -72,6 +76,19 @@ public final class DashboardPanel {
         view.dashboardNext.setOnClickListener(ignored -> model.step(1));
         view.dashboardRetry.setOnClickListener(ignored -> model.refresh());
         view.dashboardRecentAll.setOnClickListener(ignored -> openRecords.run());
+        view.dashboardScoreCard.setOnClickListener(ignored -> {
+            if (!view.dashboardScoreCard.isEnabled() || !model.work.isCurrent()) return;
+            view.dashboardScoreCard.setEnabled(false);
+            ScoreDetailsActivity.open(activity, model.month);
+        });
+        activity.getLifecycle().addObserver(new DefaultLifecycleObserver() {
+            @Override public void onResume(LifecycleOwner owner) {
+                view.dashboardScoreCard.setEnabled(true);
+            }
+        });
+        view.dashboardScoreCard.setFocusable(true);
+        ViewCompat.replaceAccessibilityAction(view.dashboardScoreCard, AccessibilityActionCompat.ACTION_CLICK,
+                activity.getString(R.string.score_details_title), null);
         view.dashboardAdvice.setOnClickListener(ignored -> open(AdviceActivity.class));
         view.dashboardBudgetsManage.setOnClickListener(ignored -> open(BudgetListActivity.class));
         view.dashboardBillsAll.setOnClickListener(ignored -> open(BillListActivity.class));
