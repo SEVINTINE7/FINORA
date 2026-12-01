@@ -2956,6 +2956,41 @@ public class UserJourneyTest {
         awaitActivity(MainActivity.class);
     }
 
+    @Test public void sinhalaPasswordSignOutNoteFitsAtLargeText() {
+        var arguments = InstrumentationRegistry.getArguments();
+        org.junit.Assume.assumeTrue("Explicit isolated Change Password note check only",
+                isTextFitTarget(arguments) && "true".equals(arguments.getString("finoraCheckPasswordNote")));
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            tab(R.string.more_tab);
+            clickText(R.string.settings_title);
+            awaitActivity(lk.finora.app.ui.settings.SettingsActivity.class);
+            clickId(R.id.settings_change_password);
+            awaitActivity(lk.finora.app.ui.settings.ChangePasswordActivity.class);
+            onView(withText(R.string.password_signout_note)).perform(reveal()).check((view, error) -> {
+                if (error != null) throw error;
+                assertTrue(isDisplayingAtLeast(100).matches(view));
+                var config = view.getResources().getConfiguration();
+                assertEquals("si", config.getLocales().get(0).getLanguage());
+                assertEquals(1.3f, config.fontScale, 0.01f);
+                int night = "yes".equals(arguments.getString("finoraExpectedNightMode"))
+                        ? android.content.res.Configuration.UI_MODE_NIGHT_YES
+                        : android.content.res.Configuration.UI_MODE_NIGHT_NO;
+                assertEquals(night, config.uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK);
+                var note = (TextView) view;
+                var layout = note.getLayout();
+                assertNotNull(layout);
+                assertTrue(layout.getHeight() <= note.getHeight()
+                        - note.getCompoundPaddingTop() - note.getCompoundPaddingBottom() + 1);
+                assertEquals(note.length(), layout.getLineEnd(layout.getLineCount() - 1));
+                for (int line = 0; line < layout.getLineCount(); line++) {
+                    assertEquals(0, layout.getEllipsisCount(line));
+                    assertTrue(layout.getLineMax(line) <= layout.getWidth() + 1f);
+                }
+            });
+        }
+    }
+
     @Test public void editProfileFitsInBothLanguages() {
         var arguments = InstrumentationRegistry.getArguments();
         org.junit.Assume.assumeTrue("Explicit isolated Edit Profile layout check only",
