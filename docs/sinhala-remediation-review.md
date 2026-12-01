@@ -38,7 +38,7 @@ Confirm the batch and revision or provide replacement Sinhala wording by key. Pr
 | [B28](#b28) | Other changed or added Android resources | 24 |
 | [B29](#b29) | Other changed or added Android resources | 24 |
 
-T58 has nine current pending keys from its 13-key handoff. The current resources no longer contain `dashboard_monthly_balance`, `login_sign_in_options`, `transaction_card_credit` or `transaction_card_debit`.
+T58 has nine current pending keys from its 13-key handoff. The pinned nine include the language-neutral `transaction_card_details` format. The current resources no longer contain `dashboard_monthly_balance`, `login_sign_in_options`, `transaction_card_credit` or `transaction_card_debit`.
 
 T78 added no wording. B01 covers the T78.1 SMS wording. B03 presents the existing Score Details label reused by T78.3. T78.2 added no app text.
 
@@ -873,7 +873,7 @@ Review rendered subject and body separately from Android strings. {code} is a pl
 
 Sahan approved only the exact replacements submitted against `8d8085a`. The original table above remains the pinned review inventory. Prior approvals keep their original scope. Unchanged rows receive no additional approval.
 
-Applied Android replacements: **70**. Deferred Android proposals: **50**. Android pairs remaining pending: **511** (including the deferred proposals).
+Applied Android replacements: **70**. Verified against `2061286`: **511** pending Android pairs, comprising **461** other pending pairs, **45** planning proposals and **5** context-dependent proposals. The pinned B01–B29 inventory plus the applied table identifies the unchanged pending rows. The table below shows contemporary values for all deferred proposals. Structural validation found **911/911** EN/SI pairs with no missing keys, placeholder differences or plural-quantity drift. Both quantities of the two approved plurals retain the exact approved wording. Nine pending values contain only formatting or punctuation and remain in the count. This check and the targeted editorial review grant no linguistic approval.
 
 Verification passed for 911 paired resources with zero placeholder or plural mismatches. All 210 Android JVM tests passed, both V1 debug APKs built, and lint reported zero errors and four existing warnings. Targeted Android 17 checks at 130% text passed for bilingual registration, SMS input and Score Details across light and dark themes, plus the Advice locale-switch journey. The broader light-theme walkthrough left two open items: the Sinhala Create Staff label exceeded its available height, and the Sinhala USER walkthrough did not reach CSV Import. Spoken TalkBack and independent acceptance remain separate.
 
@@ -950,60 +950,64 @@ Verification passed for 911 paired resources with zero placeholder or plural mis
 | staff_waiting_section | භාර ගැනීමට ඇති ඉල්ලීම් (%1$d) |
 | support_reload | පිළිතුරු තිබේදැයි පරීක්ෂා කරන්න |
 
-| Deferred key | Exact proposed Sinhala | Reason |
-|---|---|---|
-| bill_due_day_hint | තෝරාගත් දිනය එම මාසයේ නොමැති නම්, බිල්පත මාසයේ අවසන් දිනයේ ගෙවිය යුතුය. | Planning owner approval pending. |
-| bill_overdue | ගෙවීම ප්‍රමාද වී ඇත | Planning owner approval pending. |
-| bill_remove_message | මෙම බිල්පත ඉවත් කරන්නද? පෙර බිල්පත් ගෙවූ බවට ඇති සලකුණු ද ඉවත් වේ. ඔබේ ගනුදෙනු වෙනස් නොවේ. | Planning owner approval pending. |
-| budget_left | රු. %2$s න් රු. %1$s වැය කර ඇත · රු. %3$s ඉතිරියි | Planning owner approval pending. |
-| budget_over_by | රු. %2$s න් රු. %1$s වැය කර ඇත · රු. %3$s කින් සීමාව ඉක්මවා ඇත | Planning owner approval pending. |
-| goal_cancel_message | මෙම ඉලක්කය අවලංගු කරන්නද? ඉතිරි කළ මුදල් පිළිබඳ සටහන් රැකෙන අතර ඔබට පසුව ඉලක්කය නැවත ආරම්භ කළ හැක. | Planning owner approval pending. |
-| goal_date_passed | මෙම ඉලක්කය සපුරා ගැනීමට නියමිත දිනය පසු වී ඇත. පළමුව ඉලක්කය සංස්කරණය කර නව දිනයක් තෝරන්න හෝ නියමිත දිනය ඉවත් කරන්න. | Planning owner approval pending. |
-| goal_delete_message | මෙම ඉලක්කය සහ ඒ සඳහා ඉතිරි කළ මුදල් පිළිබඳ සියලු සටහන් මකන්නද? ඔබේ ගනුදෙනු වෙනස් නොවේ. | Planning owner approval pending. |
-| planning_allowance | දින %2$d සඳහා දිනකට වැය කළ හැකි මුදල: රු. %1$s | Planning owner approval pending. |
-| planning_arrears_help | පැරණි හෝ සටහන් නොකළ බිල්පත්. එවැනි බිල්පත් නැත්නම් 0.00 ඇතුළත් කරන්න. | Planning owner approval pending. |
-| planning_bills_changed | සටහන් කළ බිල්පත් වෙනස් වී ඇත. අලුත් මුදල පරීක්ෂා කර තහවුරු කරන්න. | Planning owner approval pending. |
-| planning_bills_confirmed | සටහන් කළ බිල්පත් තහවුරු කර ඇත | Planning owner approval pending. |
-| planning_bills_detail | නොගෙවූ බිල්පත් %1$d · %2$s | Planning owner approval pending. |
-| planning_bills_title | සටහන් කළ නොගෙවූ බිල්පත් | Planning owner approval pending. |
-| planning_can_spend | ඔබට ආසන්න වශයෙන් වැය කළ හැකි මුදල | Planning owner approval pending. |
-| planning_completed | මෙම ඉලක්කයට අවශ්‍ය මුදල දැනටමත් ඉතිරි කර ඇත. | Planning owner approval pending. |
-| planning_confirm_bills | සටහන් කළ බිල්පත් තහවුරු කරන්න | Planning owner approval pending. |
-| planning_confirm_message | සටහන් කළ නොගෙවූ බිල්පත්වල මුළු මුදල රු. %1$s බව තහවුරු කරන්න. පැරණි හෝ සටහන් නොකළ නොගෙවූ බිල්පත් වෙනම ඇතුළත් කරන්න. | Planning owner approval pending. |
-| planning_confirm_needed | පහත දැක්වෙන සටහන් කළ නොගෙවූ බිල්පත් පරීක්ෂා කර තහවුරු කරන්න. | Planning owner approval pending. |
-| planning_cuts_help | වියදම අඩු කළ හැක්කේ පසුගිය මාසයේ එම කාණ්ඩය සඳහා සටහන් කළ වියදම දක්වා පමණි. | Planning owner approval pending. |
-| planning_date_inferred | අවසන් වරට සටහන් කළ ආදායම අනුව ඇස්තමේන්තු කළ ආදායම් දිනය: %1$s | Planning owner approval pending. |
-| planning_estimate_only | ඇස්තමේන්තුවක් පමණි. කිසිවක් සුරැකෙන්නේ නැත. කාණ්ඩ අනුව වියදම් සඳහා %1$s හි දත්ත භාවිත වේ. | Planning owner approval pending. |
-| planning_finish | ඉලක්කය සපුරා ගැනීමට ඇස්තමේන්තු කළ දිනය: %1$s (මාස %2$d) | Planning owner approval pending. |
-| planning_finish_label | ඉලක්කය සපුරා ගැනීමට ඇස්තමේන්තු කළ දිනය | Planning owner approval pending. |
-| planning_guide_assumptions | වැය කළ හැකි මුදල ඔබේම ඇස්තමේන්තුවකි. තවමත් අඩු කළ යුතු ඉතිරි කිරීම් සහ පැරණි හෝ සටහන් නොකළ බිල්පත් පමණක් ඇතුළත් කරන්න. ගෙවූ බවට ඇති සලකුණු බැංකුවෙන් ලැබුණු තහවුරු කිරීමක් නොවේ. දැනට ගෙවීම ප්‍රමාද වූ බිල්පත් සහ ඊළඟ ආදායම් දිනය දක්වා ගෙවිය යුතු බිල්පත් මෙම ගණනයට ඇතුළත් වේ. අද දිනය ගණනයට ඇතුළත් වන අතර ආදායම ලැබෙන දිනය ඇතුළත් නොවේ. දෛනික මුදල පහළට වට කර ශත දක්වා ගණනය කරයි. ඇස්තමේන්තු කළ ආදායම් දිනය සහතික නොවේ. | Planning owner approval pending. |
-| planning_income_today | ආදායම අද ලැබීමට නියමිතය. දිනකට වැය කළ හැකි මුදල ගණනය කළ නොහැක. | Planning owner approval pending. |
-| planning_invalid_cut | අඩු කරන මුදල 0ට වැඩි විය යුතුය. එක් කාණ්ඩයක් එක් වරක් පමණක් තෝරන්න. | Planning owner approval pending. |
-| planning_line_tracked | සටහන් කළ නොගෙවූ බිල්පත් (%1$d) | Planning owner approval pending. |
-| planning_missing_arrears | වෙනත් නොගෙවූ බිල්පත් ඇතුළත් කරන්න. එවැනි බිල්පත් නැත්නම් 0.00 ඇතුළත් කරන්න. | Planning owner approval pending. |
-| planning_missing_savings | ඉතිරි කිරීමට සැලසුම් කළ මුදල ඇතුළත් කරන්න. එවැනි මුදලක් නැත්නම් 0.00 ඇතුළත් කරන්න. | Planning owner approval pending. |
-| planning_overcommitted | ගෙවීමට සහ ඉතිරි කිරීමට සැලසුම් කළ මුදල් එකතුව, ලබා ගත හැකි මුදල ඉක්මවයි. | Planning owner approval pending. |
-| planning_savings | ඉතිරි කිරීමට සැලසුම් කළ මුදල | Planning owner approval pending. |
-| planning_tracked | සටහන් කළ නොගෙවූ බිල්පත්: රු. %1$s (%2$d) | Planning owner approval pending. |
-| planning_zero | වියදම් කිරීමට මුදලක් ඉතිරි වී නැත. | Planning owner approval pending. |
-| planning_simulation_intro | දැනට මාසිකව ඉතිරි කරන මූලික මුදල පළමුව ඇතුළත් කරන්න. ධන හෝ ඍණ වෙනසට පහත සඳහන් කාණ්ඩවල වියදම් අඩු කිරීම් ඇතුළත් නොකරන්න. ඇස්තමේන්තුවේ පළමු ඉතිරි කිරීම ඊළඟ මාසය අවසානයේ සිදු වන බව සලකයි. මෙම ඇස්තමේන්තුවෙන් කිසිවක් සුරැකෙන්නේ නැති අතර දිනයක් සහතික නොවේ. | Planning owner approval pending. |
-| bill_mark_paid | ගෙවූ ලෙස සලකුණු කරන්න | Planning owner approval pending. |
-| bill_paid_count | %2$d න් %1$dක් ගෙවා ඇත · %3$s | Planning owner approval pending. |
-| budget_left_percent | %1$s ඉතිරියි · %2$s වැය කර ඇත | Planning owner approval pending. |
-| budget_summary_used | %2$s න් %1$s වැය කර ඇත | Planning owner approval pending. |
-| category_need_or_want | අත්‍යවශ්‍ය වියදමක් ද, අමතර වියදමක් ද? | Needs/Wants terminology needs agreement across the existing picker and its labels. |
-| category_need_help | අත්‍යවශ්‍ය වියදම් යනු කුලිය සහ ආහාර වැනි අත්‍යවශ්‍ය දේ සඳහා වන වියදම්ය. අමතර වියදම් යනු අත්‍යවශ්‍ය නොවන දේ සඳහා වන වියදම්ය. විශ්ලේෂණ සහ උපදෙස් මගින් මේ දෙක සසඳයි. | Needs/Wants terminology needs agreement across the existing picker and its labels. |
-| goal_deadline | අවසන් දිනය | Planning owner approval pending. |
-| goal_deadline_date | නියමිත දිනයක් වන විට | Planning owner approval pending. |
-| goal_no_deadline | අවසන් දිනයක් නැත | Planning owner approval pending. |
-| goal_no_deadline_short | අවසන් දිනයක් නැත | Planning owner approval pending. |
-| goal_meta_kept | %1$s · ඉතිරි කළ මුදල්වල සටහන් රැකී ඇත | Planning owner approval pending. |
-| history_net | ශුද්ධ ශේෂය | Net is income minus expense. The proposed balance wording implies an account balance. |
-| plan_budgets_text | එක් එක් කාණ්ඩය සඳහා මාසික සීමා | Planning owner approval pending. |
-| register_consent_ai | AI භාවිත කරන්නේ මුළු අගයන් පමණි | Current provider scope includes category labels alongside aggregate figures. Align the consent chip with the privacy owner. |
-| score_fact_emergency | හදිසි අවස්ථා සඳහා සඳහන් කළ මුදල %1$s · අත්‍යවශ්‍ය වියදම් %2$s | The proposed wording omits the declared reserve distinction. Confirm wording with the Score owner. |
+### Current approval batch for deferred proposals
 
-### Category seed proposals (owner approval pending)
+| Deferred key | Current English | Current Sinhala | Proposed Sinhala | Owner and review context |
+|---|---|---|---|---|
+| bill_due_day_hint | If the month is shorter, the bill is due on its last day. | මාසය කෙටි නම්, බිල්පත ගෙවිය යුත්තේ එහි අවසන් දිනයේය. | තෝරාගත් දිනය එම මාසයේ නොමැති නම්, බිල්පත මාසයේ අවසන් දිනයේ ගෙවිය යුතුය. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| bill_overdue | Overdue | කල් ඉකුත් වී ඇත | ගෙවීම ප්‍රමාද වී ඇත | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| bill_remove_message | Remove this bill? Past paid marks are removed too. Your transactions are not changed. | මෙම බිල්පත ඉවත් කරන්නද? පෙර ගෙවීම් සලකුණු ද ඉවත් වේ. ඔබේ ගනුදෙනු වෙනස් නොවේ. | මෙම බිල්පත ඉවත් කරන්නද? පෙර බිල්පත් ගෙවූ බවට ඇති සලකුණු ද ඉවත් වේ. ඔබේ ගනුදෙනු වෙනස් නොවේ. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| budget_left | Used LKR %1$s of LKR %2$s · LKR %3$s left | රු. %2$s න් රු. %1$s භාවිත කළා · රු. %3$s ඉතිරියි | රු. %2$s න් රු. %1$s වැය කර ඇත · රු. %3$s ඉතිරියි | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| budget_over_by | Used LKR %1$s of LKR %2$s · over by LKR %3$s | රු. %2$s න් රු. %1$s භාවිත කළා · රු. %3$s කින් ඉක්මවා ඇත | රු. %2$s න් රු. %1$s වැය කර ඇත · රු. %3$s කින් සීමාව ඉක්මවා ඇත | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| goal_cancel_message | Cancel this goal? Its saved amounts are kept and you can resume it later. | මෙම ඉලක්කය අවලංගු කරන්නද? ඉතිරි කළ මුදල් තබා ගන්නා අතර පසුව නැවත ආරම්භ කළ හැක. | මෙම ඉලක්කය අවලංගු කරන්නද? ඉතිරි කළ මුදල් පිළිබඳ සටහන් රැකෙන අතර ඔබට පසුව ඉලක්කය නැවත ආරම්භ කළ හැක. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| goal_date_passed | The target date of this goal has passed. Edit the goal to choose a new date or clear it first. | මෙම ඉලක්කයේ ඉලක්ක දිනය පසු වී ඇත. පළමුව ඉලක්කය සංස්කරණය කර නව දිනයක් තෝරන්න හෝ එය ඉවත් කරන්න. | මෙම ඉලක්කය සපුරා ගැනීමට නියමිත දිනය පසු වී ඇත. පළමුව ඉලක්කය සංස්කරණය කර නව දිනයක් තෝරන්න හෝ නියමිත දිනය ඉවත් කරන්න. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| goal_delete_message | Delete this goal and everything saved toward it? Your transactions are not changed. | මෙම ඉලක්කය සහ ඒ සඳහා ඉතිරි කළ සියල්ල මකන්නද? ඔබේ ගනුදෙනු වෙනස් නොවේ. | මෙම ඉලක්කය සහ ඒ සඳහා ඉතිරි කළ මුදල් පිළිබඳ සියලු සටහන් මකන්නද? ඔබේ ගනුදෙනු වෙනස් නොවේ. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_allowance | Daily allowance: LKR %1$s for %2$d days | දෛනික දීමනාව: දින %2$d සඳහා දිනකට රු. %1$s | දින %2$d සඳහා දිනකට වැය කළ හැකි මුදල: රු. %1$s | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_arrears_help | Older or untracked bills. Enter 0.00 if none. | පැරණි හෝ ලියා නොමැති බිල්. නැත්නම් 0.00 යොදන්න. | පැරණි හෝ සටහන් නොකළ බිල්පත්. එවැනි බිල්පත් නැත්නම් 0.00 ඇතුළත් කරන්න. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_bills_changed | Tracked bills changed. Check and confirm the new amount. | ලියා ඇති බිල් වෙනස් වී ඇත. අලුත් මුදල පරීක්ෂා කර තහවුරු කරන්න. | සටහන් කළ බිල්පත් වෙනස් වී ඇත. අලුත් මුදල පරීක්ෂා කර තහවුරු කරන්න. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_bills_confirmed | Tracked bills confirmed | ලියා ඇති බිල් තහවුරු කළා | සටහන් කළ බිල්පත් තහවුරු කර ඇත | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_bills_detail | one: %1$d unpaid bill · %2$s · other: %1$d unpaid bills · %2$s | one: නොගෙවූ බිල් %1$d · %2$s · other: නොගෙවූ බිල් %1$d · %2$s | නොගෙවූ බිල්පත් %1$d · %2$s | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_bills_title | Tracked unpaid bills | ලියා ඇති නොගෙවූ බිල් | සටහන් කළ නොගෙවූ බිල්පත් | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_can_spend | You can spend about | ඔබට වැය කළ හැක්කේ ආසන්න වශයෙන් | ඔබට ආසන්න වශයෙන් වැය කළ හැකි මුදල | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_completed | This goal is already funded. | මෙම ඉලක්කය සඳහා මුදල් දැනටමත් සපයා ඇත. | මෙම ඉලක්කයට අවශ්‍ය මුදල දැනටමත් ඉතිරි කර ඇත. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_confirm_bills | Confirm tracked bills | ලියා ඇති බිල් තහවුරු කරන්න | සටහන් කළ බිල්පත් තහවුරු කරන්න | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_confirm_message | Confirm LKR %1$s in tracked unpaid bills. Include any older or untracked unpaid bills separately. | ලියා ඇති නොගෙවූ බිල් සඳහා රු. %1$s තහවුරු කරන්න. පැරණි හෝ ලියා නොමැති බිල් වෙනම ඇතුළත් කරන්න. | සටහන් කළ නොගෙවූ බිල්පත්වල මුළු මුදල රු. %1$s බව තහවුරු කරන්න. පැරණි හෝ සටහන් නොකළ නොගෙවූ බිල්පත් වෙනම ඇතුළත් කරන්න. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_confirm_needed | Check your tracked unpaid bills below, then confirm them. | පහත ලියා ඇති නොගෙවූ බිල් පරීක්ෂා කර තහවුරු කරන්න. | පහත දැක්වෙන සටහන් කළ නොගෙවූ බිල්පත් පරීක්ෂා කර තහවුරු කරන්න. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_cuts_help | A cut can be at most what you recorded in that category last month. | අඩු කිරීමක් පසුගිය මාසයේ එම කාණ්ඩයේ සටහන් කළ වියදමට වඩා වැඩි විය නොහැක. | වියදම අඩු කළ හැක්කේ පසුගිය මාසයේ එම කාණ්ඩය සඳහා සටහන් කළ වියදම දක්වා පමණි. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_date_inferred | Estimated income date from the last recorded income: %1$s | අවසන් වරට සටහන් කළ ආදායම අනුව ඇස්තමේන්තු කළ දිනය: %1$s | අවසන් වරට සටහන් කළ ආදායම අනුව ඇස්තමේන්තු කළ ආදායම් දිනය: %1$s | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_estimate_only | Estimate only. Nothing is saved. Category spending from %1$s. | ඇස්තමේන්තුවක් පමණි. කිසිවක් සුරකින්නේ නැත. කාණ්ඩ වියදම් %1$s අනුව. | ඇස්තමේන්තුවක් පමණි. කිසිවක් සුරැකෙන්නේ නැත. කාණ්ඩ අනුව වියදම් සඳහා %1$s හි දත්ත භාවිත වේ. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_finish | Estimated finish: %1$s (%2$d months) | ඇස්තමේන්තු කළ අවසානය: %1$s (මාස %2$d) | ඉලක්කය සපුරා ගැනීමට ඇස්තමේන්තු කළ දිනය: %1$s (මාස %2$d) | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_finish_label | Estimated finish | ඇස්තමේන්තු කළ අවසානය | ඉලක්කය සපුරා ගැනීමට ඇස්තමේන්තු කළ දිනය | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_guide_assumptions | Available funds are your own estimate. Enter only savings and older or untracked bills that are still to be deducted. Paid markers are not bank confirmation. This guide includes current overdue bills and bills due through the next income date. It counts today and excludes income day. The daily amount rounds down to cents. The estimated income date is not guaranteed. | වැය කළ හැකි මුදල ඔබේ ඇස්තමේන්තුවයි. තවමත් අඩු කළ යුතු ඉතිරි කිරීම් සහ පැරණි හෝ ලියා නොමැති බිල් පමණක් ඇතුළත් කරන්න. ගෙවූ බවට ලකුණු බැංකු තහවුරු නොවේ. වත්මන් හිඟ බිල් සහ ඊළඟ ආදායම් දිනය දක්වා ගෙවිය යුතු බිල් ගණනයට ඇතුළත් වේ. අද ඇතුළත් වන අතර ආදායම් දිනය ඇතුළත් නොවේ. දෛනික මුදල ශතයට පහළට වට කරයි. ඇස්තමේන්තු කළ ආදායම් දිනය සහතික නොවේ. | වැය කළ හැකි මුදල ඔබේම ඇස්තමේන්තුවකි. තවමත් අඩු කළ යුතු ඉතිරි කිරීම් සහ පැරණි හෝ සටහන් නොකළ බිල්පත් පමණක් ඇතුළත් කරන්න. ගෙවූ බවට ඇති සලකුණු බැංකුවෙන් ලැබුණු තහවුරු කිරීමක් නොවේ. දැනට ගෙවීම ප්‍රමාද වූ බිල්පත් සහ ඊළඟ ආදායම් දිනය දක්වා ගෙවිය යුතු බිල්පත් මෙම ගණනයට ඇතුළත් වේ. අද දිනය ගණනයට ඇතුළත් වන අතර ආදායම ලැබෙන දිනය ඇතුළත් නොවේ. දෛනික මුදල පහළට වට කර ශත දක්වා ගණනය කරයි. ඇස්තමේන්තු කළ ආදායම් දිනය සහතික නොවේ. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_income_today | Income is due today. A daily allowance is unavailable. | ආදායම අද ලැබීමට නියමිතය. දෛනික දීමනාව ගණනය කළ නොහැක. | ආදායම අද ලැබීමට නියමිතය. දිනකට වැය කළ හැකි මුදල ගණනය කළ නොහැක. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_invalid_cut | Use a positive reduction and select each category only once. | ධන අඩු කිරීමක් යොදා එක් කාණ්ඩයක් එක් වරක් පමණක් තෝරන්න. | අඩු කරන මුදල 0ට වැඩි විය යුතුය. එක් කාණ්ඩයක් එක් වරක් පමණක් තෝරන්න. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_line_tracked | Tracked unpaid bills (%1$d) | ලියා ඇති නොගෙවූ බිල් (%1$d) | සටහන් කළ නොගෙවූ බිල්පත් (%1$d) | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_missing_arrears | Enter other unpaid bills, or 0.00 if none. | වෙනත් නොගෙවූ බිල් ඇතුළත් කරන්න, නැත්නම් 0.00. | වෙනත් නොගෙවූ බිල්පත් ඇතුළත් කරන්න. එවැනි බිල්පත් නැත්නම් 0.00 ඇතුළත් කරන්න. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_missing_savings | Enter planned savings, or 0.00 if none. | සැලසුම් කළ ඉතිරිය ඇතුළත් කරන්න, නැත්නම් 0.00. | ඉතිරි කිරීමට සැලසුම් කළ මුදල ඇතුළත් කරන්න. එවැනි මුදලක් නැත්නම් 0.00 ඇතුළත් කරන්න. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_overcommitted | Planned commitments exceed available funds. | සැලසුම් කළ බැඳීම් ලබා ගත හැකි මුදල ඉක්මවයි. | ගෙවීමට සහ ඉතිරි කිරීමට සැලසුම් කළ මුදල් එකතුව, ලබා ගත හැකි මුදල ඉක්මවයි. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_savings | Planned savings | සැලසුම් කළ ඉතිරිය | ඉතිරි කිරීමට සැලසුම් කළ මුදල | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_tracked | Tracked unpaid bills: LKR %1$s (%2$d) | ලියා ඇති නොගෙවූ බිල්: රු. %1$s (%2$d) | සටහන් කළ නොගෙවූ බිල්පත්: රු. %1$s (%2$d) | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_zero | No spendable allowance remains. | වැය කළ හැකි දීමනාවක් ඉතිරි වී නැත. | වියදම් කිරීමට මුදලක් ඉතිරි වී නැත. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| planning_simulation_intro | Enter the monthly savings baseline first. The signed adjustment excludes any category cuts below. The first hypothetical contribution is at the end of next month. This estimate does not save anything or guarantee a date. | මාසික ඉතිරි කිරීමේ මූලික මුදල මුලින් ඇතුළත් කරන්න. ධන හෝ ඍණ වෙනසට පහත කාණ්ඩ අඩු කිරීම් ඇතුළත් නොකරන්න. උපකල්පිත පළමු දායකත්වය ඊළඟ මාසය අවසානයේය. මෙම ඇස්තමේන්තුව දත්ත සුරකින්නේ හෝ දිනයක් සහතික කරන්නේ නැත. | දැනට මාසිකව ඉතිරි කරන මූලික මුදල පළමුව ඇතුළත් කරන්න. ධන හෝ ඍණ වෙනසට පහත සඳහන් කාණ්ඩවල වියදම් අඩු කිරීම් ඇතුළත් නොකරන්න. ඇස්තමේන්තුවේ පළමු ඉතිරි කිරීම ඊළඟ මාසය අවසානයේ සිදු වන බව සලකයි. මෙම ඇස්තමේන්තුවෙන් කිසිවක් සුරැකෙන්නේ නැති අතර දිනයක් සහතික නොවේ. | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| bill_mark_paid | Mark paid | ගෙව්වා | ගෙවූ ලෙස සලකුණු කරන්න | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| bill_paid_count | Paid %1$d of %2$d · %3$s | %2$d න් %1$d ක් ගෙවා ඇත · %3$s | %2$d න් %1$dක් ගෙවා ඇත · %3$s | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| budget_left_percent | %1$s left · %2$s used | %1$s ඉතිරියි · %2$s භාවිත කළා | %1$s ඉතිරියි · %2$s වැය කර ඇත | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| budget_summary_used | Used %1$s of %2$s | %2$s න් %1$s භාවිත කළා | %2$s න් %1$s වැය කර ඇත | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| category_need_or_want | Need or want | අවශ්‍යතාවද අභිලාෂයද | අත්‍යවශ්‍ය වියදමක් ද, අත්‍යවශ්‍ය නොවන වියදමක් ද? | Sevindu (T09/T44) and Sahan. Match the Help copy and review the two existing picker labels together. Preserve NEED/WANT codes. |
+| category_need_help | Needs are essentials such as rent and food; wants are extras. Insights and advice compare the two. | අවශ්‍යතා යනු කුලිය සහ ආහාර වැනි අත්‍යවශ්‍ය දේවල්ය; අභිලාෂ යනු අමතර දේවල්ය. අවබෝධ සහ උපදෙස් මේ දෙක සසඳයි. | අත්‍යවශ්‍ය වියදම් යනු කුලිය සහ ආහාර වැනි අත්‍යවශ්‍ය දේ සඳහා වන වියදම්ය. අත්‍යවශ්‍ය නොවන වියදම් යනු අමතර දේ සඳහා වන වියදම්ය. විශ්ලේෂණ සහ උපදෙස් මගින් මේ වියදම් වර්ග දෙක සසඳයි. | Sevindu (T09/T44) and Sahan. Category form explanatory text; preserve the link to Insights and Advice. |
+| goal_deadline | Deadline | කාල සීමාව | අවසන් දිනය | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| goal_deadline_date | By a date | දිනයකට | නියමිත දිනයක් වන විට | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| goal_no_deadline | No deadline | කාල සීමාවක් නැත | අවසන් දිනයක් නැත | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| goal_no_deadline_short | no deadline | කාල සීමාවක් නැත | අවසන් දිනයක් නැත | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| goal_meta_kept | %1$s · saved amounts kept | %1$s · ඉතිරි කළ මුදල් තබා ඇත | %1$s · ඉතිරි කළ මුදල්වල සටහන් රැකී ඇත | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| history_net | Net | ශුද්ධ | ආදායම හා වියදම අතර වෙනස | Sevindu (T33) and Sahan. History month card displays net cash flow rather than an account balance. |
+| plan_budgets_text | Monthly limits for each category | එක් එක් වර්ගයට මාසික සීමා | එක් එක් කාණ්ඩය සඳහා මාසික සීමා | Sevindu (planning) and Sahan. Confirm screen-specific meaning and the exact wording before applying. |
+| register_consent_ai | AI sees totals only | AI දකින්නේ එකතු පමණි | AI සේවාවට යැවෙන්නේ සමස්ත මුදල් එකතුව සහ කාණ්ඩවල නම් පමණි | Sevindu (T07/D12) and Thilina (AI), then Sahan. The current English badge has the same factual issue. Proposed English: AI receives only aggregate totals and category names. Decide whether correcting the consent badge requires a version change under D12. No resource change yet. |
+| score_fact_emergency | Declared reserve %1$s · essentials %2$s | සඳහන් කළ හදිසි මුදල %1$s · අත්‍යවශ්‍ය වියදම් %2$s | හදිසි අවස්ථා සඳහා වෙන් කළ බව ඔබ සඳහන් කළ මුදල %1$s · අත්‍යවශ්‍ය වියදම් %2$s | Thilina (T23) and Sahan. Insights score explanation; user-declared reserve and recorded essential spending. Arguments already include currency formatting. |
+
+### Category seed proposals (Sevindu and native-speaker review pending)
+
+Use the current seed values in the category table above. Review these three exact candidates together. Any rollout needs an approved forward-only strategy that preserves IDs, semantic codes and administrator edits.
 
 ```text
 Rent = කුලිය
@@ -1011,7 +1015,9 @@ Utilities = විදුලි, ජල සහ අනෙකුත් සේවා
 Shopping = මිලදී ගැනීම්
 ```
 
-### Server email proposals (owner approval pending)
+### Server email proposals (Sevindu and native-speaker review pending)
+
+Use the current six subject/body pairs in the email table above. The candidates below preserve the 15-minute expiry and code placeholder. The unchanged subject lines remain in the review inventory. Review deployment and disposable mailbox delivery independently.
 
 New address verification subject:
 
