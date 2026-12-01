@@ -53,3 +53,5 @@ No Sinhala or Tamil transaction patterns are verified by this outline. Record co
 `Dear Sir/Madam, Your A/C XX1234 has been debited by Rs. 7472.00 (Just Pay Transaction @17:28 25/11/2026).Thank You.`
 
 Expected expense of LKR 7472.00 on 2026-11-25. The grammar validates 17:28 and passes only the calendar date to confirmation. It requires the complete greeting, masked account shape, direction, amount, timestamp and closing punctuation. Account selection and explicit save confirmation remain required. Channel wording supplies no merchant or verified bank identity. The malformed-NSB regression keeps the bundled validation failure intact.
+
+The masked-account follow-up extends this approved greeting structure to cases such as `123-4567****89`. Matching remains bounded. It requires masking characters and a two- to four-digit suffix, with optional alphanumeric prefix segments and single spaces or hyphens. Unmasked, malformed and oversized identifiers fall back to review. The account token is validated locally and excluded from the parsed result. Other grammars keep their existing account constraints.

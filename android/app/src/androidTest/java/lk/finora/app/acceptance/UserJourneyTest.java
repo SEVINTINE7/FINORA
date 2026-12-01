@@ -2356,10 +2356,27 @@ public class UserJourneyTest {
                 + ". Fee Rs. 25.00. Available balance Rs. 40,000.00.", "12500.50", "12,500.50", false, day);
     }
 
+    @Test public void greetingPasteRecognizesBothExactMaskedAccountFixtures() {
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            tab(R.string.records_tab);
+            openImport(R.string.sms_access_title);
+            clickId(R.id.sms_paste_entry_action);
+            awaitActivity(lk.finora.app.ui.sms.PasteSmsActivity.class);
+            for (String mask : new String[]{"XX1234", "123-4567****89"}) {
+                enter(R.id.sms_paste_input, "Dear Sir/Madam, Your A/C " + mask + " has been debited by Rs. 7472.00"
+                        + " (Just Pay Transaction @17:28 25/11/2026).Thank You.");
+                clickId(R.id.sms_analyze_action);
+                await(By.desc(app.getString(R.string.sms_extracted_record, "7472.00", "2026-11-25",
+                        app.getString(R.string.sms_direction_debit))));
+            }
+        }
+    }
+
     @Test public void greetingDebitPreservesDateAndKeepsMessageDetailsLocal() throws Exception {
         var day = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Colombo")).minusDays(1);
         var date = day.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu", java.util.Locale.ROOT));
-        String message = "Dear Sir/Madam, Your A/C XX1234 has been debited by Rs. 7472.00"
+        String message = "Dear Sir/Madam, Your A/C 123-4567****89 has been debited by Rs. 7472.00"
                 + " (Just Pay Transaction @17:28 " + date + ").Thank You.";
         var submissions = new AtomicInteger();
         try (var transport = new PlanningTransportFixture(sessions, chain -> {
@@ -2369,7 +2386,8 @@ public class UserJourneyTest {
                 request.body().writeTo(buffer);
                 String payload = buffer.readUtf8();
                 assertFalse(payload.contains("Dear Sir/Madam"));
-                assertFalse(payload.contains("XX1234"));
+                assertFalse(payload.contains("123-4567"));
+                assertFalse(payload.contains("****89"));
                 assertFalse(payload.contains("Just Pay"));
                 assertFalse(payload.contains("17:28"));
                 submissions.incrementAndGet();

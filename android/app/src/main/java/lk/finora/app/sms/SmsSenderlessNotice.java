@@ -34,8 +34,11 @@ public final class SmsSenderlessNotice {
             .withResolverStyle(ResolverStyle.STRICT);
     private static final DateTimeFormatter DAY_FIRST = DateTimeFormatter.ofPattern("dd/MM/uuuu")
             .withResolverStyle(ResolverStyle.STRICT);
+    private static final Pattern ACCOUNT_SEGMENTS = Pattern.compile("[A-Za-z0-9*]+(?:[ -][A-Za-z0-9*]+)*");
+    private static final Pattern MASKED_ACCOUNT = Pattern.compile("[A-Za-z0-9]{0,22}[Xx*]{2,16}[0-9]{2,4}");
     private static final Pattern GREETING = Pattern.compile(
-            "Dear Sir/Madam,[ \\t]{0,2}Your A/C " + MASK + " has been (debited|credited) by " + AMOUNT
+            "Dear Sir/Madam,[ \\t]{0,2}Your A/C (?<account>[A-Za-z0-9* -]{4,40})"
+                    + " has been (?<direction>debited|credited) by " + AMOUNT
                     + " \\((?<description>[A-Za-z]{1,16}(?: [A-Za-z]{1,16}){0,3}) Transaction[ \\t]{0,2}"
                     + "@[ \\t]{0,2}(?<time>[0-9]{2}:[0-9]{2}) (?<date>[0-9]{2}/[0-9]{2}/[0-9]{4})"
                     + "\\)\\.[ \\t]{0,2}Thank You\\.", Pattern.CASE_INSENSITIVE);
@@ -102,13 +105,16 @@ public final class SmsSenderlessNotice {
         var match = GREETING.matcher(body.strip());
         if (!match.matches() || UNSAFE_DESCRIPTION.matcher(match.group("description")).find()
                 || cancelled.getAsBoolean()) return null;
+        String account = match.group("account");
+        if (!ACCOUNT_SEGMENTS.matcher(account).matches()
+                || !MASKED_ACCOUNT.matcher(account.replace("-", "").replace(" ", "")).matches()) return null;
         var amount = SmsFieldParser.amount(match.group("amount"), NumberStyle.COMMA_GROUPED);
         if (amount == null) return null;
         try {
             LocalTime.parse(match.group("time"), TIME);
             var date = LocalDate.parse(match.group("date"), DAY_FIRST);
             if (date.getYear() < 1000) return null;
-            return new Parsed(amount, date, "credited".equalsIgnoreCase(match.group(1))
+            return new Parsed(amount, date, "credited".equalsIgnoreCase(match.group("direction"))
                     ? Direction.CREDIT : Direction.DEBIT, null);
         } catch (DateTimeException invalid) {
             return null;

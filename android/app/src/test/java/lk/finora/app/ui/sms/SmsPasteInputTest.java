@@ -18,6 +18,25 @@ import lk.finora.app.sms.SmsSenderlessTransfer;
 import lk.finora.app.sms.SmsParseResult.Direction;
 
 public class SmsPasteInputTest {
+    @Test public void greetingNoticesAcceptMaskedPrefixesAndShortSuffixesOnly() throws IOException {
+        try (var bundle = java.nio.file.Files.newInputStream(java.nio.file.Path.of("src/main/assets/sms/bank_formats.json"));
+             var fixtures = getClass().getResourceAsStream("/sms/d81_greeting_notices.txt")) {
+            var parser = SmsTemplateLoader.load(bundle);
+            var input = new String(fixtures.readAllBytes(), StandardCharsets.UTF_8).lines().toList();
+            var date = java.time.LocalDate.of(2026, 11, 25);
+            String debit = input.get(0).replace("XX1234", "123-4567****89");
+            String credit = input.get(1).replace("XX5678", "AB12 34 **** 89");
+            assertEquals(new Parsed(new BigDecimal("7472.00"), date, Direction.DEBIT, null),
+                    SmsPasteInput.analyze(parser, debit, () -> false).result());
+            assertEquals(new Parsed(new BigDecimal("7472.00"), date, Direction.CREDIT, null),
+                    SmsPasteInput.analyze(parser, credit, () -> false).result());
+            for (String account : new String[]{"123-45670089", "123-4567*89", "123--4567****89",
+                    "123-4567****8", "123-4567****89 extra", "1".repeat(40) + "****89"}) {
+                assertEquals(new ManualReview(Reason.INVALID_FIELDS),
+                        SmsPasteInput.parse(parser, input.get(0).replace("XX1234", account), () -> false));
+            }
+        }
+    }
     @Test public void recognizesCompleteGreetingNoticesAfterTheBundledPrefixCollision() throws IOException {
         try (var bundle = java.nio.file.Files.newInputStream(java.nio.file.Path.of("src/main/assets/sms/bank_formats.json"));
              var fixtures = getClass().getResourceAsStream("/sms/d81_greeting_notices.txt")) {
