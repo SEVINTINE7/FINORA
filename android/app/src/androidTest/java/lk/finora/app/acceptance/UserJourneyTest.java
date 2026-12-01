@@ -772,7 +772,7 @@ public class UserJourneyTest {
                 null, language, scale, problems);
 
         tab(R.string.more_tab);
-        checkScreenText(MainActivity.class, language, scale, problems);
+        checkScreenText(MainActivity.class, language, scale, problems, R.id.profile_email);
         checkRoute(R.string.account_list_title, lk.finora.app.ui.accounts.AccountListActivity.class,
                 lk.finora.app.ui.accounts.AccountFormActivity.class, language, scale, problems);
         checkRoute(R.string.category_list_title, lk.finora.app.ui.categories.CategoryListActivity.class,
@@ -789,7 +789,11 @@ public class UserJourneyTest {
             Class<? extends android.app.Activity> form, String language, float scale,
             java.util.List<String> problems) {
         clickText(label);
-        checkScreenText(screen, language, scale, problems);
+        if (screen == lk.finora.app.ui.settings.SettingsActivity.class) {
+            checkScreenText(screen, language, scale, problems, R.id.profile_email);
+        } else {
+            checkScreenText(screen, language, scale, problems);
+        }
         if (form != null) {
             clickId(R.id.records_add);
             checkScreenText(form, language, scale, problems);

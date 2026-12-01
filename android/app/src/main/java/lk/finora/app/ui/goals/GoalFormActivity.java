@@ -36,6 +36,13 @@ public final class GoalFormActivity extends SecureActivity {
         getWindow().setBackgroundDrawableResource(R.color.finora_surface);
         view = ActivityGoalFormBinding.inflate(getLayoutInflater());
         setContentView(view.getRoot());
+        // The toggle group defaults its buttons to a single ellipsized line.
+        view.goalDeadlineNone.setSingleLine(false);
+        view.goalDeadlineNone.setMaxLines(2);
+        view.goalDeadlineNone.setEllipsize(null);
+        view.goalDeadlineDate.setSingleLine(false);
+        view.goalDeadlineDate.setMaxLines(2);
+        view.goalDeadlineDate.setEllipsize(null);
         ViewCompat.setAccessibilityHeading(view.goalFormHeading, true);
         boolean editing = getIntent().getLongExtra(AccountListActivity.ITEM_ID, 0) != 0;
         view.goalFormHeading.setText(editing ? R.string.goal_edit : R.string.goal_add_goal);
