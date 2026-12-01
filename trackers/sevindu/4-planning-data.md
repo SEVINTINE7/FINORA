@@ -52,7 +52,7 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 - [x] T19.1 [API] CRUD `/api/v1/goals` (target > 0, target date in future)
 - [x] T19.2 [API] Contributions add/delete; progress = sum(contributions) / target, capped display at 100%
 - [x] T19.3 [AND·Sahan] Goals list + detail with contributions
-  - MD04 emulator forms verified list/detail refresh, goal lifecycle and contribution changes. T19-specific device acceptance remains open.
+  - MD04 emulator forms verified list/detail refresh, goal lifecycle and contribution changes. D57 authorizes the isolated emulator for the T19.3 device check.
 
 **Done when**
 - [x] Tests: progress after edit/delete of contributions, invalid targets, no double counting
@@ -62,8 +62,7 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 - `api:goal/`: `Goal`, `GoalStatus`, `GoalContribution`, repos, `GoalService`, `GoalController`, `dto/`. No migration (V3 tables).
 - D16: target date future on create and edit; status automatic (DONE when saved ≥ target), user can only cancel via `cancelled: true`; contributions add/delete only. Add/delete contribution returns the updated goal.
 - **For T23/T31/T32:** `GoalService.saved(goal)` (scale 2) and static `GoalService.progressPercent(saved, target)` (rounded down, max 100).
-- Tests: `GoalControllerTest` (9); suite 105/105. `docs/api-contract.md` updated.
-- 2026-11-25 re-verified on MySQL `finora_test` (V22): Budget/Bill/GoalControllerTest 27/27 pass; Android `testV1DebugUnitTest` 146/146. T17.3/T18.4/T19.3 still need the physical-device check.
+- D79 regression from `7bbff0d`: Android 17 EN/SI at 130% passed for CRUD, zero-value validation, explicit retry after an injected GET failure, exact contributions (`48.13 + 72.07 = 120.20`), floor/cap at 40%/100%, reopening after removal, Dashboard agreement, persistence and replacement-user isolation. MySQL Goal/Dashboard 16/16, Android JVM 206/206, both V1 debug APKs built, lint zero errors and four baseline warnings. Production code and acceptance gates were unchanged.
 - 2026-11-25 emulator acceptance (D57), Pixel 10 Pro XL AVD Android 17, `finora_test` V22, synthetic accounts: `UserJourneyTest#planningScreensBudgetsBillsGoals` 1/1 pass twice (EN + SI, rotation, TalkBack labels in tree; add/remove contributions 25%→35%→10%). Sevindu heard TalkBack on Goals list/detail: OK. Opt-in fixture: `stagePlanningTalkBackFixture`.
 
 ---

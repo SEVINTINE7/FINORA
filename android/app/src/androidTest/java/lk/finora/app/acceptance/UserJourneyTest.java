@@ -533,11 +533,7 @@ public class UserJourneyTest {
             await(By.descContains(app.getString(R.string.goal_progress_text, "350.00", "1000.00", "650.00", 35)));
             device.setOrientationNatural();
             awaitActivity(lk.finora.app.ui.goals.GoalDetailActivity.class);
-            String remove = app.getString(R.string.records_remove_named, "");
-            expandActions("LKR 250.00");
-            onView(allOf(withContentDescription(startsWith(remove)),
-                    withContentDescription(containsString("LKR 250.00")))).perform(reveal(), activateControl());
-            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
+            removeGoalContribution("250.00");
             await(By.descContains(app.getString(R.string.goal_progress_text, "100.00", "1000.00", "900.00", 10)));
             pressBack();
             awaitActivity(lk.finora.app.ui.goals.GoalListActivity.class);
@@ -1382,6 +1378,118 @@ public class UserJourneyTest {
         clickId(R.id.register_over18);
         onView(withId(R.id.register_submit)).check(matches(not(isEnabled())));
         clickId(R.id.register_consent);
+    }
+
+    @Test public void savingsGoalProgressSurvivesRetryAndLoginReplacement() throws Exception {
+        var list = lk.finora.app.ui.goals.GoalListActivity.class;
+        var detail = lk.finora.app.ui.goals.GoalDetailActivity.class;
+        var form = lk.finora.app.ui.goals.GoalFormActivity.class;
+        String language = InstrumentationRegistry.getArguments().getString("finoraSmsLanguage", "EN")
+                .toLowerCase(java.util.Locale.ROOT);
+        String owner = UUID.randomUUID().toString().replace("-", "");
+        String name = "Synthetic reserve goal";
+        try (var login = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(owner);
+            var reads = new AtomicInteger();
+            try (var transport = new PlanningTransportFixture(sessions, chain -> {
+                var request = chain.request();
+                if ("GET".equals(request.method()) && "/api/v1/goals".equals(request.url().encodedPath())
+                        && reads.incrementAndGet() == 1) {
+                    throw new IOException("Synthetic goal connection failure");
+                }
+                return chain.proceed(request);
+            })) {
+                openGoalList();
+                awaitButton(R.string.records_retry);
+                clickId(R.id.records_retry);
+                awaitText(app.getString(R.string.records_empty));
+                assertEquals(2, reads.get());
+                pressBack();
+                awaitActivity(MainActivity.class);
+            }
+            openGoalList();
+            clickId(R.id.records_add);
+            awaitActivity(form);
+            enter(R.id.form_name, name);
+            enter(R.id.goal_target, "0.00");
+            clickId(R.id.records_save);
+            awaitShown(app.getString(R.string.budget_limit_invalid));
+            enter(R.id.goal_target, "100.07");
+            clickId(R.id.records_save);
+            awaitActivity(list);
+            awaitGoalProgress("0.00", "100.07", "100.07", 0);
+            clickId(R.id.goal_open);
+            awaitActivity(detail);
+            clickId(R.id.goal_edit);
+            awaitActivity(form);
+            onView(withId(R.id.goal_target)).check(matches(withText("100.07")));
+            enter(R.id.goal_target, "120.19");
+            clickId(R.id.records_save);
+            awaitActivity(detail);
+            awaitGoalProgress("0.00", "120.19", "120.19", 0);
+            enter(R.id.contribution_amount, "0.00");
+            clickId(R.id.contribution_add);
+            awaitShown(app.getString(R.string.budget_limit_invalid));
+            enter(R.id.contribution_amount, "48.13");
+            clickId(R.id.contribution_add);
+            awaitGoalProgress("48.13", "120.19", "72.06", 40);
+            enter(R.id.contribution_amount, "72.07");
+            clickId(R.id.contribution_add);
+            awaitGoalProgress("120.20", "120.19", "0.00", 100);
+            var completed = new org.json.JSONArray(readFixtureApi("goals")).getJSONObject(0);
+            assertEquals("DONE", completed.getString("status"));
+            removeGoalContribution("72.07");
+            awaitGoalProgress("48.13", "120.19", "72.06", 40);
+            var problems = new java.util.ArrayList<String>();
+            checkScreenText(detail, language, 1.3f, problems);
+            pressBack();
+            awaitActivity(list);
+            checkScreenText(list, language, 1.3f, problems);
+            assertTrue(String.join("\n", problems), problems.isEmpty());
+            pressBack();
+            awaitActivity(MainActivity.class);
+            tab(R.string.home_tab);
+            String progress = app.getString(R.string.goal_progress_text, "48.13", "120.19", "72.06", 40);
+            onView(withContentDescription(name + ", " + progress)).perform(reveal()).check(matches(isDisplayed()));
+            signOut();
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            openGoalList();
+            awaitText(app.getString(R.string.records_empty));
+            pressBack();
+            awaitActivity(MainActivity.class);
+            signOut();
+            enter(R.id.email, "t51-" + owner + "@example.test");
+            enter(R.id.password, "Test-" + owner + "-9");
+            clickId(R.id.sign_in);
+            awaitActivity(MainActivity.class);
+            openGoalList();
+            awaitGoalProgress("48.13", "120.19", "72.06", 40);
+            clickId(R.id.goal_open);
+            awaitActivity(detail);
+            clickId(R.id.goal_delete);
+            confirm();
+            awaitActivity(list);
+            awaitText(app.getString(R.string.records_empty));
+            assertEquals(0, new org.json.JSONArray(readFixtureApi("goals")).length());
+        }
+    }
+
+    private static void openGoalList() {
+        tab(R.string.plan_tab);
+        clickText(R.string.goal_list_title);
+        awaitActivity(lk.finora.app.ui.goals.GoalListActivity.class);
+    }
+
+    private void awaitGoalProgress(String saved, String target, String remaining, int percent) {
+        await(By.descContains(app.getString(R.string.goal_progress_text, saved, target, remaining, percent)));
+    }
+
+    private void removeGoalContribution(String amount) {
+        String contribution = app.getString(R.string.goal_contribution_row, "", amount).trim();
+        await(By.descContains(contribution));
+        onView(allOf(withId(R.id.record_remove), withContentDescription(containsString(contribution))))
+                .perform(reveal(), activateControl());
+        confirm();
     }
 
     @Test public void budgetCrudSurvivesRetryAndLoginReplacement() throws Exception {
