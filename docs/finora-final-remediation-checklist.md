@@ -5,7 +5,8 @@ Sahan reports that Sevindu approved continuing the remaining remediation discuss
 - [ ] T17/T19 isolated regressions. T10 remains in review. D57 specifies a test environment. A specific sequencing exception or T10 closure is required.
 - [x] T67.2 selected account name wraps at 130%. Isolated Android 17 and synthetic API verification reproduced the defect before the fix and passed after it, including uncertain response and duplicate handling.
 - [ ] T67 physical handset and spoken TalkBack follow-up. Retain the existing acceptance evidence and 11 pending Sinhala pairs.
-- [ ] T71 Sinhala search hint, T73 spinner and legacy copy, T66 English coaching in Sinhala mode. Address one subtask at a time.
+- [x] T71.2 Sinhala search hint fits at 130%. Isolated Android 17 verified hint visibility and accessibility text, Search-button filtering and keyboard Search.
+- [ ] T73 spinner and legacy copy, T66 English coaching in Sinhala mode. Address one subtask at a time.
 - [ ] T74 stale Edit Profile PUT. Preserve D60 and the two-field PUT contract. Obtain approval for any changed write semantics.
 - [ ] Native-speaker review of the pinned 578 pending Android pairs. Start with T67 and T58, then planning and other groups. Review the category seeds and server email wording separately.
 - [ ] T39, T57 and T58 current-build acceptance, including comprehensive financial, functional, security, UI and accessibility checks.
@@ -13,3 +14,4 @@ Sahan reports that Sevindu approved continuing the remaining remediation discuss
 - [ ] T76 approved sender IDs and redacted structures, synthetic fixtures and matching app/server definitions.
 - [ ] T77 owner-approved financial rules and API contracts, ownership and prerequisite closure.
 - [ ] Exact-revision hosted CI, independent audit and verified handover.
+- [ ] API CI handover blocker. Run 46691702899 (748b159) failed at ./mvnw -B verify, as did run 46689208747 (40f7807). The GitHub log endpoint returned HTTP 403 to this session. Obtain authorized read access or ask Sevindu to provide the sanitized failing step log. Root cause remains unverified.

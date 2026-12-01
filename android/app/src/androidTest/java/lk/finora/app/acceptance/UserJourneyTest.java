@@ -1113,6 +1113,44 @@ public class UserJourneyTest {
         awaitActivity(lk.finora.app.ui.admin.AdminHomeActivity.class);
     }
 
+    @Test public void adminUserSearchHintFitsAtLargeText() {
+        org.junit.Assume.assumeTrue("Requires a disposable ADMIN bootstrap",
+                "true".equals(InstrumentationRegistry.getArguments().getString("finoraAdminFixture")));
+        String identity = UUID.randomUUID().toString().replace("-", "");
+        String email = "t51-" + identity + "@example.test";
+        var runner = InstrumentationRegistry.getInstrumentation();
+        try (var screen = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(identity);
+            signOut();
+            runner.runOnMainSync(() -> LocaleHelper.apply("SI"));
+            awaitActivity(LoginActivity.class);
+            signInAdmin("delivery-admin@example.test", "Synthetic9-delivery-admin");
+            clickText(R.string.admin_manage_users);
+            awaitActivity(lk.finora.app.ui.admin.AdminDirectoryActivity.class);
+            onView(withId(R.id.staff_list_search)).check((view, failure) -> {
+                if (failure != null) throw failure;
+                var field = (EditText) view;
+                var config = field.getResources().getConfiguration();
+                assertEquals("si", config.getLocales().get(0).getLanguage());
+                assertEquals(1.3f, config.fontScale, 0.01f);
+                String hint = field.getResources().getString(R.string.admin_user_search);
+                assertEquals(hint, String.valueOf(field.getHint()));
+                assertEquals(hint, String.valueOf(field.createAccessibilityNodeInfo().getHintText()));
+                int available = field.getWidth() - field.getCompoundPaddingLeft() - field.getCompoundPaddingRight();
+                assertTrue("Expanded Sinhala hint fits without ellipsis",
+                        android.text.Layout.getDesiredWidth(hint, field.getPaint()) <= available);
+            });
+            enter(R.id.staff_list_search, "absent-" + identity + "@example.test");
+            clickId(R.id.staff_list_search_go);
+            awaitText(app.getString(R.string.records_empty));
+            enter(R.id.staff_list_search, email);
+            onView(withId(R.id.staff_list_search)).perform(androidx.test.espresso.action.ViewActions.pressImeActionButton());
+            await(By.descContains(email));
+        } finally {
+            runner.runOnMainSync(() -> LocaleHelper.apply("EN"));
+        }
+    }
+
     @Test public void adminDashboardOpensWorkingUserAndCategoryManagement() {
         org.junit.Assume.assumeTrue("Requires a disposable ADMIN bootstrap",
                 "true".equals(InstrumentationRegistry.getArguments().getString("finoraAdminFixture")));

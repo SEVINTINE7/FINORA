@@ -1,6 +1,7 @@
 package lk.finora.app.ui.admin;
 
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
@@ -78,7 +79,9 @@ public final class AdminDirectoryActivity extends SecureActivity {
         findViewById(R.id.staff_list_retry).setOnClickListener(view -> load());
         add = findViewById(R.id.staff_list_fab);
         if (!categories && !admins && !staff) {
-            findViewById(R.id.staff_list_search_row).setVisibility(View.VISIBLE);
+            LinearLayout searchRow = findViewById(R.id.staff_list_search_row);
+            searchRow.setVisibility(View.VISIBLE);
+            if (largeText()) stackSearchAtLargeText(searchRow);
             ((TextInputLayout) findViewById(R.id.staff_list_search_box)).setHint(R.string.admin_user_search);
             search = findViewById(R.id.staff_list_search);
             search.setText(state == null ? "" : state.getString(QUERY, ""));
@@ -367,6 +370,20 @@ public final class AdminDirectoryActivity extends SecureActivity {
     }
 
     /** Two actions side by side break words at large font sizes, so they go one per line there. */
+    private void stackSearchAtLargeText(LinearLayout row) {
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setGravity(Gravity.END);
+
+        View box = findViewById(R.id.staff_list_search_box);
+        box.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        View button = findViewById(R.id.staff_list_search_go);
+        var params = (LinearLayout.LayoutParams) button.getLayoutParams();
+        params.topMargin = params.getMarginStart();
+        params.setMarginStart(0);
+        button.setLayoutParams(params);
+    }
+
     private boolean largeText() { return getResources().getConfiguration().fontScale > 1.15f; }
 
     private LinearLayout column() {
