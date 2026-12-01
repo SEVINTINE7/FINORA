@@ -2956,6 +2956,54 @@ public class UserJourneyTest {
         awaitActivity(MainActivity.class);
     }
 
+    @Test public void editProfileFitsInBothLanguages() {
+        var arguments = InstrumentationRegistry.getArguments();
+        org.junit.Assume.assumeTrue("Explicit isolated Edit Profile layout check only",
+                isTextFitTarget(arguments) && "true".equals(arguments.getString("finoraCheckEditProfile")));
+        String identity = UUID.randomUUID().toString().replace("-", "");
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            chooseTestLanguage("en");
+            signInNewUser(identity);
+            checkEditProfileText("en", identity);
+            clickText(R.string.language_selector);
+            dialogChoice(app.getString(R.string.language_sinhala));
+            checkEditProfileText("si", identity);
+        }
+    }
+
+    private void checkEditProfileText(String language, String identity) {
+        var profile = lk.finora.app.ui.settings.EditProfileActivity.class;
+        var settings = lk.finora.app.ui.settings.SettingsActivity.class;
+        tab(R.string.more_tab);
+        clickText(R.string.settings_title);
+        awaitActivity(settings);
+        clickId(R.id.settings_edit_profile);
+        awaitActivity(profile);
+        await(By.res(app.getPackageName(), "profile_name_input").enabled(true));
+        onView(withId(R.id.profile_email_input)).check(matches(withText("t51-" + identity + "@example.test")));
+        var problems = new java.util.ArrayList<String>();
+        checkScreenText(profile, language, 1.3f, problems);
+        onView(withId(R.id.profile_heading)).check((view, failure) -> {
+            if (failure != null) throw failure;
+            var params = (WindowManager.LayoutParams) view.getRootView().getLayoutParams();
+            assertTrue((params.flags & WindowManager.LayoutParams.FLAG_SECURE) != 0);
+        });
+        enter(R.id.profile_email_input, "candidate-" + identity + "@example.test");
+        onView(withId(R.id.profile_password_input)).perform(reveal()).check(matches(isDisplayed()));
+        onView(withId(R.id.profile_password_input)).check((view, failure) -> {
+            if (failure != null) throw failure;
+            assertTrue(((EditText) view).getTransformationMethod()
+                    instanceof android.text.method.PasswordTransformationMethod);
+        });
+        checkScreenText(profile, language, 1.3f, problems);
+        onView(withId(R.id.records_save)).check(matches(isDisplayed()));
+        assertTrue(String.join("\n", problems), problems.isEmpty());
+        pressBack();
+        awaitActivity(settings);
+        pressBack();
+        awaitActivity(MainActivity.class);
+    }
+
     @Test public void settingsLanguagePatchPreservesEditedProfile() throws Exception {
         String identity = UUID.randomUUID().toString().replace("-", "");
         String email = "t51-" + identity + "@example.test";
