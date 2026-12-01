@@ -1005,6 +1005,18 @@ Verification passed for 911 paired resources with zero placeholder or plural mis
 | register_consent_ai | AI sees totals only | AI දකින්නේ එකතු පමණි | AI සේවාවට යැවෙන්නේ සමස්ත මුදල් එකතුව සහ කාණ්ඩවල නම් පමණි | Sevindu (T07/D12) and Thilina (AI), then Sahan. The current English badge has the same factual issue. Proposed English: AI receives only aggregate totals and category names. Decide whether correcting the consent badge requires a version change under D12. No resource change yet. |
 | score_fact_emergency | Declared reserve %1$s · essentials %2$s | සඳහන් කළ හදිසි මුදල %1$s · අත්‍යවශ්‍ය වියදම් %2$s | හදිසි අවස්ථා සඳහා වෙන් කළ බව ඔබ සඳහන් කළ මුදල %1$s · අත්‍යවශ්‍ය වියදම් %2$s | Thilina (T23) and Sahan. Insights score explanation; user-declared reserve and recorded essential spending. Arguments already include currency formatting. |
 
+### Additional editorial findings in the existing pending inventory
+
+The following rows remain part of the 461 other pending pairs. These are proposals for review.
+
+| Key | Current Sinhala | Proposed Sinhala | Context and reviewer |
+|---|---|---|---|
+| dashboard_net_this_month | මෙම මාසයේ ශුද්ධ ශේෂය | මෙම මාසයේ ආදායම හා වියදම අතර වෙනස | Home displays a monthly net flow. Align with History before T77 changes balance wording. Sevindu and Sahan. |
+| insight_payday_help | ආදායම් දිනය සහ ඉන් පසු දින දෙක | ආදායම ලැබෙන දින සහ ඒ එක් එක් දිනයට පසු දින දෙක | The backend uses income days and two following days per qualifying income date. Verify against the displayed period and existing approval scope. Thilina and Sahan. |
+| sms_report_problem | FINORA හට කියවිය නොහැකි වූ පණිවිඩයක් වාර්තා කරන්න | SMS කියවීමේ ගැටලුව වාර්තා කරන්න | The diagnostic action transmits allowlisted metadata after confirmation. The current English also sounds like it reports the message. Proposed English for owner consideration: Report an SMS reading problem. Sahan and Sevindu (T49). |
+
+The earlier Android inventory uses `transaction_card_details` as a language-neutral formatter. It is still present and is included in the count. A reminder for consent review: distinguish the four extracted SMS fields from the selected account, category and deduplication metadata used to save the transaction. D30/D81 continue to keep the original message on-device.
+
 ### Category seed proposals (Sevindu and native-speaker review pending)
 
 Use the current seed values in the category table above. Review these three exact candidates together. Any rollout needs an approved forward-only strategy that preserves IDs, semantic codes and administrator edits.
