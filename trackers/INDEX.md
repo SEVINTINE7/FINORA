@@ -88,6 +88,8 @@ The [criterion audit](../docs/sahan-final-audit.md) supports **81/84 verified** 
 | T76 | More bank SMS formats | Sevindu | Sahan, Thilina | T14, T45 (D76) | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | todo |
 | T77 | Account balances and getting started | Sevindu | Sahan, Thilina | T09, T10, T62, T65 | [sevindu/3-records.md](sevindu/3-records.md) | todo |
 
+| T78 | Android Functional Defect Remediation and Acceptance | Sahan | Sevindu, Thilina | T09/T10/T11 (category); T20/T24/T38 (score) | [sahan/7-functional-remediation.md](sahan/7-functional-remediation.md) | in-progress |
+
 ## Your parts inside other members' tasks
 
 See the [Sahan responsibility matrix](../docs/sahan-responsibility-matrix.md) for the 16 lead tasks, 19 explicit support tasks, overlapping delegated scopes and adjacent QA/deployment contributions. T01 is in review after its five technical checks. Ownership and independent approval remain unchanged.
@@ -111,7 +113,7 @@ Tracker sync (2026-11-26): T31, T32, T54 and T55 moved from todo to **in-progres
 ## Files per member
 
 - **Sevindu:** 1-foundation · 2-auth · 3-records · 4-planning-data · 5-alerts-data-rights · 6-admin-staff · 7-testing-release · 8-admin-accounts · 9-ui-redesign
-- **Sahan:** 1-app-skeleton · 2-entry-sms · 3-sms-quality · 4-screens · 5-privacy-staff-tests · 6-ui-redesign
+- **Sahan:** 1-app-skeleton · 2-entry-sms · 3-sms-quality · 4-screens · 5-privacy-staff-tests · 6-ui-redesign · 7-functional-remediation
 - **Thilina:** 1-metrics-patterns · 2-score-rules · 3-ai-pipeline · 4-planning-tools · 5-qa · 6-password-reset
 
 

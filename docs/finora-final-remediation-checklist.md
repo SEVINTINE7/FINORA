@@ -17,3 +17,4 @@ Sahan reports that Sevindu approved continuing the remaining remediation discuss
 - [ ] T77 owner-approved financial rules and API contracts, ownership and prerequisite closure.
 - [ ] Exact-revision hosted CI, independent audit and verified handover.
 - [ ] API CI handover blocker. Run 46691702899 (748b159) failed at ./mvnw -B verify, as did run 46689208747 (40f7807). The GitHub log endpoint returned HTTP 403 to this session. Obtain authorized read access or ask Sevindu to provide the sanitized failing step log. Root cause remains unverified.
+- [ ] [T78 functional remediation](../trackers/sahan/7-functional-remediation.md). Reuse T67 evidence. Custom category assignment and Home score navigation await the subtask dependency gates. T72 independent acceptance, visual/spoken TalkBack acceptance and final Git, tracker and documentation verification remain open.
