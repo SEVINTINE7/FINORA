@@ -1,0 +1,15 @@
+# Final remediation checklist
+
+Sahan reports that Sevindu approved continuing the remaining remediation discussed after the reconciliation at 40f7807. This records human-reported approval for scoped work under existing ownership. Independent acceptance and technical decisions still require their respective approvals.
+
+- [ ] T17/T19 isolated regressions. T10 remains in review. D57 specifies a test environment. A specific sequencing exception or T10 closure is required.
+- [x] T67.2 selected account name wraps at 130%. Isolated Android 17 and synthetic API verification reproduced the defect before the fix and passed after it, including uncertain response and duplicate handling.
+- [ ] T67 physical handset and spoken TalkBack follow-up. Retain the existing acceptance evidence and 11 pending Sinhala pairs.
+- [ ] T71 Sinhala search hint, T73 spinner and legacy copy, T66 English coaching in Sinhala mode. Address one subtask at a time.
+- [ ] T74 stale Edit Profile PUT. Preserve D60 and the two-field PUT contract. Obtain approval for any changed write semantics.
+- [ ] Native-speaker review of the pinned 578 pending Android pairs. Start with T67 and T58, then planning and other groups. Review the category seeds and server email wording separately.
+- [ ] T39, T57 and T58 current-build acceptance, including comprehensive financial, functional, security, UI and accessibility checks.
+- [ ] T40.1 and deployed T74.5. Obtain the approved signed APK, deployed API identity, authorized disposable staging accounts and mailbox.
+- [ ] T76 approved sender IDs and redacted structures, synthetic fixtures and matching app/server definitions.
+- [ ] T77 owner-approved financial rules and API contracts, ownership and prerequisite closure.
+- [ ] Exact-revision hosted CI, independent audit and verified handover.

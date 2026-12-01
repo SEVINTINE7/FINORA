@@ -1864,7 +1864,7 @@ public class UserJourneyTest {
     @Test public void manualSmsImportKeepsDuplicateIdentityAcrossFieldChanges() throws Exception {
         var runner = InstrumentationRegistry.getInstrumentation();
         var clipboard = app.getSystemService(ClipboardManager.class);
-        String account = "Synthetic SMS review wallet";
+        String account = "Synthetic savings wallet for the SMS review";
         try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
             signInNewUser(UUID.randomUUID().toString().replace("-", ""));
             tab(R.string.more_tab);
@@ -1944,6 +1944,14 @@ public class UserJourneyTest {
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
         awaitText(app.getString(R.string.sms_manual_entered));
         onView(withId(R.id.review_account)).inRoot(isDialog()).perform(selectSpinnerItem(account));
+        onView(withId(R.id.review_account)).inRoot(isDialog()).perform(reveal()).check((view, failure) -> {
+            if (failure != null) throw failure;
+            var selected = (android.widget.TextView) ((android.widget.Spinner) view).getSelectedView();
+            assertEquals(account, selected.getText().toString());
+            var problems = new java.util.ArrayList<String>();
+            assertTrue(checkVisibleText(selected, "SMS account selection", problems) > 0);
+            assertTrue(String.join("\n", problems), problems.isEmpty());
+        });
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
         awaitButton(R.string.sms_batch_save);
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());

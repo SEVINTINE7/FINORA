@@ -217,7 +217,9 @@ final class SmsTransactionPreview {
         var values = new ArrayList<String>();
         values.add(activity.getString(R.string.sms_preview_no_selection));
         values.addAll(names);
-        var adapter = new ArrayAdapter<>(activity, android.R.layout.simple_spinner_item, values);
+        int selectedLayout = picker.getId() == R.id.review_account
+                ? R.layout.item_sms_review_account_selection : android.R.layout.simple_spinner_item;
+        var adapter = new ArrayAdapter<>(activity, selectedLayout, values);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         picker.setAdapter(adapter);
         int position = ids.indexOf(current) + 1;

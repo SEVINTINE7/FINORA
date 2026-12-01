@@ -113,7 +113,7 @@ Builds on the T58 Material 3 foundation (theme, colours, fonts, bottom navigatio
 - T67.3 (2026-11-28): CsvImportActivity is a RecyclerView (view_csv_header + item_import_txn rows) with summary tiles and a pinned "Import N selected rows" bar; VM keeps the file name. Rows still opt-in. Unused SMS/CSV strings removed.
 - Checks: 189 unit tests pass, lint at 4-warning baseline; device: smsRefusal and SmsPrivacy pass; text-fit passes on the T67 screens but flakes later on BillList/Main route waits. Paste journey still stops at LLM "Rule-based guidance" (as T66).
 - Screenshots: T67ScreenshotTest (arg finoraT67Shots) via scratchpad shots67.sh, EN/SI light/dark + EN 130%. Sinhala needs a native read. Duplicate tile shows 0 (needs a prior CSV import).
-- T67.4 (2026-11-28): 70 screenshots approved by Sevindu at https://claude.ai/artifact/UVBC4RED3C73c4tFe1egGW. Leftovers: native Sinhala read; account picker truncates at 130%.
+- T67.4 (2026-11-28): 70 screenshots approved by Sevindu at https://claude.ai/artifact/UVBC4RED3C73c4tFe1egGW. Current follow-up: the selected account name now wraps at 130%. Android 17 reproduced the truncation on the baseline and passed the same Espresso journey after correction, including uncertain-response retry and duplicate handling. Gradle 206/206, V1 debug and test builds passed, lint zero errors and four baseline warnings. Physical, spoken TalkBack and native Sinhala checks remain open.
 
 ### T68 · Settings, help and support · `UX-08`
 **Lead:** Sevindu · **Support:** Sahan (review) · **Depends on:** T62 · **Touches:** `and:ui/settings/`, `and:ui/help/`, `and:ui/support/SupportActivity`, `and:ui/main/` (More tab), `res:layout/`
