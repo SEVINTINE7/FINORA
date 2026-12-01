@@ -1,6 +1,6 @@
 # T67 Paste SMS follow-up
 
-Sahan reports that Sevindu approved the scoped Android Paste SMS improvement. This records human-reported approval. The duplicate identity policy for unrecognised messages remains open.
+Sahan reports that Sevindu approved the scoped Android Paste SMS improvement and instructed Sahan to complete unknown-format import and duplicate protection. This records human-reported approval.
 
 The editor accepts multiline text and standard Android selection and paste. Paste fills the editor and Analyze checks the current text on the phone. Editing cancels active analysis and removes stale results. Text remains in the foreground workflow and clears when the screen stops or the login changes. The editor disables saved text state and Android autofill and requests no keyboard learning. The secure activity and existing parsed-transaction review, confirmation, and deduplication are preserved.
 
@@ -11,9 +11,13 @@ The editor accepts multiline text and standard Android selection and paste. Past
 | NSB | POS debit, outward CEFT debit, inward CEFT credit | Other alert variants remain unsupported unless verified and approved. |
 | Other banks | No approved fixtures in this implementation | T76 requires owner-approved sender IDs and redacted structural samples, matching app and server definitions, and a coordinated signed APK and API release. |
 
-Unknown or ambiguous messages can be edited and analysed again. They never acquire a transaction preview from this path. The existing standalone manual form remains available from SMS Access.
+Unknown or ambiguous messages can be edited and analysed again or opened in the manual transaction editor. The manual editor begins with blank values and requires an explicit type, date and positive exact amount. The review identifies user-entered details and requires a valid account and a separate Save confirmation. Unsupported descriptions never create transactions automatically. Users are instructed to continue only for a real transaction and omit codes and account numbers.
 
-For in-flow manual saving, approve the duplicate identity policy first. A conservative option is to validate all user-entered transaction fields, freeze a separately versioned structured fingerprint before the existing confirmation, and retain it for edits and retries within that draft. This uses the existing batch contract and can detect repeat entries with equivalent canonical fields. It cannot identify the same unknown message if re-entered later with different values. If that stronger guarantee is mandatory, Sevindu must approve a separate privacy-preserving identity design before this route can save.
+## Duplicate identity
+
+Manual drafts use HMAC-SHA-256 over a versioned, owner-scoped, NFC-normalised source message with consistent line endings and outer whitespace removed. The key is generated in Android Keystore for this installation. The owner ID is read from the existing authenticated access token solely to scope the digest. Request authorization still uses the verified live session and the existing backend owner checks. The source text and key never enter the API payload. The existing PASTE batch submits the digest and confirmed structured fields, and the existing per-user unique database constraint handles duplicate requests. The original recognized-format identity is unchanged.
+
+An identical source on the same installation and owner produces the same digest even if the user enters different amounts, dates or types. Draft edits and uncertain retries preserve it. Distinct message text produces a different digest. Different installations, a reset Keystore, a later recognized-format import and materially changed source text can yield different identities. Truly identical text for separate transactions is indistinguishable. Review records before using the standalone manual route for a genuinely distinct transaction, as with the existing D38 collision policy.
 
 ## Sinhala review
 
@@ -27,7 +31,12 @@ For in-flow manual saving, approve the duplicate identity policy first. A conser
 | `sms_input_review` | %1$s You can edit the message and try again. | %1$s පණිවිඩය සංස්කරණය කර නැවත උත්සාහ කළ හැක. |
 | `sms_paste_step_2` | Paste or type the message, then choose Analyze. | පණිවිඩය අලවන්න හෝ ටයිප් කරන්න. ඉන්පසු විශ්ලේෂණය කරන්න තෝරන්න. |
 
-All seven changed or new pairs await native-speaker review.
+| `sms_manual_review` | Enter transaction details | ගනුදෙනු විස්තර ඇතුළත් කරන්න |
+| `sms_manual_review_guidance` | Continue only for a real transaction. Enter its amount, date, and type yourself. Do not enter codes or account numbers. | සැබෑ ගනුදෙනුවක් සඳහා පමණක් ඉදිරියට යන්න. එහි මුදල, දිනය සහ වර්ගය ඔබම ඇතුළත් කරන්න. කේත හෝ ගිණුම් අංක ඇතුළත් නොකරන්න. |
+| `sms_manual_required` | Choose the transaction date and type. | ගනුදෙනුවේ දිනය සහ වර්ගය තෝරන්න. |
+| `sms_manual_entered` | Details entered manually | අතින් ඇතුළත් කළ විස්තර |
+
+All eleven changed or new pairs await native-speaker review.
 
 ## Verification at the c44a229 baseline plus this follow-up
 
@@ -35,3 +44,9 @@ All seven changed or new pairs await native-speaker review.
 - Isolated Android 17 with Spring Boot/MySQL: `editableSmsInputRejectsUnknownAndOversizedText` passed. It covered the native Android paste command, multiline text, empty and oversized input, retained unknown text, no preview for that text and `FLAG_SECURE`.
 - `syntheticPasteFeedsInsightsAndPlanningSupportsSinhala` reached confirmed NSB import and the expected exact dashboard expense, then reproduced the pre-existing Sinhala language-control failure. No successful full-journey result is claimed.
 - Clipboard data was seeded by instrumentation. Cross-app clipboard copying, physical handset behavior and the final bilingual light/dark matrix remain open.
+
+## Manual completion verification
+
+- `testV1DebugUnitTest assembleV1Debug lintV1Debug` passed with 206 tests, zero failures or skips, and zero lint errors with four baseline warnings. D50 V1 Debug and test APKs built.
+- Android 17 with the isolated Spring Boot/MySQL API: two tests passed with no failures or skips. Native Android paste preserved unknown multiline text and the secure window. Cancelling the manual editor created nothing. A confirmed LKR 1,250.75 expense saved, a second import of the same text with LKR 1,251.75 saved zero rows, and the dashboard showed only LKR 1,250.75.
+- JVM cases verify owner isolation, equivalent source normalisation, distinct source identities and stable identity across manual edits. The existing pending-batch tests cover freezing retry inputs. Live network interruption and genuine cross-app clipboard copying were not rerun in this follow-up. Recognized POS persistence evidence above was reused; the wider Sinhala journey and a full light/dark accessibility matrix remain open.

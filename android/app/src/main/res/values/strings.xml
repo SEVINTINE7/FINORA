@@ -871,4 +871,8 @@
     <string name="sms_input_empty">Paste or type a message first.</string>
     <string name="sms_input_too_large">This message is too long to analyze.</string>
     <string name="sms_input_review">%1$s You can edit the message and try again.</string>
+    <string name="sms_manual_review">Enter transaction details</string>
+    <string name="sms_manual_review_guidance">Continue only for a real transaction. Enter its amount, date, and type yourself. Do not enter codes or account numbers.</string>
+    <string name="sms_manual_required">Choose the transaction date and type.</string>
+    <string name="sms_manual_entered">Details entered manually</string>
 </resources>

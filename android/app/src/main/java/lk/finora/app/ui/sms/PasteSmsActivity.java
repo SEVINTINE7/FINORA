@@ -29,6 +29,8 @@ public final class PasteSmsActivity extends SecureActivity {
     private TextView result;
     private Button paste;
     private Button analyze;
+    private Button manual;
+    private String manualHash;
     private EditText input;
     private boolean analyzing;
     private Button previewButton;
@@ -60,6 +62,10 @@ public final class PasteSmsActivity extends SecureActivity {
         SmsAccessActivity.showWhenText(result);
         paste = findViewById(R.id.sms_paste_action);
         analyze = findViewById(R.id.sms_analyze_action);
+        manual = findViewById(R.id.sms_manual_review_action);
+        manual.setOnClickListener(view -> {
+            if (verifySession() && manualHash != null) preview.openManual(manualHash);
+        });
         input = findViewById(R.id.sms_paste_input);
         input.setFilters(new android.text.InputFilter[]{(source, start, end, dest, dstart, dend) -> {
             if (end - start + dest.length() - (dend - dstart) > MAX_INPUT_BYTES) {
@@ -168,6 +174,9 @@ public final class PasteSmsActivity extends SecureActivity {
             setInputTooLarge();
             return;
         }
+        var session = store.verifiedSession();
+        if (session == null || session.loginIdentity() != loginIdentity) return;
+        String access = session.access;
         analyzing = true;
         analyze.setText(android.R.string.cancel);
         result.setText(R.string.records_loading);
@@ -176,20 +185,25 @@ public final class PasteSmsActivity extends SecureActivity {
                 var parser = SmsLocalResults.load(this, store, loginIdentity, signal, cancelled);
                 if (parser.approvedSenderIds().isEmpty()) {
                     return new PasteResult(getString(R.string.sms_no_formats) + "\n"
-                            + getString(R.string.sms_needs_review), null, Code.FORMAT_UNAVAILABLE);
+                            + getString(R.string.sms_needs_review), null, Code.FORMAT_UNAVAILABLE, sourceHash(access, raw));
                 }
                 var parsed = SmsPasteInput.parse(parser, raw, cancelled);
                 return new PasteResult(parsed instanceof SmsParseResult.Parsed ? ""
                         : getString(R.string.sms_input_review, SmsLocalResults.text(this, parsed)),
                         parsed instanceof SmsParseResult.Parsed value ? value : null,
-                        parsed instanceof SmsParseResult.ManualReview review ? Code.from(review) : null);
+                        parsed instanceof SmsParseResult.ManualReview review ? Code.from(review) : null,
+                        parsed instanceof SmsParseResult.ManualReview review && !cancelled.getAsBoolean()
+                                && review.reason() != SmsParseResult.Reason.INPUT_TOO_LARGE
+                                ? sourceHash(access, raw) : null);
             } catch (IOException invalidBundle) {
-                return new PasteResult(getString(R.string.sms_scan_failed), null, null);
+                return new PasteResult(getString(R.string.sms_scan_failed), null, null, null);
             }
         }, text -> {
             if (!verifySession()) return;
             result.setText(text.label());
             report.set(text.code());
+            manualHash = text.manualHash();
+            manual.setVisibility(manualHash == null ? View.GONE : View.VISIBLE);
             if (text.parsed() != null) {
                 showFields(text.parsed());
                 preview.replace(java.util.List.of(text.parsed()));
@@ -217,6 +231,8 @@ public final class PasteSmsActivity extends SecureActivity {
     private void resetAnalysis() {
         task.cancel();
         finishAnalysis();
+        manualHash = null;
+        manual.setVisibility(View.GONE);
         if (report != null) report.reset();
         if (preview != null && !preview.hasPending()) {
             preview.clear();
@@ -243,12 +259,22 @@ public final class PasteSmsActivity extends SecureActivity {
         findViewById(R.id.sms_paste_fields_card).setContentDescription(SmsLocalResults.text(this, parsed));
     }
 
-    private record PasteResult(String label, SmsParseResult.Parsed parsed, Code code) {}
+    private String sourceHash(String access, String raw) {
+        try {
+            return SmsSourceFingerprint.forSession(access, raw);
+        } catch (java.security.GeneralSecurityException | IOException | RuntimeException unavailable) {
+            return null;
+        }
+    }
+
+    private record PasteResult(String label, SmsParseResult.Parsed parsed, Code code, String manualHash) {}
 
     private void clear() { clear(false); }
 
     private void clear(boolean changingConfiguration) {
         if (input != null) input.getText().clear();
+        manualHash = null;
+        if (manual != null) manual.setVisibility(View.GONE);
         if (report != null) report.reset();
         if (preview != null) preview.stop(changingConfiguration);
         if (previewButton != null) previewButton.setVisibility(android.view.View.GONE);

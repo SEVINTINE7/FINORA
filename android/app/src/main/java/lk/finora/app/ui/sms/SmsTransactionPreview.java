@@ -34,6 +34,7 @@ import lk.finora.app.data.repo.TransactionRepository.SmsTransaction;
 import lk.finora.app.databinding.ItemSmsReviewBinding;
 import lk.finora.app.databinding.ViewSmsReviewBinding;
 import lk.finora.app.sms.SmsParseResult.Parsed;
+import lk.finora.app.sms.SmsParseResult.Direction;
 import okhttp3.Call;
 import okhttp3.Response;
 
@@ -68,7 +69,11 @@ final class SmsTransactionPreview {
         for (Parsed row : rows) drafts.add(new SmsPreviewDraft(row));
     }
 
-    void open() {
+    void open() { open(null); }
+
+    void openManual(String sourceHash) { open(sourceHash); }
+
+    private void open(String sourceHash) {
         ProtectedRequests requests;
         synchronized (store) {
             var current = store.verifiedSession();
@@ -80,7 +85,7 @@ final class SmsTransactionPreview {
             confirm(requests, pending.items(), true);
             return;
         }
-        if (drafts.isEmpty()) return;
+        if (drafts.isEmpty() && sourceHash == null) return;
         var loading = new AlertDialog.Builder(activity).setTitle(R.string.sms_transaction_preview)
                 .setMessage(R.string.records_loading).setNegativeButton(android.R.string.cancel, null).create();
         display(loading);
@@ -94,7 +99,17 @@ final class SmsTransactionPreview {
             } catch (IOException | IllegalStateException failure) {
                 return UNAVAILABLE;
             }
-        }, result -> showRows(requests, result), () -> showRows(requests, UNAVAILABLE));
+        }, result -> showDraft(requests, result, sourceHash),
+                () -> showDraft(requests, UNAVAILABLE, sourceHash));
+    }
+
+    private void showDraft(ProtectedRequests requests, Choices choices, String sourceHash) {
+        if (!requests.isCurrent()) return;
+        if (sourceHash != null && drafts.isEmpty()) {
+            edit(requests, choices, -1, sourceHash);
+        } else {
+            showRows(requests, choices);
+        }
     }
 
     private static <T> T read(Call call, CancellationSignal signal, Read<T> decode) throws IOException {
@@ -141,6 +156,7 @@ final class SmsTransactionPreview {
             var draft = drafts.get(at);
             var card = ItemSmsReviewBinding.inflate(inflater, sheet.reviewCards, false);
             var fields = draft.fields();
+            card.reviewProvenance.setVisibility(draft.manual() ? View.VISIBLE : View.GONE);
             String title = ImportRows.title(activity, fields);
             ImportRows.bind(card.reviewRow, activity, ImportRows.income(fields), title,
                     ImportRows.date(activity, fields.date()), fields.amount());
@@ -177,7 +193,7 @@ final class SmsTransactionPreview {
                                 current.accountId(), id, current.selected()));
                     }, requests, at);
             card.reviewEdit.setOnClickListener(view -> {
-                if (requests.isCurrent() && at < drafts.size()) edit(requests, choices, at);
+                if (requests.isCurrent() && at < drafts.size()) edit(requests, choices, at, null);
             });
             warnings.add(card.reviewWarning);
             sheet.reviewCards.addView(card.getRoot());
@@ -305,37 +321,59 @@ final class SmsTransactionPreview {
                 .setMessage(summary.toString()).setPositiveButton(android.R.string.ok, null).create());
     }
 
-    /** Amount, date and merchant; account, category and the tick are on the review card. */
-    private void edit(ProtectedRequests requests, Choices choices, int index) {
-        var draft = drafts.get(index);
-        var fields = draft.fields();
+    /** Existing editor, also used to initialise a source-identified manual draft. */
+    private void edit(ProtectedRequests requests, Choices choices, int index, String sourceHash) {
+        boolean creating = index < 0;
+        var draft = creating ? null : drafts.get(index);
+        var fields = creating ? null : draft.fields();
         var form = panel();
-        var amount = editText(form, R.string.transaction_amount, fields.amount().toPlainString(),
+        Spinner direction = null;
+        android.widget.TextView manualNote = null;
+        if (creating || draft.manual()) {
+            manualNote = new android.widget.TextView(activity);
+            manualNote.setText(R.string.sms_manual_review_guidance);
+            form.addView(manualNote);
+            direction = new Spinner(activity);
+            direction.setContentDescription(activity.getText(R.string.transaction_type));
+            var adapter = new ArrayAdapter<>(activity, android.R.layout.simple_spinner_dropdown_item,
+                    new CharSequence[]{activity.getText(R.string.sms_preview_no_selection),
+                            activity.getText(R.string.category_expense), activity.getText(R.string.category_income)});
+            direction.setAdapter(adapter);
+            direction.setSelection(fields == null ? 0 : fields.direction() == Direction.DEBIT ? 1 : 2);
+            form.addView(direction);
+        }
+        var typePicker = direction;
+        var validationNote = manualNote;
+        var amount = editText(form, R.string.transaction_amount, fields == null ? null : fields.amount().toPlainString(),
                 InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, 16);
         var date = new com.google.android.material.button.MaterialButton(activity, null,
                 com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        var selectedDate = new LocalDate[]{fields.date()};
-        date.setText(activity.getString(R.string.sms_preview_date, ImportRows.date(activity, fields.date())));
+        var selectedDate = new LocalDate[]{fields == null ? null : fields.date()};
+        if (selectedDate[0] == null) date.setText(R.string.transaction_choose_date);
+        else date.setText(activity.getString(R.string.sms_preview_date, ImportRows.date(activity, selectedDate[0])));
         date.setIconResource(R.drawable.finora_ic_calendar);
         date.setMinHeight(ImportRows.dp(activity, 48));
         date.setOnClickListener(view -> {
-            var day = selectedDate[0];
+            var day = selectedDate[0] == null ? LocalDate.now() : selectedDate[0];
             datePicker = new DatePickerDialog(activity, (ignored, year, month, selection) -> {
                 if (!requests.isCurrent()) return;
                 selectedDate[0] = LocalDate.of(year, month + 1, selection);
+                date.setError(null);
                 date.setText(activity.getString(R.string.sms_preview_date, ImportRows.date(activity, selectedDate[0])));
             }, day.getYear(), day.getMonthValue() - 1, day.getDayOfMonth());
             SecureActivity.showSecure(datePicker);
         });
         form.addView(date);
-        var merchant = editText(form, R.string.transaction_merchant, fields.merchant(),
+        var merchant = editText(form, R.string.transaction_merchant, fields == null ? null : fields.merchant(),
                 InputType.TYPE_CLASS_TEXT, 100);
         var scroll = new ScrollView(activity);
         scroll.addView(form);
-        var editor = new AlertDialog.Builder(activity).setTitle(R.string.records_edit).setView(scroll)
-                .setNegativeButton(android.R.string.cancel, (ignored, which) -> showRows(requests, choices))
-                .setPositiveButton(R.string.sms_preview_apply, null).create();
-        editor.setOnCancelListener(ignored -> showRows(requests, choices));
+        var editor = new AlertDialog.Builder(activity)
+                .setTitle(creating ? R.string.sms_manual_review : R.string.records_edit).setView(scroll)
+                .setNegativeButton(android.R.string.cancel, (ignored, which) -> {
+                    if (!creating) showRows(requests, choices);
+                }).setPositiveButton(R.string.sms_preview_apply, null).create();
+        editor.setOnCancelListener(ignored -> { if (!creating) showRows(requests, choices); });
         display(editor);
         editor.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
             if (!requests.isCurrent() || index >= drafts.size()) return;
@@ -344,9 +382,27 @@ final class SmsTransactionPreview {
                 amount.setError(activity.getString(R.string.transaction_amount_invalid));
                 return;
             }
-            var current = drafts.get(index);
-            drafts.set(index, current.edit(value, selectedDate[0], merchant.getText().toString().trim(),
-                    current.accountId(), current.categoryId(), current.selected()));
+            if (selectedDate[0] == null || selectedDate[0].getYear() < 1000 || selectedDate[0].getYear() > 9999
+                    || typePicker != null && typePicker.getSelectedItemPosition() == 0) {
+                if (validationNote != null) {
+                    validationNote.setText(R.string.sms_manual_required);
+                    validationNote.announceForAccessibility(validationNote.getText());
+                } else {
+                    date.setError(activity.getString(R.string.records_invalid));
+                }
+                return;
+            }
+            Direction selected = typePicker == null ? fields.direction()
+                    : typePicker.getSelectedItemPosition() == 1 ? Direction.DEBIT : Direction.CREDIT;
+            String name = merchant.getText().toString().trim();
+            if (creating) {
+                drafts.add(SmsPreviewDraft.manual(new Parsed(value, selectedDate[0], selected,
+                        name.isEmpty() ? null : name), sourceHash));
+            } else {
+                var current = drafts.get(index);
+                drafts.set(index, current.edit(value, selectedDate[0], name, selected,
+                        current.accountId(), current.categoryId(), current.selected()));
+            }
             showRows(requests, choices);
         });
     }

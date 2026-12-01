@@ -10,9 +10,13 @@ import java.security.NoSuchAlgorithmException;
 import lk.finora.app.sms.SmsParseResult.Direction;
 import lk.finora.app.sms.SmsParseResult.Parsed;
 
-record SmsPreviewDraft(Parsed fields, Long accountId, Long categoryId, boolean selected, String dedupHash) {
+record SmsPreviewDraft(Parsed fields, Long accountId, Long categoryId, boolean selected, String dedupHash, boolean manual) {
     SmsPreviewDraft(Parsed fields) {
-        this(fields, null, null, true, fingerprint(fields));
+        this(fields, null, null, true, fingerprint(fields), false);
+    }
+
+    static SmsPreviewDraft manual(Parsed fields, String hash) {
+        return new SmsPreviewDraft(fields, null, null, true, hash, true);
     }
 
     static BigDecimal amount(String text) {
@@ -23,8 +27,13 @@ record SmsPreviewDraft(Parsed fields, Long accountId, Long categoryId, boolean s
 
     SmsPreviewDraft edit(BigDecimal amount, LocalDate date, String merchant, Long account,
                          Long category, boolean selected) {
-        return new SmsPreviewDraft(new Parsed(amount, date, fields.direction(),
-                merchant.isEmpty() ? null : merchant), account, category, selected, dedupHash);
+        return edit(amount, date, merchant, fields.direction(), account, category, selected);
+    }
+
+    SmsPreviewDraft edit(BigDecimal amount, LocalDate date, String merchant, Direction direction,
+                         Long account, Long category, boolean selected) {
+        return new SmsPreviewDraft(new Parsed(amount, date, direction, merchant.isEmpty() ? null : merchant),
+                account, direction == fields.direction() ? category : null, selected, dedupHash, manual);
     }
 
     private static String fingerprint(Parsed fields) {

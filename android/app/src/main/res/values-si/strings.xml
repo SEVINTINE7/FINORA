@@ -868,4 +868,8 @@
     <string name="sms_input_empty">පළමුව පණිවිඩයක් අලවන්න හෝ ටයිප් කරන්න.</string>
     <string name="sms_input_too_large">මෙම පණිවිඩය විශ්ලේෂණය කිරීමට දිග වැඩියි.</string>
     <string name="sms_input_review">%1$s පණිවිඩය සංස්කරණය කර නැවත උත්සාහ කළ හැක.</string>
+    <string name="sms_manual_review">ගනුදෙනු විස්තර ඇතුළත් කරන්න</string>
+    <string name="sms_manual_review_guidance">සැබෑ ගනුදෙනුවක් සඳහා පමණක් ඉදිරියට යන්න. එහි මුදල, දිනය සහ වර්ගය ඔබම ඇතුළත් කරන්න. කේත හෝ ගිණුම් අංක ඇතුළත් නොකරන්න.</string>
+    <string name="sms_manual_required">ගනුදෙනුවේ දිනය සහ වර්ගය තෝරන්න.</string>
+    <string name="sms_manual_entered">අතින් ඇතුළත් කළ විස්තර</string>
 </resources>

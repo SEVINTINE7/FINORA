@@ -18,6 +18,14 @@
         android:paddingEnd="16dp"
         android:paddingBottom="8dp">
 
+        <TextView
+            android:id="@+id/review_provenance"
+            style="@style/FinoraText.Caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/sms_manual_entered"
+            android:visibility="gone" />
+
         <include
             android:id="@+id/review_row"
             layout="@layout/item_import_txn" />

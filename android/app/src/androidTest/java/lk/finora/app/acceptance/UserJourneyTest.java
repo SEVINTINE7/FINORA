@@ -1846,6 +1846,71 @@ public class UserJourneyTest {
         button.click();
     }
 
+    @Test public void manualSmsImportKeepsDuplicateIdentityAcrossFieldChanges() {
+        var runner = InstrumentationRegistry.getInstrumentation();
+        var clipboard = app.getSystemService(ClipboardManager.class);
+        String account = "Synthetic SMS review wallet";
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            tab(R.string.more_tab);
+            clickText(R.string.account_list_title);
+            awaitId("records_add");
+            clickId(R.id.records_add);
+            enter(R.id.form_name, account);
+            enter(R.id.account_balance, "0.00");
+            clickId(R.id.records_save);
+            awaitText(account);
+            pressBack();
+            awaitActivity(MainActivity.class);
+            tab(R.string.records_tab);
+            openImport(R.string.sms_access_title);
+            awaitActivity(lk.finora.app.ui.sms.SmsAccessActivity.class);
+            awaitId("sms_paste_entry_action");
+            clickId(R.id.sms_paste_entry_action);
+            awaitActivity(lk.finora.app.ui.sms.PasteSmsActivity.class);
+
+            runner.runOnMainSync(() -> clipboard.setPrimaryClip(ClipData.newPlainText(
+                    "Synthetic fixture", "Synthetic transfer notice\nTransaction 1250.75; balance 20000.00")));
+            clickId(R.id.sms_paste_action);
+            clickId(R.id.sms_analyze_action);
+            awaitId("sms_manual_review_action");
+            clickId(R.id.sms_manual_review_action);
+            awaitText(app.getString(R.string.sms_manual_review_guidance));
+            onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(activateControl());
+
+            saveManualSms(account, "1250.75", 1);
+            clickId(R.id.sms_analyze_action);
+            awaitId("sms_manual_review_action");
+            saveManualSms(account, "1251.75", 0);
+
+            pressBack();
+            pressBack();
+            awaitActivity(MainActivity.class);
+            tab(R.string.home_tab);
+            await(By.desc(app.getString(R.string.dashboard_expense, "1,250.75")));
+        } finally {
+            runner.runOnMainSync(clipboard::clearPrimaryClip);
+        }
+    }
+
+    private void saveManualSms(String account, String amount, int saved) {
+        clickId(R.id.sms_manual_review_action);
+        awaitText(app.getString(R.string.sms_manual_review_guidance));
+        onView(withContentDescription(R.string.transaction_type)).inRoot(isDialog())
+                .perform(selectSpinnerItem(app.getString(R.string.category_expense)));
+        typeFixture(onView(withHint(R.string.transaction_amount)).inRoot(isDialog()), amount);
+        onView(withText(R.string.transaction_choose_date)).inRoot(isDialog()).perform(reveal(), activateControl());
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
+        awaitText(app.getString(R.string.sms_manual_entered));
+        onView(withId(R.id.review_account)).inRoot(isDialog()).perform(selectSpinnerItem(account));
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
+        awaitButton(R.string.sms_batch_save);
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
+        await(By.textContains(app.getString(R.string.sms_batch_saved, saved)));
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
+    }
+
     @Test public void editableSmsInputRejectsUnknownAndOversizedText() {
         var runner = InstrumentationRegistry.getInstrumentation();
         var clipboard = app.getSystemService(ClipboardManager.class);
