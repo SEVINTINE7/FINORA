@@ -861,6 +861,7 @@
     <string name="loading_insights">ඔබේ ලකුණු ගණනය කරමින්</string>
     <string name="loading_history">ඔබේ මාස පූරණය කරමින්</string>
     <string name="loading_csv">ඔබේ ගොනුව කියවමින්…</string>
+    <string name="loading_home">ඔබේ දළ විශ්ලේෂණය පූරණය කරමින්…</string>
     <string name="loading_list">ලැයිස්තුව පූරණය කරමින්…</string>
     <string name="sms_input_label">බැංකු SMS පණිවිඩයේ පෙළ</string>
     <string name="sms_clipboard_paste">අලවන්න</string>

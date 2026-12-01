@@ -1384,6 +1384,119 @@ public class UserJourneyTest {
         clickId(R.id.register_consent);
     }
 
+    @Test public void loginAndShellLoadingStatesRecover() throws Exception {
+        var args = InstrumentationRegistry.getArguments();
+        String language = args.getString("finoraSmsLanguage", "EN").toLowerCase(java.util.Locale.ROOT);
+        String identity = UUID.randomUUID().toString().replace("-", "");
+        String email = "t51-" + identity + "@example.test";
+        var login = new HeldLoadingRequest();
+        var home = new HeldLoadingRequest();
+        var records = new HeldLoadingRequest();
+        var cancel = new HeldLoadingRequest();
+        try (var transport = new PlanningTransportFixture(sessions, chain -> {
+            return switch (chain.request().url().encodedPath()) {
+                case "/api/v1/auth/login" -> (login.count.get() >= 2 ? cancel : login).respond(chain);
+                case "/api/v1/dashboard" -> home.respond(chain);
+                case "/api/v1/transactions" -> chain.request().url().queryParameter("from") == null
+                        ? records.respond(chain) : chain.proceed(chain.request());
+                default -> chain.proceed(chain.request());
+            };
+        }); var screen = ActivityScenario.launch(LoginActivity.class)) {
+            try {
+                registerFixtureUser(identity);
+                enter(R.id.password, "Test-" + identity + "-9");
+                clickId(R.id.sign_in);
+                login.awaitRequest();
+                var problems = new java.util.ArrayList<String>();
+                checkScreenText(LoginActivity.class, language, 1.3f, problems);
+                assertTrue(String.join("\n", problems), problems.isEmpty());
+                onView(withId(R.id.sign_in)).check((view, failure) -> {
+                    if (failure != null) throw failure;
+                    var button = (android.widget.TextView) view;
+                    assertFalse(button.isEnabled());
+                    assertEquals(button.getContext().getString(R.string.signing_in), button.getText().toString());
+                    assertEquals(View.ACCESSIBILITY_LIVE_REGION_POLITE, button.getAccessibilityLiveRegion());
+                    var icon = button.getCompoundDrawablesRelative()[0];
+                    assertNotNull(icon);
+                    float gap = button.getCompoundPaddingLeft() + button.getLayout().getLineLeft(0)
+                            - button.getPaddingLeft() - icon.getBounds().right;
+                    assertTrue("Spinner is adjacent to the login label, gap=" + gap,
+                            gap >= 0 && gap <= 16 * button.getResources().getDisplayMetrics().density);
+                });
+                assertEquals(1, login.count.get());
+                login.release.countDown();
+                await(By.res(app.getPackageName(), "sign_in").enabled(true));
+                onView(withId(R.id.sign_in)).check(matches(withText(R.string.sign_in))).check((view, failure) -> {
+                    if (failure != null) throw failure;
+                    assertNull(((TextView) view).getCompoundDrawablesRelative()[0]);
+                });
+                awaitShown(app.getString(R.string.server_error));
+                enter(R.id.password, "Test-" + identity + "-9");
+                clickId(R.id.sign_in);
+                awaitActivity(MainActivity.class);
+
+                home.awaitRequest();
+                onView(withId(R.id.dashboard_status)).check(matches(withText(R.string.loading_home)));
+                home.release.countDown();
+                awaitId("dashboard_retry");
+                clickId(R.id.dashboard_retry);
+                await(By.desc(app.getString(R.string.dashboard_expense, "0.00")));
+                onView(withId(R.id.dashboard_status)).check(matches(not(isDisplayed())));
+
+                tab(R.string.records_tab);
+                records.awaitRequest();
+                awaitShown(app.getString(R.string.loading_list));
+                records.release.countDown();
+                awaitShown(app.getString(R.string.records_failed));
+                clickId(R.id.records_retry);
+                await(By.res(app.getPackageName(), "records_status").text(app.getString(R.string.records_empty)));
+                assertEquals(2, login.count.get());
+                assertEquals(2, home.count.get());
+                assertEquals(2, records.count.get());
+
+                signOut();
+                try (var closing = ActivityScenario.launch(LoginActivity.class)) {
+                    enter(R.id.email, email);
+                    enter(R.id.password, "Test-" + identity + "-9");
+                    clickId(R.id.sign_in);
+                    cancel.awaitRequest();
+                }
+                assertTrue("Closing login cancels its active request", cancel.call.get().isCanceled());
+                assertNull(sessions.session());
+            } finally {
+                login.release.countDown();
+                home.release.countDown();
+                records.release.countDown();
+                cancel.release.countDown();
+            }
+        }
+    }
+
+    private static final class HeldLoadingRequest {
+        final java.util.concurrent.atomic.AtomicInteger count = new java.util.concurrent.atomic.AtomicInteger();
+        final java.util.concurrent.atomic.AtomicReference<okhttp3.Call> call = new java.util.concurrent.atomic.AtomicReference<>();
+        final java.util.concurrent.CountDownLatch started = new java.util.concurrent.CountDownLatch(1);
+        final java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+
+        okhttp3.Response respond(okhttp3.Interceptor.Chain chain) throws IOException {
+            if (count.incrementAndGet() != 1) return chain.proceed(chain.request());
+            call.set(chain.call());
+            started.countDown();
+            try {
+                if (!release.await(45, java.util.concurrent.TimeUnit.SECONDS)) throw new IOException("Fixture timed out");
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                throw new java.io.InterruptedIOException("Fixture interrupted");
+            }
+            return new okhttp3.Response.Builder().request(chain.request()).protocol(okhttp3.Protocol.HTTP_1_1)
+                    .code(503).message("Synthetic unavailable").body(okhttp3.ResponseBody.create("", null)).build();
+        }
+
+        void awaitRequest() throws InterruptedException {
+            assertTrue("Expected held request", started.await(15, java.util.concurrent.TimeUnit.SECONDS));
+        }
+    }
+
     @Test public void loginAndLanguageDialogUseSecureWindows() {
         try (var screen = ActivityScenario.launch(LoginActivity.class)) {
             screen.onActivity(activity -> assertTrue((activity.getWindow().getAttributes().flags
@@ -2564,6 +2677,13 @@ public class UserJourneyTest {
     }
 
     private void signInNewUser(String identity) {
+        registerFixtureUser(identity);
+        enter(R.id.password, "Test-" + identity + "-9");
+        clickId(R.id.sign_in);
+        await(By.desc(app.getString(R.string.more_tab)));
+    }
+
+    private void registerFixtureUser(String identity) {
         onView(withId(R.id.create_account)).perform(reveal(), activateControl());
         awaitActivity(RegisterActivity.class);
         enter(R.id.register_email, "t51-" + identity + "@example.test");
@@ -2574,9 +2694,6 @@ public class UserJourneyTest {
         onView(withId(R.id.register_submit)).perform(reveal(), activateControl());
         awaitActivity(LoginActivity.class);
         onView(withId(R.id.email)).check(matches(withText("t51-" + identity + "@example.test")));
-        enter(R.id.password, "Test-" + identity + "-9");
-        clickId(R.id.sign_in);
-        await(By.desc(app.getString(R.string.more_tab)));
     }
 
     private void awaitId(String id) { await(By.res(app.getPackageName(), id)); }

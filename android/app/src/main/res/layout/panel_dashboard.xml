@@ -317,7 +317,7 @@
                         style="@style/FinoraText.Caption"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/records_loading" />
+                        android:text="@string/loading_insights" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/dashboard_advice"

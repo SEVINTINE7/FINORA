@@ -864,6 +864,7 @@
     <string name="loading_insights">Working out your score</string>
     <string name="loading_history">Loading your months</string>
     <string name="loading_csv">Reading your file…</string>
+    <string name="loading_home">Loading your overview…</string>
     <string name="loading_list">Loading the list…</string>
     <string name="sms_input_label">Bank SMS text</string>
     <string name="sms_clipboard_paste">Paste</string>

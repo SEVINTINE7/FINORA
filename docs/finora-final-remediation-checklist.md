@@ -6,7 +6,8 @@ Sahan reports that Sevindu approved continuing the remaining remediation discuss
 - [x] T67.2 selected account name wraps at 130%. Isolated Android 17 and synthetic API verification reproduced the defect before the fix and passed after it, including uncertain response and duplicate handling.
 - [ ] T67 physical handset and spoken TalkBack follow-up. Retain the existing acceptance evidence and 11 pending Sinhala pairs.
 - [x] T71.2 Sinhala search hint fits at 130%. Isolated Android 17 verified hint visibility and accessibility text, Search-button filtering and keyboard Search.
-- [ ] T73 spinner and legacy copy, T66 English coaching in Sinhala mode. Address one subtask at a time.
+- [x] T73.4 Sign in spinner placement and Home/Records loading copy. Android 17 EN/SI light/dark at 130% passed four focused lifecycle runs. The new loading_home pair still needs native-speaker review.
+- [ ] T66 English coaching in Sinhala mode.
 - [ ] T74 stale Edit Profile PUT. Preserve D60 and the two-field PUT contract. Obtain approval for any changed write semantics.
 - [ ] Native-speaker review of the pinned 578 pending Android pairs. Start with T67 and T58, then planning and other groups. Review the category seeds and server email wording separately.
 - [ ] T39, T57 and T58 current-build acceptance, including comprehensive financial, functional, security, UI and accessibility checks.

@@ -180,13 +180,14 @@
                 android:accessibilityLiveRegion="polite"
                 android:visibility="gone" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/sign_in"
                 style="@style/FinoraButton.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/finora_space_l"
-                android:text="@string/sign_in" />
+                android:text="@string/sign_in"
+                app:backgroundTint="@null" />
 
             <Button
                 android:id="@+id/forgot_password"

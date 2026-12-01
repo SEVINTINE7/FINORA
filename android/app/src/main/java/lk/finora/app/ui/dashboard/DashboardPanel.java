@@ -110,7 +110,7 @@ public final class DashboardPanel {
         view.dashboardPrevious.setAlpha(view.dashboardPrevious.isEnabled() ? 1f : 0.38f);
         view.dashboardNext.setAlpha(view.dashboardNext.isEnabled() ? 1f : 0.38f);
         boolean failed = !busy && model.work.error != 0;
-        status(view.dashboardStatus, busy ? R.string.records_loading : failed ? model.work.error : 0, failed);
+        status(view.dashboardStatus, busy ? R.string.loading_home : failed ? model.work.error : 0, failed);
         view.dashboardRetry.setVisibility(failed ? View.VISIBLE : View.GONE);
         var snapshot = busy || failed ? null : model.snapshot;
         view.dashboardBalanceCard.setVisibility(snapshot == null ? View.GONE : View.VISIBLE);
@@ -242,7 +242,7 @@ public final class DashboardPanel {
         if (section.work.busy() || section.value == null && section.work.error == 0) {
             ring.setProgressCompat(0, false);
             view.dashboardScoreValue.setText("");
-            view.dashboardScoreText.setText(R.string.records_loading);
+            view.dashboardScoreText.setText(R.string.loading_insights);
             return;
         }
         if (section.work.error != 0 || section.value.total() == null) {
@@ -437,7 +437,7 @@ public final class DashboardPanel {
             body.setFocusable(false);
             if (!section.work.isCurrent()) return;
             if (section.work.busy() || section.value == null && section.work.error == 0) {
-                body.addView(padded(caption(context().getText(R.string.records_loading))));
+                body.addView(padded(caption(context().getText(R.string.loading_list))));
             } else if (section.work.error != 0) {
                 TextView error = caption(context().getText(section.work.error));
                 error.setTextColor(context().getColor(R.color.finora_error));

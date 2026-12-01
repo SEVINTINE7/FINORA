@@ -116,7 +116,7 @@ public final class TransactionListPanel {
         boolean busy = model.work.busy();
         boolean failed = !busy && model.work.error != 0;
         var items = model.pagination.items();
-        int message = busy && items.isEmpty() ? R.string.records_loading : failed ? model.work.error
+        int message = busy && items.isEmpty() ? R.string.loading_list : failed ? model.work.error
                 : !busy && model.pagination.hasCurrentResult() && items.isEmpty() ? R.string.records_empty : 0;
         FinancialCard.showState(view.recordsStatus, message, failed);
         view.recordsRetry.setVisibility(failed ? View.VISIBLE : View.GONE);
