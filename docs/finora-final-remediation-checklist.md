@@ -2,7 +2,8 @@
 
 Sahan reports that Sevindu approved continuing the remaining remediation discussed after the reconciliation at 40f7807. This records human-reported approval for scoped work under existing ownership. Independent acceptance and technical decisions still require their respective approvals.
 
-- [ ] T17/T19 isolated regressions. T10 remains in review. D79 permits these regressions while T10 stays in review. D57 specifies the permitted emulator environment.
+- [x] T17 isolated Budget regression passed in English and Sinhala and against isolated MySQL. See the [T17 tracker](../trackers/sevindu/4-planning-data.md#t17--monthly-budgets--fr04).
+- [ ] T19 isolated Savings Goal regression is next. D79 permits it while T10 remains in review. D57 specifies the permitted emulator environment.
 - [x] T67.2 selected account name wraps at 130%. Isolated Android 17 and synthetic API verification reproduced the defect before the fix and passed after it, including uncertain response and duplicate handling.
 - [ ] T67 physical handset and spoken TalkBack follow-up. Retain the existing acceptance evidence and 11 pending Sinhala pairs.
 - [x] T71.2 Sinhala search hint fits at 130%. Isolated Android 17 verified hint visibility and accessibility text, Search-button filtering and keyboard Search.

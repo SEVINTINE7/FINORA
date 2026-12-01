@@ -9,18 +9,18 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 - [x] T17.1 [API] CRUD `/api/v1/budgets` per category per month (`YYYY-MM`)
 - [x] T17.2 [API] `GET /api/v1/budgets?month=` returns limit, used, remaining, state `OK|NEAR(≥80%)|OVER`
 - [x] T17.3 [AND·Sahan] Budget list with progress bars + add/edit
-  - MD04 emulator forms verified list refresh after create/edit/delete and exact usage after transaction edits. The T17-specific physical-device checklist remains open.
+  - MD04 emulator forms verified list refresh after create/edit/delete and exact usage after transaction edits. D57 authorizes the isolated emulator for the T17.3 device check.
 
 **Done when**
 - [x] Tests: used amount counts only that month's expenses in that category; first/last day of month; over-spend state
 
 **Handoff notes:**
-- API done (T17.1–T17.2). T17.3 code done by Sevindu: `and:ui/budgets/` (list + form + ViewModels), `data/api/BudgetDto`, `data/repo/BudgetRepository`, Plan tab → Budgets in `MainActivity`; device check (EN/SI, TalkBack, 409, rotation) still open.
+- API done (T17.1–T17.2). T17.3 code by Sevindu covers the Budget list and form, ViewModels, DTO and repository, with entry through Plan in `MainActivity`.
 - 2026-11-25 emulator acceptance (D57), Pixel 10 Pro XL AVD Android 17, `finora_test` V22, synthetic accounts: `UserJourneyTest#planningScreensBudgetsBillsGoals` 1/1 pass twice (EN + SI, rotation, TalkBack labels in tree; 409 via a stale form → duplicate message). Sevindu heard TalkBack on Budgets: OK. Landscape rows can sit below the fold (scroll), not a defect.
 - `api:budget/`: `Budget`, repo, `BudgetService`, `BudgetController`, `dto/`. Spent amount from new `TransactionRepository.sumExpenseForCategory`.
 - Budgets only on EXPENSE categories (default or own); another user's category → 400. One budget per category + month → 409 `CONFLICT`.
 - `remaining` goes negative when over. used == limit is `NEAR` (OVER only when used > limit). 80% check uses multiplication, no division/rounding.
-- Tests: `BudgetControllerTest` (9) incl. first/last day, leap February, 80%/100% edges; suite 87/87. `docs/api-contract.md` updated.
+- D79 current-build regression from `ad218c6`: Android 17 EN/SI at 130% passed 2/2 for CRUD, invalid limit, exact cents, month selection, explicit retry after an injected GET failure, Dashboard agreement, persistence across sign-in and replacement-user isolation. Isolated MySQL Budget/Dashboard tests passed 16/16, including first/last day, leap February, state thresholds and foreign-user rejection. Android JVM 206/206, V1 debug and test APK builds passed, lint zero errors and four baseline warnings. Prior D57 speech and rotation evidence retained. T10 and independent review gates remain unchanged.
 
 
 ---

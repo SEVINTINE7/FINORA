@@ -1384,6 +1384,95 @@ public class UserJourneyTest {
         clickId(R.id.register_consent);
     }
 
+    @Test public void budgetCrudSurvivesRetryAndLoginReplacement() throws Exception {
+        var list = lk.finora.app.ui.budgets.BudgetListActivity.class;
+        var form = lk.finora.app.ui.budgets.BudgetFormActivity.class;
+        var month = java.time.YearMonth.now(java.time.ZoneId.of("Asia/Colombo"));
+        String language = InstrumentationRegistry.getArguments().getString("finoraSmsLanguage", "EN")
+                .toLowerCase(java.util.Locale.ROOT);
+        String owner = UUID.randomUUID().toString().replace("-", "");
+        try (var login = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(owner);
+            var categories = new org.json.JSONArray(readFixtureApi("categories"));
+            String category = "Food";
+            if ("si".equals(language)) {
+                long foodId = categoryFixtureId(categories, category);
+                for (int i = 0; i < categories.length(); i++) {
+                    var row = categories.getJSONObject(i);
+                    if (row.getLong("id") == foodId) category = row.getString("nameSi");
+                }
+            }
+            var loads = new AtomicInteger();
+            try (var transport = new PlanningTransportFixture(sessions, chain -> {
+                var request = chain.request();
+                if ("GET".equals(request.method()) && "/api/v1/budgets".equals(request.url().encodedPath())
+                        && loads.incrementAndGet() == 1) {
+                    throw new IOException("Synthetic budget connection failure");
+                }
+                return chain.proceed(request);
+            })) {
+                openBudgetList();
+                awaitButton(R.string.records_retry);
+                clickId(R.id.records_retry);
+                awaitText(app.getString(R.string.records_empty));
+                assertEquals(2, loads.get());
+                clickId(R.id.records_add);
+                awaitActivity(form);
+                select(R.id.form_kind, category);
+                enter(R.id.budget_limit, "0.00");
+                clickId(R.id.records_save);
+                awaitShown(app.getString(R.string.budget_limit_invalid));
+                enter(R.id.budget_limit, "100.07");
+                clickId(R.id.records_save);
+                String initial = app.getString(R.string.budget_left, "0.00", "100.07", "100.07");
+                await(By.desc(category + ". " + initial));
+                onView(withContentDescription(category + ". " + initial)).perform(reveal(), activateControl());
+                awaitActivity(form);
+                onView(withId(R.id.budget_limit)).check(matches(withText("100.07")));
+                enter(R.id.budget_limit, "250.19");
+                clickId(R.id.records_save);
+                await(By.desc(category + ". " + app.getString(R.string.budget_left, "0.00", "250.19", "250.19")));
+                clickId(R.id.budget_previous);
+                awaitShown(displayMonth(month.minusMonths(1), language));
+                awaitText(app.getString(R.string.records_empty));
+                clickId(R.id.budget_next);
+                await(By.desc(category + ". " + app.getString(R.string.budget_left, "0.00", "250.19", "250.19")));
+                var problems = new java.util.ArrayList<String>();
+                checkScreenText(list, language, 1.3f, problems);
+                assertTrue(String.join("\n", problems), problems.isEmpty());
+                pressBack();
+                awaitActivity(MainActivity.class);
+            }
+            tab(R.string.home_tab);
+            String details = app.getString(R.string.budget_left, "0.00", "250.19", "250.19");
+            onView(withContentDescription(category + ", " + details)).perform(reveal()).check(matches(isDisplayed()));
+            signOut();
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            openBudgetList();
+            awaitText(app.getString(R.string.records_empty));
+            pressBack();
+            awaitActivity(MainActivity.class);
+            signOut();
+            enter(R.id.email, "t51-" + owner + "@example.test");
+            enter(R.id.password, "Test-" + owner + "-9");
+            clickId(R.id.sign_in);
+            awaitActivity(MainActivity.class);
+            openBudgetList();
+            await(By.desc(category + ". " + details));
+            onView(withContentDescription(category + ". " + details))
+                    .perform(reveal(), androidx.test.espresso.action.ViewActions.longClick());
+            confirm();
+            awaitText(app.getString(R.string.records_empty));
+            assertEquals(0, new org.json.JSONArray(readFixtureApi("budgets?month=" + month)).length());
+        }
+    }
+
+    private static void openBudgetList() {
+        tab(R.string.plan_tab);
+        clickText(R.string.budget_list_title);
+        awaitActivity(lk.finora.app.ui.budgets.BudgetListActivity.class);
+    }
+
     @Test public void homeScoreOpensExistingMonthAwareDetails() {
         String language = InstrumentationRegistry.getArguments().getString("finoraSmsLanguage", "EN")
                 .toLowerCase(java.util.Locale.ROOT);
