@@ -104,6 +104,8 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`. Roles 
 ---
 
 ### T76 · More bank SMS formats · `ADMIN-05 / FR12`
+
+D81 expands implementation to a bank-independent offline parser. The [T76.1 outline and coverage matrix](../../docs/t76-bank-sms-engine.md) define recognition, confirmation, compatibility and acceptance. Review the outline before starting implementation.
 **Lead:** Sevindu · **Support:** Sahan (Android parser, D35 owner), Thilina (QA) · **Depends on:** T14, T45 · **Touches:** `android/app/src/main/assets/sms/bank_formats.json`, `and:sms/`, `android/app/src/test/` (parser fixtures), `mig:` (new seed migration), `api:smsformat/`
 **Detail: outline** — expand before coding (per bank: sender ID, alert types, exact markers/delimiters, number and date styles, synthetic fixtures) and show to Sevindu.
 
