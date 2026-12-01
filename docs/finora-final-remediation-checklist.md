@@ -7,7 +7,8 @@ Sahan reports that Sevindu approved continuing the remaining remediation discuss
 - [ ] T67 physical handset and spoken TalkBack follow-up. Retain the existing acceptance evidence and 11 pending Sinhala pairs.
 - [x] T71.2 Sinhala search hint fits at 130%. Isolated Android 17 verified hint visibility and accessibility text, Search-button filtering and keyboard Search.
 - [x] T73.4 Sign in spinner placement and Home/Records loading copy. Android 17 EN/SI light/dark at 130% passed four focused lifecycle runs. The new loading_home pair still needs native-speaker review.
-- [ ] T66 English coaching in Sinhala mode.
+- [x] T66.2 Sinhala Advice identifies server-owned English coaching and marks its language for accessibility. The original verified and rule-based prose, facts and catalogue localization are retained. The notice awaits native-speaker review.
+- [ ] Full T66 Sinhala coaching requires Sevindu and Thilina to approve source wording or structured rendering, validation and fallback, and compatibility with frozen deliveries and ratings. D58 currently documents English coaching. No language parameter or alternative delivery was added.
 - [ ] T74 stale Edit Profile PUT. Preserve D60 and the two-field PUT contract. Obtain approval for any changed write semantics.
 - [ ] Native-speaker review of the pinned 578 pending Android pairs. Start with T67 and T58, then planning and other groups. Review the category seeds and server email wording separately.
 - [ ] T39, T57 and T58 current-build acceptance, including comprehensive financial, functional, security, UI and accessibility checks.

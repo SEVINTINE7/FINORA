@@ -2,6 +2,9 @@ package lk.finora.app.ui.advice;
 
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.LocaleSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -125,7 +128,11 @@ public final class AdviceActivity extends SecureActivity {
         if (!any) return;
         boolean verified = model.result.verified();
         view.adviceBannerTitle.setText(verified ? R.string.advice_verified : R.string.advice_rules);
-        view.adviceBannerText.setText(verified ? R.string.advice_verified_help : R.string.advice_rules_help);
+        String help = getString(verified ? R.string.advice_verified_help : R.string.advice_rules_help);
+        boolean englishCoaching = "si".equals(locale().getLanguage())
+                && model.result.items().stream().anyMatch(item -> AdviceRules.section(item.actionId()) != 0);
+        view.adviceBannerText.setText(englishCoaching
+                ? help + "\n\n" + getString(R.string.advice_coaching_english_notice) : help);
         view.adviceBannerIcon.setImageResource(verified ? R.drawable.finora_ic_shield : R.drawable.finora_ic_info);
         view.adviceBanner.setCardBackgroundColor(getColor(verified ? R.color.finora_success_surface : R.color.finora_neutral_surface));
         view.adviceBannerTitle.setTextColor(getColor(verified ? R.color.finora_green : R.color.finora_ink));
@@ -139,7 +146,14 @@ public final class AdviceActivity extends SecureActivity {
         int section = AdviceRules.section(item.actionId());
         card.adviceItemTitle.setText(section != 0 ? section : R.string.advice_next_step);
         ViewCompat.setAccessibilityHeading(card.adviceItemTitle, true);
-        card.adviceItemText.setText(section != 0 ? item.text() : adviceText(item));
+        if (section != 0 && "si".equals(locale().getLanguage())) {
+            // D58 coaching prose is server-owned English. Mark its language for speech without rewriting it.
+            var coaching = new SpannableString(item.text());
+            coaching.setSpan(new LocaleSpan(Locale.ENGLISH), 0, coaching.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            card.adviceItemText.setText(coaching);
+        } else {
+            card.adviceItemText.setText(section != 0 ? item.text() : adviceText(item));
+        }
         card.adviceIcon.setImageResource(AdviceRules.icon(item.actionId()));
         int[][] tones = {
                 {R.color.finora_success_surface, R.color.finora_green},

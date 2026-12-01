@@ -1384,6 +1384,80 @@ public class UserJourneyTest {
         clickId(R.id.register_consent);
     }
 
+    @Test public void adviceIdentifiesEnglishCoachingAfterLocaleSwitch() throws Exception {
+        String coaching = "Keep LKR 1250.75 for needs and bills.";
+        String catalogue = "Reported spending exceeds recorded income by LKR 50.25.";
+        var responseKind = new java.util.concurrent.atomic.AtomicReference<>("RULE");
+        var runner = InstrumentationRegistry.getInstrumentation();
+        var advice = lk.finora.app.ui.advice.AdviceActivity.class;
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            try (var transport = new PlanningTransportFixture(sessions, chain -> {
+                var url = chain.request().url();
+                if (!"/api/v1/advice".equals(url.encodedPath())) return chain.proceed(chain.request());
+                assertEquals("V1", url.queryParameter("mode"));
+                assertNull(url.queryParameter("language"));
+                var month = url.queryParameter("month");
+                String source = responseKind.get();
+                boolean error = "ERROR".equals(source);
+                String body = error ? "" : """
+                        {"month":"%1$s","id":7,"source":"%2$s","verified":%3$s,"rating":null,"items":[
+                          {"actionId":"SALARY_PLAN","text":"%4$s","numbers":[
+                            {"factKey":"PLAN_NEEDS","value":1250.75,"unit":"LKR","period":"%1$s"}]},
+                          {"actionId":"REVIEW_SPENDING_DEFICIT","text":"%5$s","numbers":[
+                            {"factKey":"SPENDING_DEFICIT","value":50.25,"unit":"LKR","period":"%1$s"}]}]}
+                        """.formatted(month, source, "AI".equals(source), coaching, catalogue);
+                return new okhttp3.Response.Builder().request(chain.request()).protocol(okhttp3.Protocol.HTTP_1_1)
+                        .code(error ? 503 : 200).message("Synthetic advice fixture")
+                        .body(okhttp3.ResponseBody.create(body, okhttp3.MediaType.get("application/json"))).build();
+            }); var screen = ActivityScenario.launch(advice)) {
+                awaitShown(coaching);
+                awaitShown(catalogue);
+                onView(withId(R.id.advice_banner_text)).check(matches(withText(R.string.advice_rules_help)));
+
+                runner.runOnMainSync(() -> LocaleHelper.apply("SI"));
+                assertSinhalaCoaching(coaching, R.string.advice_rules);
+
+                responseKind.set("ERROR");
+                clickId(R.id.switch_previous);
+                awaitShown(app.getString(R.string.records_failed));
+                onView(withId(R.id.advice_banner)).check(matches(not(isDisplayed())));
+                responseKind.set("AI");
+                clickId(R.id.advice_retry);
+                assertSinhalaCoaching(coaching, R.string.advice_verified);
+
+                runner.runOnMainSync(() -> LocaleHelper.apply("EN"));
+                var problems = new java.util.ArrayList<String>();
+                checkScreenText(advice, "en", 1.3f, problems);
+                assertTrue(String.join("\n", problems), problems.isEmpty());
+                awaitShown(coaching);
+                awaitShown(catalogue);
+                onView(withId(R.id.advice_banner_text)).check(matches(withText(R.string.advice_verified_help)));
+            }
+        } finally {
+            runner.runOnMainSync(() -> LocaleHelper.apply("EN"));
+        }
+    }
+
+    private void assertSinhalaCoaching(String coaching, int banner) {
+        var problems = new java.util.ArrayList<String>();
+        checkScreenText(lk.finora.app.ui.advice.AdviceActivity.class, "si", 1.3f, problems);
+        assertTrue(String.join("\n", problems), problems.isEmpty());
+        awaitShown(app.getString(banner));
+        var notice = app.getString(R.string.advice_coaching_english_notice);
+        onView(withId(R.id.advice_banner_text)).check(matches(withText(containsString(notice))));
+        onView(withText(coaching)).check((view, failure) -> {
+            if (failure != null) throw failure;
+            var text = (android.text.Spanned) ((TextView) view).getText();
+            var spans = text.getSpans(0, text.length(), android.text.style.LocaleSpan.class);
+            assertEquals(1, spans.length);
+            assertEquals(java.util.Locale.ENGLISH, spans[0].getLocale());
+            assertEquals(0, text.getSpanStart(spans[0]));
+            assertEquals(text.length(), text.getSpanEnd(spans[0]));
+        });
+        awaitShown(app.getString(R.string.advice_action_deficit, "50.25"));
+    }
+
     @Test public void loginAndShellLoadingStatesRecover() throws Exception {
         var args = InstrumentationRegistry.getArguments();
         String language = args.getString("finoraSmsLanguage", "EN").toLowerCase(java.util.Locale.ROOT);

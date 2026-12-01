@@ -357,6 +357,7 @@
     <string name="advice_action_reserve">Declared emergency reserves are LKR %1$s. The next reserve milestone is LKR %2$s. Build gradually after essentials and due payments.</string>
     <string name="advice_action_goal">Recorded goal allocations remain LKR %1$s below current targets. Review affordability before allocating more.</string>
     <string name="advice_action_savings">Recorded headroom supports up to LKR %1$s toward the initial savings target. Confirm all essential costs and obligations first.</string>
+    <string name="advice_coaching_english_notice">Coaching guidance is currently shown in English.</string>
     <string name="advice_goal_prompt">Plan advice for</string>
     <string name="advice_goal_none">No goal (general advice)</string>
     <string name="advice_section_goal">Plan for your goal</string>
