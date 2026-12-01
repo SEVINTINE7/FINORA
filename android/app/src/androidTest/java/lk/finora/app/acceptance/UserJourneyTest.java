@@ -709,7 +709,7 @@ public class UserJourneyTest {
     }
 
     private static void checkScreenText(Class<? extends android.app.Activity> screen, String language,
-            float scale, java.util.List<String> problems) {
+            float scale, java.util.List<String> problems, int... intentionalEllipsis) {
         awaitActivity(screen);
         var instrumentation = InstrumentationRegistry.getInstrumentation();
         var localeReady = new AtomicBoolean();
@@ -739,12 +739,13 @@ public class UserJourneyTest {
             }
             String context = screen.getSimpleName() + "/" + language + "/" + scale;
             assertTrue("No visible text checked on " + context,
-                    checkVisibleText(activity.findViewById(android.R.id.content), context, problems) > 0);
+                    checkVisibleText(activity.findViewById(android.R.id.content), context, problems, intentionalEllipsis) > 0);
             android.util.Log.i("FinoraTextFitTest", "Checked " + context);
         });
     }
 
-    private static int checkVisibleText(View view, String context, java.util.List<String> problems) {
+    private static int checkVisibleText(View view, String context, java.util.List<String> problems,
+            int... intentionalEllipsis) {
         if (!view.isShown()) return 0;
         int count = 0;
         if (view instanceof TextView text && !(text instanceof EditText) && text.length() > 0) {
@@ -757,7 +758,10 @@ public class UserJourneyTest {
                     problems.add("Text height exceeded on " + label);
                 }
                 for (int line = 0; line < layout.getLineCount(); line++) {
-                    if (layout.getEllipsisCount(line) != 0 || layout.getLineMax(line) > layout.getWidth() + 1f) {
+                    boolean expectedEllipsis = text.getEllipsize() == android.text.TextUtils.TruncateAt.MIDDLE
+                            && java.util.Arrays.stream(intentionalEllipsis).anyMatch(id -> id == text.getId());
+                    if ((!expectedEllipsis && layout.getEllipsisCount(line) != 0)
+                            || layout.getLineMax(line) > layout.getWidth() + 1f) {
                         problems.add("Text width exceeded on " + label);
                         break;
                     }
@@ -766,7 +770,7 @@ public class UserJourneyTest {
         }
         if (view instanceof ViewGroup group) {
             for (int i = 0; i < group.getChildCount(); i++) {
-                count += checkVisibleText(group.getChildAt(i), context, problems);
+                count += checkVisibleText(group.getChildAt(i), context, problems, intentionalEllipsis);
             }
         }
         return count;
@@ -1938,6 +1942,107 @@ public class UserJourneyTest {
         }
         await(By.textContains(app.getString(R.string.sms_batch_saved, saved)));
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
+    }
+
+    @Test public void settingsLanguagePatchPreservesEditedProfile() throws Exception {
+        String identity = UUID.randomUUID().toString().replace("-", "");
+        String email = "t51-" + identity + "@example.test";
+        String renamed = "Synthetic updated profile";
+        var settings = lk.finora.app.ui.settings.SettingsActivity.class;
+        var editProfile = lk.finora.app.ui.settings.EditProfileActivity.class;
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(identity);
+            tab(R.string.more_tab);
+            clickText(R.string.settings_title);
+            awaitActivity(settings);
+            clickId(R.id.settings_edit_profile);
+            awaitActivity(editProfile);
+            await(By.res(app.getPackageName(), "profile_name_input").enabled(true));
+            onView(withId(R.id.profile_email_input)).check(matches(withText(email)));
+            var original = readSignedInProfile();
+            String initialLanguage = original.getString("language");
+            enter(R.id.profile_name_input, "");
+            clickId(R.id.records_save);
+            awaitShown(app.getString(R.string.register_name_invalid));
+            assertEquals(original.getString("fullName"), readSignedInProfile().getString("fullName"));
+            enter(R.id.profile_name_input, renamed);
+            clickId(R.id.records_save);
+            awaitShown(app.getString(R.string.profile_saved));
+            var baseline = readSignedInProfile();
+            assertEquals(renamed, baseline.getString("fullName"));
+            assertEquals(email, baseline.getString("email"));
+            assertEquals(initialLanguage, baseline.getString("language"));
+            pressBack();
+            awaitActivity(settings);
+
+            String[] changes = "SI".equals(initialLanguage) ? new String[]{"EN", "SI"}
+                    : new String[]{"SI", "EN", "SI"};
+            for (String selected : changes) {
+                int option = "SI".equals(selected) ? R.id.settings_language_si : R.id.settings_language_en;
+                onView(withId(option)).perform(reveal());
+                await(By.res(app.getPackageName(), "SI".equals(selected)
+                        ? "settings_language_si" : "settings_language_en").enabled(true));
+                clickId(option);
+                var problems = new java.util.ArrayList<String>();
+                checkScreenText(settings, selected.toLowerCase(java.util.Locale.ROOT), 1.3f, problems,
+                        R.id.profile_email);
+                assertTrue(String.join("\n", problems), problems.isEmpty());
+                var saved = readSignedInProfile();
+                assertEquals(selected, saved.getString("language"));
+                for (String key : new String[]{"fullName", "email", "consentVersion"}) {
+                    assertEquals(baseline.getString(key), saved.getString(key));
+                }
+                assertTrue(sameProfileAlerts(baseline, saved));
+            }
+
+            clearSession();
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+                LocaleHelper.apply("EN");
+                app.startActivity(new android.content.Intent(app, LoginActivity.class)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                                | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            });
+            awaitActivity(LoginActivity.class);
+            enter(R.id.email, email);
+            enter(R.id.password, "Test-" + identity + "-9");
+            clickId(R.id.sign_in);
+            var problems = new java.util.ArrayList<String>();
+            checkScreenText(MainActivity.class, "si", 1.3f, problems, R.id.profile_email);
+            assertTrue(String.join("\n", problems), problems.isEmpty());
+            tab(R.string.more_tab);
+            clickText(R.string.settings_title);
+            awaitActivity(settings);
+            onView(withId(R.id.settings_language_si)).check(matches(isChecked()));
+            clickId(R.id.settings_edit_profile);
+            awaitActivity(editProfile);
+            await(By.res(app.getPackageName(), "profile_name_input").enabled(true));
+            onView(withId(R.id.profile_name_input)).check(matches(withText(renamed)));
+            onView(withId(R.id.profile_email_input)).check(matches(withText(email)));
+        } finally {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> LocaleHelper.apply("EN"));
+        }
+    }
+
+    private org.json.JSONObject readSignedInProfile() throws Exception {
+        var request = new okhttp3.Request.Builder().url(lk.finora.app.BuildConfig.API_BASE_URL + "api/v1/me")
+                .build();
+        try (var response = lk.finora.app.data.api.SessionClient.get(sessions).newCall(request).execute()) {
+            assertEquals(200, response.code());
+            return new org.json.JSONObject(response.body().string());
+        }
+    }
+
+    private static boolean sameProfileAlerts(org.json.JSONObject baseline, org.json.JSONObject saved)
+            throws org.json.JSONException {
+        var before = baseline.getJSONObject("alerts");
+        var after = saved.getJSONObject("alerts");
+        if (before.length() != after.length()) return false;
+        var keys = before.keys();
+        while (keys.hasNext()) {
+            String key = keys.next();
+            if (!before.get(key).equals(after.get(key))) return false;
+        }
+        return true;
     }
 
     @Test public void authenticatedChangePasswordUsesExistingSecurityContract() throws Exception {
