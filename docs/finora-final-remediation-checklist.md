@@ -15,7 +15,7 @@ Sahan reports that Sevindu approved continuing the remaining remediation discuss
 - [ ] T39, T57 and T58 current-build acceptance, including comprehensive financial, functional, security, UI and accessibility checks.
 - [ ] T40.1 and deployed T74.5. Obtain the approved signed APK, deployed API identity, authorized disposable staging accounts and mailbox.
 - [ ] T76 approved sender IDs and redacted structures, synthetic fixtures and matching app/server definitions. The first senderless BOC fixture and explicit missing-date selection are approved. BOC Inbox still needs the exact observed sender ID.
-- [ ] D81 offline bank SMS engine. The [first T76.2 fixture and expected output](t76-bank-sms-engine.md#acceptance) are pinned. Next is T76.3 generic recognition and confirmation for the approved senderless case, retaining NSB behavior. Broader fixtures and release verification remain open.
+- [ ] D81 offline bank SMS engine. T76.3 implements generic transfer recognition and confirmation for the [approved senderless fixture](t76-bank-sms-engine.md#acceptance). Broader recognition, fixtures, Inbox senders and release verification remain open.
 - [ ] T77 owner-approved financial rules and API contracts, ownership and prerequisite closure.
 - [ ] Exact-revision hosted CI, independent audit and verified handover.
 - [ ] API CI handover blocker. Run 46691702899 (748b159) failed at ./mvnw -B verify, as did run 46689208747 (40f7807). The GitHub log endpoint returned HTTP 403 to this session. Obtain authorized read access or ask Sevindu to provide the sanitized failing step log. Root cause remains unverified.

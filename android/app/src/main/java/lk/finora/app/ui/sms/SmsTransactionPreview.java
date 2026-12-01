@@ -69,6 +69,11 @@ final class SmsTransactionPreview {
         for (Parsed row : rows) drafts.add(new SmsPreviewDraft(row));
     }
 
+    void replaceSenderless(Parsed row, String hash) {
+        clear();
+        drafts.add(SmsPreviewDraft.senderless(row, hash));
+    }
+
     void open() { open(null); }
 
     void openManual(String sourceHash) { open(sourceHash); }
@@ -148,7 +153,8 @@ final class SmsTransactionPreview {
             var save = review.getButton(AlertDialog.BUTTON_POSITIVE);
             if (save != null) {
                 save.setText(activity.getResources().getQuantityString(R.plurals.sms_review_save, selected, selected));
-                save.setEnabled(selected > 0);
+                save.setEnabled(selected > 0 && drafts.stream()
+                        .noneMatch(draft -> draft.selected() && draft.fields().date() == null));
             }
         };
         for (int index = 0; index < drafts.size(); index++) {
@@ -192,8 +198,20 @@ final class SmsTransactionPreview {
                                 current.fields().merchant() == null ? "" : current.fields().merchant(),
                                 current.accountId(), id, current.selected()));
                     }, requests, at);
+            if (fields.date() == null) card.reviewEdit.setText(R.string.transaction_choose_date);
             card.reviewEdit.setOnClickListener(view -> {
-                if (requests.isCurrent() && at < drafts.size()) edit(requests, choices, at, null);
+                if (!requests.isCurrent() || at >= drafts.size()) return;
+                if (drafts.get(at).fields().date() != null) {
+                    edit(requests, choices, at, null);
+                    return;
+                }
+                pickDate(null, date -> {
+                    if (!requests.isCurrent() || dialog != review || at >= drafts.size()) return;
+                    var current = drafts.get(at);
+                    drafts.set(at, current.edit(current.fields().amount(), date, "",
+                            current.accountId(), current.categoryId(), current.selected()));
+                    showRows(requests, choices);
+                });
             });
             warnings.add(card.reviewWarning);
             sheet.reviewCards.addView(card.getRoot());
@@ -239,7 +257,7 @@ final class SmsTransactionPreview {
         var selected = new ArrayList<SmsBatchItem>();
         for (var draft : drafts) {
             if (!draft.selected()) continue;
-            if (draft.accountId() == null || draft.fields().date().getYear() < 1000
+            if (draft.accountId() == null || draft.fields().date() == null || draft.fields().date().getYear() < 1000
                     || draft.fields().date().getYear() > 9999) {
                 cannotSave(requests, choices);
                 return;
@@ -355,16 +373,12 @@ final class SmsTransactionPreview {
         else date.setText(activity.getString(R.string.sms_preview_date, ImportRows.date(activity, selectedDate[0])));
         date.setIconResource(R.drawable.finora_ic_calendar);
         date.setMinHeight(ImportRows.dp(activity, 48));
-        date.setOnClickListener(view -> {
-            var day = selectedDate[0] == null ? LocalDate.now() : selectedDate[0];
-            datePicker = new DatePickerDialog(activity, (ignored, year, month, selection) -> {
+        date.setOnClickListener(view -> pickDate(selectedDate[0], day -> {
                 if (!requests.isCurrent()) return;
-                selectedDate[0] = LocalDate.of(year, month + 1, selection);
+                selectedDate[0] = day;
                 date.setError(null);
                 date.setText(activity.getString(R.string.sms_preview_date, ImportRows.date(activity, selectedDate[0])));
-            }, day.getYear(), day.getMonthValue() - 1, day.getDayOfMonth());
-            SecureActivity.showSecure(datePicker);
-        });
+        }));
         form.addView(date);
         var merchant = editText(form, R.string.transaction_merchant, fields == null ? null : fields.merchant(),
                 InputType.TYPE_CLASS_TEXT, 100);
@@ -416,6 +430,14 @@ final class SmsTransactionPreview {
         panel.setPadding(padding, padding, padding, padding);
         panel.setSaveFromParentEnabled(false);
         return panel;
+    }
+
+    private void pickDate(LocalDate selected, java.util.function.Consumer<LocalDate> chosen) {
+        var start = selected == null ? LocalDate.now(java.time.ZoneId.of("Asia/Colombo")) : selected;
+        datePicker = new DatePickerDialog(activity, (ignored, year, month, day) ->
+                chosen.accept(LocalDate.of(year, month + 1, day)),
+                start.getYear(), start.getMonthValue() - 1, start.getDayOfMonth());
+        SecureActivity.showSecure(datePicker);
     }
 
     private EditText editText(LinearLayout parent, int hint, String value, int inputType, int maxLength) {

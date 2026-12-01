@@ -69,7 +69,8 @@ final class SmsLocalResults {
     static String text(Context context, SmsParseResult result) {
         if (result instanceof SmsParseResult.Parsed parsed) {
             String record = context.getString(R.string.sms_extracted_record,
-                    parsed.amount().toPlainString(), parsed.date().toString(),
+                    parsed.amount().toPlainString(), parsed.date() == null
+                            ? context.getString(R.string.transaction_choose_date) : parsed.date().toString(),
                     context.getString(parsed.direction() == SmsParseResult.Direction.DEBIT
                             ? R.string.sms_direction_debit : R.string.sms_direction_credit));
             return parsed.merchant() == null ? record

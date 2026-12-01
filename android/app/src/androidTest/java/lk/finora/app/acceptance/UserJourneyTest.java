@@ -2284,6 +2284,69 @@ public class UserJourneyTest {
         }
     }
 
+    @Test public void senderlessTransferRequiresDateAndConfirmationAndDeduplicates() throws Exception {
+        String wallet = "Synthetic transfer wallet";
+        String message = "Transfer Credit Rs 400.00 To A/C No XXXXXXXXX034. Balance available Rs 10501.29"
+                + " - Thank you for banking with BOC";
+        var date = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Colombo"));
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            tab(R.string.more_tab);
+            clickText(R.string.account_list_title);
+            awaitId("records_add");
+            clickId(R.id.records_add);
+            enter(R.id.form_name, wallet);
+            enter(R.id.account_balance, "0.00");
+            clickId(R.id.records_save);
+            awaitText(wallet);
+            pressBack();
+            awaitActivity(MainActivity.class);
+            tab(R.string.records_tab);
+            openImport(R.string.sms_access_title);
+            clickId(R.id.sms_paste_entry_action);
+            awaitActivity(lk.finora.app.ui.sms.PasteSmsActivity.class);
+            for (int attempt = 0; attempt < 2; attempt++) {
+                enter(R.id.sms_paste_input, message);
+                clickId(R.id.sms_analyze_action);
+                await(By.desc(app.getString(R.string.sms_extracted_record, "400.00",
+                        app.getString(R.string.transaction_choose_date), app.getString(R.string.sms_direction_credit))));
+                clickId(R.id.sms_paste_preview);
+                awaitText(app.getString(R.string.sms_review_intro));
+                onView(withId(android.R.id.button1)).inRoot(isDialog()).check(matches(not(isEnabled())));
+                onView(withId(R.id.review_edit)).inRoot(isDialog()).perform(reveal(), activateControl());
+                confirm();
+                onView(withId(R.id.review_account)).inRoot(isDialog()).perform(new ViewAction() {
+                    @Override public Matcher<View> getConstraints() { return isAssignableFrom(android.widget.Spinner.class); }
+                    @Override public String getDescription() { return "select the disposable transfer account"; }
+                    @Override public void perform(UiController controller, View view) {
+                        var picker = (android.widget.Spinner) view;
+                        assertEquals(wallet, picker.getItemAtPosition(1));
+                        picker.setSelection(1);
+                    }
+                });
+                int before = new org.json.JSONObject(readFixtureApi("transactions")).getJSONArray("items").length();
+                assertEquals(attempt, before);
+                confirm();
+                awaitButton(R.string.sms_batch_save);
+                assertEquals(before, new org.json.JSONObject(readFixtureApi("transactions")).getJSONArray("items").length());
+                confirm();
+                await(By.textContains(app.getString(R.string.sms_batch_saved, attempt == 0 ? 1 : 0)));
+                confirm();
+            }
+            var items = new org.json.JSONObject(readFixtureApi("transactions")).getJSONArray("items");
+            assertEquals(1, items.length());
+            var item = items.getJSONObject(0);
+            assertEquals("INCOME", item.getString("type"));
+            assertEquals(0, new java.math.BigDecimal("400.00").compareTo(new java.math.BigDecimal(item.getString("amount"))));
+            assertEquals(date.toString(), item.getString("txnDate"));
+            pressBack();
+            pressBack();
+            awaitActivity(MainActivity.class);
+            tab(R.string.home_tab);
+            await(By.desc(app.getString(R.string.dashboard_income, "400.00")));
+        }
+    }
+
     @Test public void syntheticPasteFeedsInsightsAndPlanningSupportsSinhala() {
         org.junit.Assume.assumeTrue("Integrated journey requires the acceptance APK",
                 isAcceptancePackage());

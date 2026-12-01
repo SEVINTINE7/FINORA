@@ -25,6 +25,7 @@ public final class ImportRows {
     private ImportRows() {}
 
     public static String date(Context context, LocalDate date) {
+        if (date == null) return context.getString(R.string.transaction_choose_date);
         Locale locale = context.getResources().getConfiguration().getLocales().get(0);
         return date.format(DateTimeFormatter.ofPattern("d MMM yyyy", locale));
     }

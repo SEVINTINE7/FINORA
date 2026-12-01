@@ -19,6 +19,10 @@ record SmsPreviewDraft(Parsed fields, Long accountId, Long categoryId, boolean s
         return new SmsPreviewDraft(fields, null, null, true, hash, true);
     }
 
+    static SmsPreviewDraft senderless(Parsed fields, String hash) {
+        return new SmsPreviewDraft(fields, null, null, true, hash, false);
+    }
+
     static BigDecimal amount(String text) {
         if (!text.matches("[0-9]{1,13}(\\.[0-9]{1,2})?")) return null;
         var value = new BigDecimal(text);

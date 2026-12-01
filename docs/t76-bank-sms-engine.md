@@ -24,7 +24,7 @@ D81 records Sevindu’s approval as reported by Sahan. Sahan confirmed that Sevi
 | Check | Evidence required |
 |---|---|
 | Regression baseline | D35 NSB POS debit, outgoing CEFT debit and incoming CEFT credit retain exact extraction. Verify approved and wrong sender, senderless match, malformed variants and local fallback. |
-| BOC Transfer Credit | [Approved senderless synthetic fixture](../android/app/src/test/resources/sms/boc_transfer_credit_synthetic.txt). Expected inferred bank BOC, credit/income of exactly LKR 400.00, masked suffix `034` identified locally, and LKR 10501.29 classified as available balance. The fixture supplies no date, time, merchant or reference. Prefill the existing confirmation flow, require explicit date and account selection and wait for confirmation before any write. The current parser returns `UNKNOWN_FORMAT`. |
+| BOC Transfer Credit | [Approved senderless synthetic fixture](../android/app/src/test/resources/sms/boc_transfer_credit_synthetic.txt). The baseline returned `UNKNOWN_FORMAT`. T76.3 adds a reusable senderless transfer grammar after approved template matching. It recognizes exactly LKR 400.00 credit, validates the masked account and parses the balance separately. Bank and account hints are transient. The existing review flow requires explicit date and account selection and final confirmation. The existing owner-scoped HMAC identity is retained across edits and retries. |
 | Generic safety | Cover supported transaction kinds and languages, punctuation and grouping, fees and references, missing date, competing amounts, contradictions, wrong sender, unknown formats, OTPs, promotions and balance-only negatives. Validate cancellation and operation limits. |
 | End to end | Isolated live API and Android synthetic journeys for prefill, missing-field prompts, cancel, confirmed save, exact persisted values and Dashboard totals. Include duplicate and uncertain-submit recovery, replacement login and absence of raw data in payloads and logs. |
 | Compatibility | Android/server definition parity, rejection of invalid or incompatible updates, offline fallback, server disablement and debug/release permission isolation. Test English/Sinhala UI and accessible confirmation, separately from SMS terminology coverage. |
@@ -37,7 +37,7 @@ Target roster pinned to the [Central Bank of Sri Lanka banking roster at 31 Dece
 | Institutions | Coverage |
 |---|---|
 | National Savings Bank | D35 verified English templates for POS debit and incoming/outgoing CEFT only. |
-| Bank of Ceylon | English Transfer Credit fixture approved for senderless Paste. Positive recognition and exact Inbox sender ID remain pending. |
+| Bank of Ceylon | Senderless English Transfer Credit fixture verified. Exact Inbox sender ID, sender-bound templates and other alert types remain pending. |
 | Hatton National Bank, DFCC Bank, People’s Bank, Seylan Bank, Sampath Bank, Commercial Bank of Ceylon, Nations Trust Bank | D76 priorities. Fixtures and coverage unverified. |
 | Amana Bank, Bank of China, Cargills Bank, Citibank, Deutsche Bank, Habib Bank, Indian Bank, Indian Overseas Bank, MCB Bank | Licensed commercial bank targets. Coverage unverified. |
 | National Development Bank, Pan Asia Banking Corporation, Public Bank, Standard Chartered Bank, State Bank of India, HSBC, Union Bank of Colombo | Licensed commercial bank targets. Coverage unverified. |
