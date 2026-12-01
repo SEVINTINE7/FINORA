@@ -108,7 +108,8 @@ public class UserJourneyTest {
                 PackageManager.PERMISSION_DENIED, app.checkSelfPermission(Manifest.permission.READ_SMS));
         sessions = TokenStore.open(app);
         clearSession();
-        instrumentation.runOnMainSync(() -> LocaleHelper.apply("EN"));
+        String fixtureLanguage = arguments.getString("finoraSmsLanguage", "EN");
+        instrumentation.runOnMainSync(() -> LocaleHelper.apply(fixtureLanguage));
     }
 
     private boolean isAcceptancePackage() {
@@ -1662,7 +1663,6 @@ public class UserJourneyTest {
 
             openImport(R.string.sms_access_title);
             awaitActivity(lk.finora.app.ui.sms.SmsAccessActivity.class);
-            awaitId("sms_paste_entry_action");
             clickId(R.id.sms_paste_entry_action);
             awaitActivity(lk.finora.app.ui.sms.PasteSmsActivity.class);
             awaitId("sms_paste_action");
@@ -1720,23 +1720,22 @@ public class UserJourneyTest {
             var config = new android.content.res.Configuration(app.getResources().getConfiguration());
             config.setLocale(java.util.Locale.forLanguageTag("si"));
             var sinhala = app.createConfigurationContext(config);
-            chooseTestLanguage("si");
+            tab(R.string.more_tab);
+            clickId(R.id.more_language);
+            dialogChoice(sinhala.getString(R.string.language_sinhala));
             await(By.desc(sinhala.getString(R.string.plan_tab)));
             awaitActivity(MainActivity.class);
             onView(withId(R.string.plan_tab))
                     .perform(activateControl());
-            onView(allOf(isClickable(), withText(sinhala.getString(R.string.planning_guide))))
-                    .perform(reveal(), activateControl());
+            clickId(R.id.plan_guide);
             onView(withHint(sinhala.getString(R.string.planning_funds))).perform(reveal()).check(matches(isDisplayed()));
-            onView(allOf(isClickable(), withText(sinhala.getString(R.string.planning_assumptions))))
-                    .perform(reveal(), activateControl());
-            onView(withText(sinhala.getString(R.string.planning_guide_assumptions))).inRoot(isDialog())
+            clickId(R.id.planning_info);
+            onView(withText(org.hamcrest.Matchers.containsString(sinhala.getString(R.string.planning_guide_assumptions)))).inRoot(isDialog())
                     .check(matches(isDisplayed()));
             onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
             pressBack();
             awaitActivity(MainActivity.class);
-            onView(allOf(isClickable(), withText(sinhala.getString(R.string.planning_simulator))))
-                    .perform(reveal(), activateControl());
+            clickId(R.id.plan_simulator);
             awaitText(sinhala.getString(R.string.planning_no_goals));
         } finally {
             runner.runOnMainSync(() -> {
@@ -1846,7 +1845,7 @@ public class UserJourneyTest {
         button.click();
     }
 
-    @Test public void manualSmsImportKeepsDuplicateIdentityAcrossFieldChanges() {
+    @Test public void manualSmsImportKeepsDuplicateIdentityAcrossFieldChanges() throws Exception {
         var runner = InstrumentationRegistry.getInstrumentation();
         var clipboard = app.getSystemService(ClipboardManager.class);
         String account = "Synthetic SMS review wallet";
@@ -1865,7 +1864,6 @@ public class UserJourneyTest {
             tab(R.string.records_tab);
             openImport(R.string.sms_access_title);
             awaitActivity(lk.finora.app.ui.sms.SmsAccessActivity.class);
-            awaitId("sms_paste_entry_action");
             clickId(R.id.sms_paste_entry_action);
             awaitActivity(lk.finora.app.ui.sms.PasteSmsActivity.class);
 
@@ -1878,7 +1876,28 @@ public class UserJourneyTest {
             awaitText(app.getString(R.string.sms_manual_review_guidance));
             onView(withId(android.R.id.button2)).inRoot(isDialog()).perform(activateControl());
 
-            saveManualSms(account, "1250.75", 1);
+            var requests = new java.util.concurrent.atomic.AtomicInteger();
+            var firstPayload = new java.util.concurrent.atomic.AtomicReference<okio.ByteString>();
+            try (var fault = new PlanningTransportFixture(sessions, chain -> {
+                if (!"/api/v1/transactions/batch".equals(chain.request().url().encodedPath())) {
+                    return chain.proceed(chain.request());
+                }
+                var body = new okio.Buffer();
+                chain.request().body().writeTo(body);
+                var payload = body.readByteString();
+                if (requests.incrementAndGet() == 1) {
+                    firstPayload.set(payload);
+                    try (var committed = chain.proceed(chain.request())) {
+                        assertTrue("Isolated server accepted initial batch", committed.isSuccessful());
+                    }
+                    throw new IOException("Synthetic response loss after commit");
+                }
+                assertTrue("Explicit retry must use the exact frozen payload", payload.equals(firstPayload.get()));
+                return chain.proceed(chain.request());
+            })) {
+                saveManualSms(account, "1250.75", 0, requests);
+                assertEquals("One submission and one explicit retry", 2, requests.get());
+            }
             clickId(R.id.sms_analyze_action);
             awaitId("sms_manual_review_action");
             saveManualSms(account, "1251.75", 0);
@@ -1894,6 +1913,11 @@ public class UserJourneyTest {
     }
 
     private void saveManualSms(String account, String amount, int saved) {
+        saveManualSms(account, amount, saved, null);
+    }
+
+    private void saveManualSms(String account, String amount, int saved,
+                               java.util.concurrent.atomic.AtomicInteger interruptedRequests) {
         clickId(R.id.sms_manual_review_action);
         awaitText(app.getString(R.string.sms_manual_review_guidance));
         onView(withContentDescription(R.string.transaction_type)).inRoot(isDialog())
@@ -1907,11 +1931,16 @@ public class UserJourneyTest {
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
         awaitButton(R.string.sms_batch_save);
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
+        if (interruptedRequests != null) {
+            awaitButton(R.string.sms_batch_retry);
+            assertEquals("Uncertain save must wait for user action", 1, interruptedRequests.get());
+            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
+        }
         await(By.textContains(app.getString(R.string.sms_batch_saved, saved)));
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
     }
 
-    @Test public void editableSmsInputRejectsUnknownAndOversizedText() {
+    @Test public void editableSmsInputRejectsUnknownAndOversizedText() throws Exception {
         var runner = InstrumentationRegistry.getInstrumentation();
         var clipboard = app.getSystemService(ClipboardManager.class);
         try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
@@ -1919,13 +1948,31 @@ public class UserJourneyTest {
             tab(R.string.records_tab);
             openImport(R.string.sms_access_title);
             awaitActivity(lk.finora.app.ui.sms.SmsAccessActivity.class);
-            awaitId("sms_paste_entry_action");
             clickId(R.id.sms_paste_entry_action);
             awaitActivity(lk.finora.app.ui.sms.PasteSmsActivity.class);
             clickId(R.id.sms_analyze_action);
             awaitText(app.getString(R.string.sms_input_empty));
-            String unknown = "Synthetic notice\nIgnored balance LKR 9,999.99";
-            runner.runOnMainSync(() -> clipboard.setPrimaryClip(ClipData.newPlainText("Synthetic fixture", unknown)));
+            var args = InstrumentationRegistry.getArguments();
+            String language = args.getString("finoraSmsLanguage", "EN").toLowerCase(java.util.Locale.ROOT);
+            float scale = Float.parseFloat(args.getString("finoraExpectedFontScale", "1.3"));
+            var problems = new java.util.ArrayList<String>();
+            checkScreenText(lk.finora.app.ui.sms.PasteSmsActivity.class, language, scale, problems);
+            assertTrue(String.join("\n", problems), problems.isEmpty());
+            onView(withId(R.id.sms_paste_input)).check((view, failure) -> {
+                if (failure != null) throw failure;
+                assertTrue(view.isFocusable());
+                assertNotNull(((EditText) view).getHint());
+            });
+            String fixturePackage = runner.getContext().getPackageName();
+            assertNotEquals(app.getPackageName(), fixturePackage);
+            device.executeShellCommand("am start -W -n " + fixturePackage + "/"
+                    + ClipboardFixtureActivity.class.getName());
+            var source = device.wait(Until.findObject(By.pkg(fixturePackage).text(ClipboardFixtureActivity.COPY)),
+                    UI_TIMEOUT_MS);
+            assertNotNull("Clipboard source in separate APK", source);
+            source.click();
+            awaitActivity(lk.finora.app.ui.sms.PasteSmsActivity.class);
+            String unknown = ClipboardFixtureActivity.MESSAGE;
             onView(withId(R.id.sms_paste_input)).perform(reveal(), new ViewAction() {
                 @Override public Matcher<View> getConstraints() { return isAssignableFrom(EditText.class); }
                 @Override public String getDescription() { return "use the standard Android paste command"; }
@@ -1948,6 +1995,12 @@ public class UserJourneyTest {
             clickId(R.id.sms_paste_action);
             awaitText(app.getString(R.string.sms_input_too_large));
             onView(withId(R.id.sms_paste_input)).check(matches(withText(unknown)));
+            runner.runOnMainSync(() -> clipboard.setPrimaryClip(
+                    ClipData.newPlainText("Synthetic fixture", "Synthetic login code. Never share this code.")));
+            clickId(R.id.sms_paste_action);
+            clickId(R.id.sms_analyze_action);
+            await(By.textContains(app.getString(R.string.sms_needs_review)));
+            onView(withId(R.id.sms_paste_preview)).check(matches(not(isDisplayed())));
         } finally {
             runner.runOnMainSync(clipboard::clearPrimaryClip);
         }
