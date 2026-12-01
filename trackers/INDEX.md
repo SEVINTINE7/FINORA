@@ -88,7 +88,7 @@ The [criterion audit](../docs/sahan-final-audit.md) supports **81/84 verified** 
 | T76 | More bank SMS formats | Sevindu | Sahan, Thilina | T14, T45 (D76) | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | todo |
 | T77 | Account balances and getting started | Sevindu | Sahan, Thilina | T09, T10, T62, T65 | [sevindu/3-records.md](sevindu/3-records.md) | todo |
 
-| T78 | Android Functional Defect Remediation and Acceptance | Sahan | Sevindu, Thilina | T09/T10/T11 (category); T20/T24/T38 (score) | [sahan/7-functional-remediation.md](sahan/7-functional-remediation.md) | in-progress |
+| T78 | Android Functional Defect Remediation and Acceptance | Sahan | Sevindu, Thilina | T09/T10/T11 (category), T20/T24/T38 (score), D79 | [sahan/7-functional-remediation.md](sahan/7-functional-remediation.md) | in-progress |
 
 ## Your parts inside other members' tasks
 

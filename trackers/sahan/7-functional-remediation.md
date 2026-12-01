@@ -16,7 +16,7 @@
 - [ ] Exact revisions, test results and limitations are recorded. Independent review covers the final revision, with owner approvals for contract or dependency changes and any required real-device acceptance.
 
 **Handoff notes:**
-- Registered from accepted baseline baf7603. T10 and T11 are in review. T78.2 requires formal closure or an explicit recorded exception for this regression. Previous exceptions do not extend to T78.
+- D79 records the scoped team-lead authorization reported by Sahan. T10/T11 retain review status.
 - Static trace only: the transaction form filters retrieved categories by kind and stores the selected ID. The API resolves visibility and kind. The reported defect has no fresh reproduction yet. Home renders the score, and Insights already opens ScoreDetailsActivity with a month. No navigation code changed.
-- T20, T24 and T38 are in review. T78.3 remains gated. No implementation verification is claimed for either reported defect.
+- T78.3 is queued after T78.2 under D79. No Home navigation implementation or acceptance is claimed.
 - Preserve release and email prerequisites, native reviews, T66 localization policy, T72 review, T76/T77 inputs, hosted API CI and final independent audit in the linked checklist.
