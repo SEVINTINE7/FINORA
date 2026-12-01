@@ -1,10 +1,10 @@
 # T76/T78 offline bank SMS parser
 
-D81 records Sevindu’s approval to expand the engine as reported by Sahan. This is the T76.1 design for owner review. Exact sender IDs, format definitions, fixtures and any format-schema revision remain subject to their respective approval and release checks.
+D81 records Sevindu’s approval as reported by Sahan. Sahan confirmed that Sevindu reviewed and approved the T76.1 outline at `be59d85` and authorized proceeding within that scope. Exact sender IDs, format definitions, fixtures and any format-schema revision remain subject to their respective approval and release checks.
 
 ## Scope and sequence
 
-1. **T76.1 outline.** Agree on the parser output, confidence rules, format-schema compatibility and per-institution evidence below. T14 and T45 remain the original dependencies. T78 tracks Android integration and regression evidence, while T76 retains format and release ownership.
+1. **T76.1 outline.** The engine outline is approved. Complete the per-institution sender and alert details as fixtures are approved. T14 and T45 remain the original dependencies. T78 tracks Android integration and regression evidence, while T76 retains format and release ownership.
 2. **T76.2 fixtures.** Collect approved synthetic fixtures derived from redacted observations. Each entry records institution, exact observed sender ID or senderless input, language, alert type, delimiters, numeric and date conventions, expected fields and expected review outcome. Real messages remain outside the repository.
 3. **T76.3 parser and confirmation.** Implement and verify the bounded generic engine and the existing confirmation route. Add format and terminology support incrementally from approved fixtures. Preserve the existing NSB bundle, manual transaction entry and CSV.
 4. **T76.4 server parity.** Reuse the shared parser for D54 validation. If approved definitions or the schema change, coordinate a forward-only seed, exact app/server template parity and compatibility checks. Keep the existing API routes and response contract. Preserve the D36 disable switch for automatic SMS extraction, including generic recognition.

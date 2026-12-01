@@ -105,7 +105,7 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`. Roles 
 
 ### T76 · More bank SMS formats · `ADMIN-05 / FR12`
 
-D81 expands implementation to a bank-independent offline parser. The [T76.1 outline and coverage matrix](../../docs/t76-bank-sms-engine.md) define recognition, confirmation, compatibility and acceptance. Review the outline before starting implementation.
+D81 expands implementation to a bank-independent offline parser. Sahan reports that Sevindu approved the [T76.1 outline and coverage matrix](../../docs/t76-bank-sms-engine.md) at `be59d85` and authorized proceeding within that scope.
 **Lead:** Sevindu · **Support:** Sahan (Android parser, D35 owner), Thilina (QA) · **Depends on:** T14, T45 · **Touches:** `android/app/src/main/assets/sms/bank_formats.json`, `and:sms/`, `android/app/src/test/` (parser fixtures), `mig:` (new seed migration), `api:smsformat/`
 **Detail: outline** — expand before coding (per bank: sender ID, alert types, exact markers/delimiters, number and date styles, synthetic fixtures) and show to Sevindu.
 
@@ -115,7 +115,7 @@ Why it needs an app release, not only an admin change: the app bundles the appro
 
 Limits to plan for: the parser takes at most 32 templates in total (`SmsTemplateLoader.MAX_TEMPLATES`, 3 used by NSB → about 3 per bank), 16 sender IDs per template, 64 literal characters per marker/delimiter, 64 KB bundle. Layouts the D32 schema cannot express (new number or date styles, amount before currency, etc.) need parser changes, reviewed by Sahan.
 
-- [ ] T76.1 Outline expanded and approved: per bank the sender ID(s) exactly as the phone shows them, which alert types (card/POS debit, transfer out, money in, ATM), and whether the 32-template limit must be raised (app loader and API validation together)
+- [ ] T76.1 Engine outline approved as reported by Sahan. Per-bank exact sender IDs and alert types remain open. Keep the 32-template limit unless an app and API change is approved.
 - [ ] T76.2 [Sevindu] Redacted real samples, one per alert type per bank: account numbers, balances, names, reference numbers replaced by placeholders, every other character kept exactly. Turned into synthetic fixtures only; real texts are not committed
   - [ ] HNB · [ ] BOC · [ ] DFCC · [ ] People's Bank · [ ] Seylan · [ ] Sampath · [ ] Commercial Bank · [ ] NTB · [ ] Dialog Finance
 - [ ] T76.3 [AND] Templates in `bank_formats.json` + parser regression tests with synthetic fixtures for every template (match, wrong sender, edited text → manual review); D35 NSB tests stay green
