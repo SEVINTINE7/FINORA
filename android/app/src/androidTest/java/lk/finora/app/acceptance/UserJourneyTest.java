@@ -326,6 +326,37 @@ public class UserJourneyTest {
         assertTrue(String.join("\n", problems), problems.isEmpty());
     }
 
+    @Test public void sinhalaRegistrationAnnouncesPasswordRuleStates() {
+        var args = InstrumentationRegistry.getArguments();
+        org.junit.Assume.assumeTrue("Explicit isolated registration accessibility check only",
+                isTextFitTarget(args) && "true".equals(args.getString("finoraRegistrationRules")));
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            clickId(R.id.create_account);
+            awaitActivity(RegisterActivity.class);
+            onView(withId(R.id.register_rule_length)).check((view, error) -> {
+                if (error != null) throw error;
+                assertEquals("si", view.getResources().getConfiguration().getLocales().get(0).getLanguage());
+            });
+            enter(R.id.register_password, "");
+            checkRegistrationRuleStates(R.string.password_rule_missing);
+            enter(R.id.register_password, "Synthetic9");
+            checkRegistrationRuleStates(R.string.password_rule_met);
+        }
+    }
+
+    private void checkRegistrationRuleStates(int state) {
+        int[] rows = {R.id.register_rule_length, R.id.register_rule_letter, R.id.register_rule_digit};
+        int[] labels = {R.string.password_rule_length, R.string.password_rule_letter, R.string.password_rule_digit};
+        for (int index = 0; index < rows.length; index++) {
+            String expected = app.getString(state, app.getString(labels[index]));
+            onView(withId(rows[index])).perform(reveal()).check((view, error) -> {
+                if (error != null) throw error;
+                assertTrue(isDisplayed().matches(view));
+                assertEquals(expected, String.valueOf(view.createAccessibilityNodeInfo().getContentDescription()));
+            });
+        }
+    }
+
     @Test public void bilingualRegistrationTextFits() {
         var arguments = InstrumentationRegistry.getArguments();
         org.junit.Assume.assumeTrue("Explicit isolated emulator registration text check only",
