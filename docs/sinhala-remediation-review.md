@@ -1,6 +1,6 @@
 # FINORA Sinhala native-speaker review batches
 
-Android source revision: `74572ac49df6315dd8cbc68f62379a561ac923a5`. The 578 pairs from the inventory at `40f7807` are unchanged. This sheet adds two newer pairs for 580 pending keys, each listed once in batches of up to 24.
+Android source revision: `8d8085ab26601d66dbaffdebdac38a730fe24f76`. The 580 previously pending pairs are unchanged. D81 adds one SMS rejection pair, for 581 pending Android keys across 29 batches. The category and email tables are separate.
 
 Previous approvals retain their exact-value scope. Sevindu’s planning rows remain a separate review group. This sheet records no approvals.
 
@@ -11,7 +11,7 @@ Confirm the batch and revision or provide replacement Sinhala wording by key. Pr
 | [B01](#b01) | T67 SMS follow-up | 11 |
 | [B02](#b02) | T58 current redesign resources | 9 |
 | [B03](#b03) | T78 shared label | 1 |
-| [B04](#b04) | T66 and T73 additions | 2 |
+| [B04](#b04) | T66, T73 and D81 additions | 3 |
 | [B05](#b05) | Sevindu planning | 24 |
 | [B06](#b06) | Sevindu planning | 24 |
 | [B07](#b07) | Sevindu planning | 24 |
@@ -86,12 +86,13 @@ T78 shared label
 
 ## B04
 
-T66 and T73 additions
+T66, T73 and D81 additions
 
 | Resource | English | Sinhala |
 |---|---|---|
 | advice_coaching_english_notice | Coaching guidance is currently shown in English. | සැලසුම් උපදෙස් දැනට ඉංග්‍රීසියෙන් පෙන්වයි. |
 | loading_home | Loading your overview… | ඔබේ දළ විශ්ලේෂණය පූරණය කරමින්… |
+| sms_non_transaction | This message does not confirm a completed transaction. | මෙම පණිවිඩය ගනුදෙනුවක් සම්පූර්ණ වූ බව තහවුරු නොකරයි. |
 
 ## B05
 
@@ -867,3 +868,169 @@ Review rendered subject and body separately from Android strings. {code} is a pl
 - Four STAFF replies: exact wording approved in docs/md05-sinhala-review.md. Publication still requires the second STAFF approver.
 - Runtime CLDR month wording such as ඉල්, and server-provided English coaching or catalogue content on Sinhala screens, need owner and native-speaker review separately from XML.
 - No production data, live mailbox delivery, or candidate provider text is covered by this static inventory.
+
+## Approved replacement disposition
+
+Sahan approved only the exact replacements submitted against `8d8085a`. The original table above remains the pinned review inventory. Prior approvals keep their original scope. Unchanged rows receive no additional approval.
+
+Applied Android replacements: **70**. Deferred Android proposals: **50**. Android pairs remaining pending: **511** (including the deferred proposals).
+
+Verification passed for 911 paired resources with zero placeholder or plural mismatches. All 210 Android JVM tests passed, both V1 debug APKs built, and lint reported zero errors and four existing warnings. Targeted Android 17 checks at 130% text passed for bilingual registration, SMS input and Score Details across light and dark themes, plus the Advice locale-switch journey. The broader light-theme walkthrough left two open items: the Sinhala Create Staff label exceeded its available height, and the Sinhala USER walkthrough did not reach CSV Import. Spoken TalkBack and independent acceptance remain separate.
+
+| Key | Exact applied Sinhala |
+|---|---|
+| sms_input_label | බැංකු SMS පණිවිඩය |
+| sms_input_too_large | මෙම පණිවිඩය විශ්ලේෂණය කිරීමට නොහැකි තරම් දිගුය. |
+| records_actions_named | %1$s සඳහා කළ හැකි ක්‍රියා |
+| shell_navigate_up | පෙර තිරයට යන්න |
+| score_details_title | ලකුණ පිළිබඳ විස්තර |
+| advice_coaching_english_notice | මූල්‍ය මඟපෙන්වීම දැනට ඉංග්‍රීසියෙන් පෙන්වයි. |
+| loading_home | ඔබේ සාරාංශය ලබා ගනිමින්… |
+| admin_create_admin | පරිපාලක ගිණුමක් සාදන්න |
+| reset_request | මුරපදය යළි සැකසීමේ කේතය යවන්න |
+| account_archived_note | වාර්තා ඇති ගිණුම් ඉවත් කිරීම වෙනුවට සංරක්ෂණය කෙරේ. එමගින් කිසිදු වාර්තාවක් නැති නොවේ. ඔබට තවමත් එම ගිණුම් සංස්කරණය කළ හැක. |
+| account_intro | සංස්කරණය කිරීමට ගිණුමක් මත ඔබන්න. ආරම්භක ශේෂය යනු ඔබේ පළමු වාර්තාවට පෙර එම ගිණුමේ තිබූ මුදලයි. |
+| admin_admins_note | නව පරිපාලකයා ඔබ සකස් කරන විද්‍යුත් තැපැල් ලිපිනය සහ මුරපදය භාවිත කර පිවිසෙයි. පරිපාලකයෙකු අක්‍රිය කිරීමට පෙර ඔබේ තහවුරු කිරීම අවශ්‍ය වේ. |
+| admin_users_note | සෑම වෙනසක්ම තහවුරු කළ යුතුය. පරිශීලකයෙකු කාර්ය මණ්ඩලයට එක් කළ විට එම පරිශීලකයාගේ මූල්‍ය දත්ත මැකේ. |
+| advice_goal_prompt | උපදෙස් ලබාගැනීමට ඉලක්කය තෝරන්න |
+| advice_rules_help | ඔබේ වාර්තා සහ ස්ථාවර නීති අනුව ගණනය කර ඇත. |
+| category_intro | පෙරනිමි කාණ්ඩ වෙනස් කළ නොහැක. සංස්කරණය කිරීමට ඔබේම කාණ්ඩයක් මත ඔබන්න. |
+| csv_fix_note | ගොනුවේ දෝෂ සහිත පේළි නිවැරදි කර එය නැවත තෝරන්න. |
+| csv_no_merchant | වෙළෙන්දා සඳහන් කර නැත |
+| csv_rows_checked | FINORA මගින් පේළි %1$dක් පරීක්ෂා කර ඇත |
+| history_chart | මූල්‍ය සෞඛ්‍ය ලකුණේ ප්‍රවණතාව |
+| history_gaps | මාස %1$dක් සඳහා ලකුණු නොමැත. |
+| history_newest | අලුත්ම වාර්තා පළමුව |
+| insight_times | සඳුදා–සිකුරාදා දිනවල අගය මෙන් %1$s ගුණයක් |
+| insight_weekday | සඳුදා–සිකුරාදා දිනයක් |
+| insight_weekend_spoken | දෛනික සාමාන්‍යය: සති අන්තයේ %1$s, සඳුදා–සිකුරාදා දිනවල %2$s. |
+| insight_weekend_values | සති අන්ත වියදම්: %1$s. දෛනික සාමාන්‍යය: සති අන්තයේ %2$s, සඳුදා–සිකුරාදා දිනවල %3$s. |
+| loading_advice_check | උපදෙස්වල මූල්‍ය අගයන් පරීක්ෂා කරමින් |
+| loading_advice_totals | මෙම මාසයේ මුළු අගයන් ලබා ගනිමින් |
+| loading_history | මාසික වාර්තා ලබා ගනිමින් |
+| loading_insights | ඔබේ ලකුණ ගණනය කරමින් |
+| loading_list | ලැයිස්තුව ලබා ගනිමින්… |
+| loading_still_working | තවමත් ක්‍රියාත්මක වෙමින්… |
+| more_history_text | පසුගිය මාසවල ලකුණු සහ මුළු අගයන් |
+| password_rule_met | %1$s, අවශ්‍යතාව සපුරා ඇත |
+| password_rule_missing | %1$s, තවම සපුරා නැත |
+| password_signout_note | මුරපදය වෙනස් කළ විට සියලු උපාංගවලින් ඔබේ ගිණුමේ පිවිසුම් අවසන් වේ. |
+| profile_code | ඊමේල් පණිවිඩයේ ඇති කේතය |
+| profile_code_help | අපි %1$s වෙත ඉලක්කම් 6ක කේතයක් යවා ඇත. ඊමේල් ලිපිනය වෙනස් කිරීම සම්පූර්ණ කිරීමට එය ඇතුළත් කරන්න. |
+| profile_email_taken | එම ඊමේල් ලිපිනය දැනටමත් වෙනත් ගිණුමක් සඳහා භාවිත වේ. |
+| profile_confirm | ඊමේල් ලිපිනය තහවුරු කරන්න |
+| profile_code_wrong | එම කේතය වැරදියි හෝ කල් ඉකුත් වී ඇත. නැවත උත්සාහ කරන්න. නැතහොත් මෙම පිටුවෙන් ඉවත් වී ඊමේල් ලිපිනය නැවත වෙනස් කරන්න. |
+| register_consent_bank | බැංකු ගිණුමට පිවිසීමේ තොරතුරු අවශ්‍ය නැත |
+| register_headline | ඔබේ මුදල් ගැන\nවඩා හොඳ අවබෝධයක් ලබාගන්න. |
+| reset_back_sign_in | නැවත පිවිසුම් තිරයට යන්න |
+| reset_headline_email | ගිණුමට පිවිසිය නොහැකිද?\nඅපි එය විසඳමු. |
+| score_details_intro | %1$s සඳහා. ඔබේ වාර්තාවලින් පෙන්විය නොහැකි ලකුණේ කොටස් මෙම පිළිතුරු මගින් සම්පූර්ණ වේ. පිළිතුර නොදන්නේ නම් නිශ්චිතව නොදනිමි යන්න තෝරන්න. |
+| score_fact_progress | ගණනයට ඇතුළත් කළ මුදල %1$s · ඉලක්කය %2$s |
+| score_reserve_date | වෙන් කළ මුදල පැවති දිනය |
+| score_reserve_help | ඔබ සාමාන්‍ය වියදම් සඳහා භාවිත නොකරන ඉතිරිකිරීම් වැනි, හදිසි අවස්ථා සඳහා වෙන් කළ මුදල්. |
+| score_unknown | නිශ්චිතව නොදනිමි |
+| settings_alert_budget | අයවැය සීමාවට ආසන්න වූ විට හෝ එය ඉක්මවූ විට |
+| settings_change_password_text | වත්මන් මුරපදය ඇතුළත් කර පසුව නව මුරපදයක් ඇතුළත් කරන්න |
+| settings_language_info | භාෂාව වහාම වෙනස් වන අතර ඔබේ තේරීම ගිණුමේ සුරැකේ. එය සුරැකීමට අන්තර්ජාලයට සම්බන්ධ වන්න. |
+| settings_privacy_note | FINORA කිසිවිටෙක බැංකු ගිණුමට පිවිසීමේ තොරතුරු ඉල්ලන්නේ නැත. ඔබේ වාර්තා දැකිය හැක්කේ ඔබට පමණි. |
+| sms_intro_text | FINORA හට බැංකු ගනුදෙනු SMS පණිවිඩ හඳුනාගෙන ඔබ වෙනුවෙන් ගනුදෙනු විස්තර පුරවිය හැක. මෙය අනිවාර්ය නොවේ. |
+| sms_point_logins_title | බැංකු පිවිසුම් තොරතුරු අවශ්‍ය නැත |
+| sms_point_phone | සම්පූර්ණ SMS පණිවිඩය කියවා පරීක්ෂා කරන්නේ මෙම දුරකථනයේමය. එය කිසිවිටෙක උඩුගත නොකෙරේ. |
+| sms_scan_help | අනුමත බැංකු SMS ආකෘති හඳුනාගැනීමට පසුගිය දින 31ක පණිවිඩ පරීක්ෂා කරයි. |
+| staff_count_waiting | භාර ගැනීමට ඇති ඉල්ලීම් |
+| staff_counts_description | ඔබට පවරා ඇත: %1$d. භාර ගැනීමට ඇති ඉල්ලීම්: %2$d. |
+| staff_diag_bank_unknown | බැංකුව හඳුනාගත නොහැකි විය |
+| staff_diag_flags | පරිපාලකවරුන්ගේ අවධානයට යොමු කළ |
+| staff_diag_unrecognized | ආකෘතිය හඳුනාගත නොහැකි විය |
+| staff_home_title | සහාය සේවාව |
+| staff_home_today | අද ඉල්ලීම් පෝලිම |
+| staff_format_note | මෙම දුරකථනයේ පමණක් ක්‍රියා කරයි. කල්පිත SMS පණිවිඩ භාවිත කරන්න. සැබෑ පාරිභෝගික SMS පණිවිඩ කිසිවිටෙක අලවන්න එපා. |
+| staff_none_waiting | භාර ගැනීමට ඇති ඉල්ලීම් නැත. |
+| staff_requests_text | ඉල්ලීම් භාර ගන්න, පිළිතුරු දෙන්න සහ අවසන් කරන්න |
+| staff_waiting_section | භාර ගැනීමට ඇති ඉල්ලීම් (%1$d) |
+| support_reload | පිළිතුරු තිබේදැයි පරීක්ෂා කරන්න |
+
+| Deferred key | Exact proposed Sinhala | Reason |
+|---|---|---|
+| bill_due_day_hint | තෝරාගත් දිනය එම මාසයේ නොමැති නම්, බිල්පත මාසයේ අවසන් දිනයේ ගෙවිය යුතුය. | Planning owner approval pending. |
+| bill_overdue | ගෙවීම ප්‍රමාද වී ඇත | Planning owner approval pending. |
+| bill_remove_message | මෙම බිල්පත ඉවත් කරන්නද? පෙර බිල්පත් ගෙවූ බවට ඇති සලකුණු ද ඉවත් වේ. ඔබේ ගනුදෙනු වෙනස් නොවේ. | Planning owner approval pending. |
+| budget_left | රු. %2$s න් රු. %1$s වැය කර ඇත · රු. %3$s ඉතිරියි | Planning owner approval pending. |
+| budget_over_by | රු. %2$s න් රු. %1$s වැය කර ඇත · රු. %3$s කින් සීමාව ඉක්මවා ඇත | Planning owner approval pending. |
+| goal_cancel_message | මෙම ඉලක්කය අවලංගු කරන්නද? ඉතිරි කළ මුදල් පිළිබඳ සටහන් රැකෙන අතර ඔබට පසුව ඉලක්කය නැවත ආරම්භ කළ හැක. | Planning owner approval pending. |
+| goal_date_passed | මෙම ඉලක්කය සපුරා ගැනීමට නියමිත දිනය පසු වී ඇත. පළමුව ඉලක්කය සංස්කරණය කර නව දිනයක් තෝරන්න හෝ නියමිත දිනය ඉවත් කරන්න. | Planning owner approval pending. |
+| goal_delete_message | මෙම ඉලක්කය සහ ඒ සඳහා ඉතිරි කළ මුදල් පිළිබඳ සියලු සටහන් මකන්නද? ඔබේ ගනුදෙනු වෙනස් නොවේ. | Planning owner approval pending. |
+| planning_allowance | දින %2$d සඳහා දිනකට වැය කළ හැකි මුදල: රු. %1$s | Planning owner approval pending. |
+| planning_arrears_help | පැරණි හෝ සටහන් නොකළ බිල්පත්. එවැනි බිල්පත් නැත්නම් 0.00 ඇතුළත් කරන්න. | Planning owner approval pending. |
+| planning_bills_changed | සටහන් කළ බිල්පත් වෙනස් වී ඇත. අලුත් මුදල පරීක්ෂා කර තහවුරු කරන්න. | Planning owner approval pending. |
+| planning_bills_confirmed | සටහන් කළ බිල්පත් තහවුරු කර ඇත | Planning owner approval pending. |
+| planning_bills_detail | නොගෙවූ බිල්පත් %1$d · %2$s | Planning owner approval pending. |
+| planning_bills_title | සටහන් කළ නොගෙවූ බිල්පත් | Planning owner approval pending. |
+| planning_can_spend | ඔබට ආසන්න වශයෙන් වැය කළ හැකි මුදල | Planning owner approval pending. |
+| planning_completed | මෙම ඉලක්කයට අවශ්‍ය මුදල දැනටමත් ඉතිරි කර ඇත. | Planning owner approval pending. |
+| planning_confirm_bills | සටහන් කළ බිල්පත් තහවුරු කරන්න | Planning owner approval pending. |
+| planning_confirm_message | සටහන් කළ නොගෙවූ බිල්පත්වල මුළු මුදල රු. %1$s බව තහවුරු කරන්න. පැරණි හෝ සටහන් නොකළ නොගෙවූ බිල්පත් වෙනම ඇතුළත් කරන්න. | Planning owner approval pending. |
+| planning_confirm_needed | පහත දැක්වෙන සටහන් කළ නොගෙවූ බිල්පත් පරීක්ෂා කර තහවුරු කරන්න. | Planning owner approval pending. |
+| planning_cuts_help | වියදම අඩු කළ හැක්කේ පසුගිය මාසයේ එම කාණ්ඩය සඳහා සටහන් කළ වියදම දක්වා පමණි. | Planning owner approval pending. |
+| planning_date_inferred | අවසන් වරට සටහන් කළ ආදායම අනුව ඇස්තමේන්තු කළ ආදායම් දිනය: %1$s | Planning owner approval pending. |
+| planning_estimate_only | ඇස්තමේන්තුවක් පමණි. කිසිවක් සුරැකෙන්නේ නැත. කාණ්ඩ අනුව වියදම් සඳහා %1$s හි දත්ත භාවිත වේ. | Planning owner approval pending. |
+| planning_finish | ඉලක්කය සපුරා ගැනීමට ඇස්තමේන්තු කළ දිනය: %1$s (මාස %2$d) | Planning owner approval pending. |
+| planning_finish_label | ඉලක්කය සපුරා ගැනීමට ඇස්තමේන්තු කළ දිනය | Planning owner approval pending. |
+| planning_guide_assumptions | වැය කළ හැකි මුදල ඔබේම ඇස්තමේන්තුවකි. තවමත් අඩු කළ යුතු ඉතිරි කිරීම් සහ පැරණි හෝ සටහන් නොකළ බිල්පත් පමණක් ඇතුළත් කරන්න. ගෙවූ බවට ඇති සලකුණු බැංකුවෙන් ලැබුණු තහවුරු කිරීමක් නොවේ. දැනට ගෙවීම ප්‍රමාද වූ බිල්පත් සහ ඊළඟ ආදායම් දිනය දක්වා ගෙවිය යුතු බිල්පත් මෙම ගණනයට ඇතුළත් වේ. අද දිනය ගණනයට ඇතුළත් වන අතර ආදායම ලැබෙන දිනය ඇතුළත් නොවේ. දෛනික මුදල පහළට වට කර ශත දක්වා ගණනය කරයි. ඇස්තමේන්තු කළ ආදායම් දිනය සහතික නොවේ. | Planning owner approval pending. |
+| planning_income_today | ආදායම අද ලැබීමට නියමිතය. දිනකට වැය කළ හැකි මුදල ගණනය කළ නොහැක. | Planning owner approval pending. |
+| planning_invalid_cut | අඩු කරන මුදල 0ට වැඩි විය යුතුය. එක් කාණ්ඩයක් එක් වරක් පමණක් තෝරන්න. | Planning owner approval pending. |
+| planning_line_tracked | සටහන් කළ නොගෙවූ බිල්පත් (%1$d) | Planning owner approval pending. |
+| planning_missing_arrears | වෙනත් නොගෙවූ බිල්පත් ඇතුළත් කරන්න. එවැනි බිල්පත් නැත්නම් 0.00 ඇතුළත් කරන්න. | Planning owner approval pending. |
+| planning_missing_savings | ඉතිරි කිරීමට සැලසුම් කළ මුදල ඇතුළත් කරන්න. එවැනි මුදලක් නැත්නම් 0.00 ඇතුළත් කරන්න. | Planning owner approval pending. |
+| planning_overcommitted | ගෙවීමට සහ ඉතිරි කිරීමට සැලසුම් කළ මුදල් එකතුව, ලබා ගත හැකි මුදල ඉක්මවයි. | Planning owner approval pending. |
+| planning_savings | ඉතිරි කිරීමට සැලසුම් කළ මුදල | Planning owner approval pending. |
+| planning_tracked | සටහන් කළ නොගෙවූ බිල්පත්: රු. %1$s (%2$d) | Planning owner approval pending. |
+| planning_zero | වියදම් කිරීමට මුදලක් ඉතිරි වී නැත. | Planning owner approval pending. |
+| planning_simulation_intro | දැනට මාසිකව ඉතිරි කරන මූලික මුදල පළමුව ඇතුළත් කරන්න. ධන හෝ ඍණ වෙනසට පහත සඳහන් කාණ්ඩවල වියදම් අඩු කිරීම් ඇතුළත් නොකරන්න. ඇස්තමේන්තුවේ පළමු ඉතිරි කිරීම ඊළඟ මාසය අවසානයේ සිදු වන බව සලකයි. මෙම ඇස්තමේන්තුවෙන් කිසිවක් සුරැකෙන්නේ නැති අතර දිනයක් සහතික නොවේ. | Planning owner approval pending. |
+| bill_mark_paid | ගෙවූ ලෙස සලකුණු කරන්න | Planning owner approval pending. |
+| bill_paid_count | %2$d න් %1$dක් ගෙවා ඇත · %3$s | Planning owner approval pending. |
+| budget_left_percent | %1$s ඉතිරියි · %2$s වැය කර ඇත | Planning owner approval pending. |
+| budget_summary_used | %2$s න් %1$s වැය කර ඇත | Planning owner approval pending. |
+| category_need_or_want | අත්‍යවශ්‍ය වියදමක් ද, අමතර වියදමක් ද? | Needs/Wants terminology needs agreement across the existing picker and its labels. |
+| category_need_help | අත්‍යවශ්‍ය වියදම් යනු කුලිය සහ ආහාර වැනි අත්‍යවශ්‍ය දේ සඳහා වන වියදම්ය. අමතර වියදම් යනු අත්‍යවශ්‍ය නොවන දේ සඳහා වන වියදම්ය. විශ්ලේෂණ සහ උපදෙස් මගින් මේ දෙක සසඳයි. | Needs/Wants terminology needs agreement across the existing picker and its labels. |
+| goal_deadline | අවසන් දිනය | Planning owner approval pending. |
+| goal_deadline_date | නියමිත දිනයක් වන විට | Planning owner approval pending. |
+| goal_no_deadline | අවසන් දිනයක් නැත | Planning owner approval pending. |
+| goal_no_deadline_short | අවසන් දිනයක් නැත | Planning owner approval pending. |
+| goal_meta_kept | %1$s · ඉතිරි කළ මුදල්වල සටහන් රැකී ඇත | Planning owner approval pending. |
+| history_net | ශුද්ධ ශේෂය | Net is income minus expense. The proposed balance wording implies an account balance. |
+| plan_budgets_text | එක් එක් කාණ්ඩය සඳහා මාසික සීමා | Planning owner approval pending. |
+| register_consent_ai | AI භාවිත කරන්නේ මුළු අගයන් පමණි | Current provider scope includes category labels alongside aggregate figures. Align the consent chip with the privacy owner. |
+| score_fact_emergency | හදිසි අවස්ථා සඳහා සඳහන් කළ මුදල %1$s · අත්‍යවශ්‍ය වියදම් %2$s | The proposed wording omits the declared reserve distinction. Confirm wording with the Score owner. |
+
+### Category seed proposals (owner approval pending)
+
+```text
+Rent = කුලිය
+Utilities = විදුලි, ජල සහ අනෙකුත් සේවා බිල්පත්
+Shopping = මිලදී ගැනීම්
+```
+
+### Server email proposals (owner approval pending)
+
+New address verification subject:
+
+FINORA - ඔබගේ නව ඊමේල් ලිපිනය තහවුරු කරන්න
+
+New address verification body:
+
+ඔබගේ ඊමේල් ලිපිනය වෙනස් කිරීම සඳහා වූ කේතය: {code}
+
+ඉල්ලීම සිදු කළ අවස්ථාවේ සිට මිනිත්තු 15කට පසු මෙම කේතය කල් ඉකුත් වේ.
+
+Old address notice body:
+
+ඔබගේ FINORA ගිණුමට පිවිසීමට භාවිත කරන ඊමේල් ලිපිනය වෙනස් කර ඇත.
+
+ඔබ මෙම වෙනස සිදු නොකළේ නම්, යෙදුමේ සහාය සේවාව හරහා අප හා සම්බන්ධ වන්න.
+
+Password reset body:
+
+මුරපදය යළි සැකසීමේ කේතය: {code}
+
+ඉල්ලීම සිදු කළ අවස්ථාවේ සිට මිනිත්තු 15කට පසු මෙම කේතය කල් ඉකුත් වේ.
