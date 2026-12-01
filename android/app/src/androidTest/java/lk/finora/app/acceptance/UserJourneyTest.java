@@ -201,6 +201,42 @@ public class UserJourneyTest {
         assertTrue(String.join("\n", problems), problems.isEmpty());
     }
 
+    @Test public void longMoreEmailFitsAndRetainsAccessibleText() {
+        var arguments = InstrumentationRegistry.getArguments();
+        org.junit.Assume.assumeTrue("Explicit isolated layout walkthrough only",
+                isTextFitTarget(arguments) && "true".equals(arguments.getString("finoraCheckMoreEmail")));
+        String identity = UUID.randomUUID().toString().replace("-", "");
+        String email = "t51-" + identity + "@example.test";
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            chooseTestLanguage("en");
+            signInNewUser(identity);
+            tab(R.string.more_tab);
+            checkMoreEmail("en", email);
+            clickText(R.string.language_selector);
+            dialogChoice(app.getString(R.string.language_sinhala));
+            checkMoreEmail("si", email);
+        }
+    }
+
+    private void checkMoreEmail(String language, String email) {
+        var problems = new java.util.ArrayList<String>();
+        checkScreenText(MainActivity.class, language, 1.3f, problems, R.id.profile_email);
+        assertTrue(String.join("\n", problems), problems.isEmpty());
+        onView(withId(R.id.profile_email)).check((view, error) -> {
+            if (error != null) throw error;
+            var label = (android.widget.TextView) view;
+            assertEquals(email, label.getText().toString());
+            var node = label.createAccessibilityNodeInfo();
+            assertEquals(email, node.getText().toString());
+            var layout = label.getLayout();
+            assertEquals(1, layout.getLineCount());
+            int availableWidth = label.getWidth() - label.getCompoundPaddingLeft()
+                    - label.getCompoundPaddingRight();
+            assertTrue("Rendered email exceeds available width in " + language,
+                    layout.getLineMax(0) <= availableWidth + 1f);
+        });
+    }
+
     @Test public void bilingualRoleRoutesFitText() {
         var arguments = InstrumentationRegistry.getArguments();
         org.junit.Assume.assumeTrue("Explicit isolated layout role fixtures only",
