@@ -1940,6 +1940,108 @@ public class UserJourneyTest {
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
     }
 
+    @Test public void authenticatedChangePasswordUsesExistingSecurityContract() throws Exception {
+        var args = InstrumentationRegistry.getArguments();
+        String locale = args.getString("finoraSmsLanguage", "EN").toLowerCase(java.util.Locale.ROOT);
+        String identity = UUID.randomUUID().toString().replace("-", "");
+        String oldPassword = "Test-" + identity + "-9";
+        String newPassword = "Changed-" + identity + "-8";
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(identity);
+            tab(R.string.more_tab);
+            clickText(R.string.settings_title);
+            awaitActivity(lk.finora.app.ui.settings.SettingsActivity.class);
+            clickId(R.id.settings_change_password);
+            awaitActivity(lk.finora.app.ui.settings.ChangePasswordActivity.class);
+
+            var problems = new java.util.ArrayList<String>();
+            checkScreenText(lk.finora.app.ui.settings.ChangePasswordActivity.class, locale, 1.3f, problems);
+            assertTrue(String.join("\n", problems), problems.isEmpty());
+            onView(withId(R.id.password_heading)).check((view, failure) -> {
+                if (failure != null) throw failure;
+                assertTrue(androidx.core.view.ViewCompat.isAccessibilityHeading(view));
+                var params = (WindowManager.LayoutParams) view.getRootView().getLayoutParams();
+                assertTrue((params.flags & WindowManager.LayoutParams.FLAG_SECURE) != 0);
+            });
+            for (int field : new int[]{R.id.password_current_input, R.id.password_new_input,
+                    R.id.password_repeat_input}) {
+                onView(withId(field)).check((view, failure) -> {
+                    if (failure != null) throw failure;
+                    var input = (EditText) view;
+                    assertTrue(input.isFocusable() && !input.isSaveEnabled());
+                    assertEquals(View.IMPORTANT_FOR_AUTOFILL_NO, input.getImportantForAutofill());
+                    assertTrue(input.getTransformationMethod() instanceof android.text.method.PasswordTransformationMethod);
+                });
+                onView(withLabelFor(field)).check(matches(isDisplayed()));
+            }
+            if (!"true".equals(args.getString("finoraPasswordSubmit"))) return;
+
+            clickId(R.id.records_save);
+            awaitShown(app.getString(R.string.password_current_needed));
+            enter(R.id.password_current_input, oldPassword);
+            enter(R.id.password_new_input, "short1");
+            clickId(R.id.records_save);
+            onView(withId(R.id.password_new_input)).check((view, failure) -> {
+                if (failure != null) throw failure;
+                var outline = (com.google.android.material.textfield.TextInputLayout) view.getParent().getParent();
+                assertEquals(app.getString(R.string.register_password_rule), String.valueOf(outline.getError()));
+            });
+            enter(R.id.password_current_input, "Wrong-Synthetic9");
+            enter(R.id.password_new_input, newPassword);
+            enter(R.id.password_repeat_input, newPassword);
+            clickId(R.id.records_save);
+            awaitShown(app.getString(R.string.profile_wrong_password));
+            onView(withId(R.id.password_current_input)).check(matches(withText("")));
+            enter(R.id.password_current_input, oldPassword);
+
+            if ("true".equals(args.getString("finoraPasswordDropResponse"))) {
+                var requests = new java.util.concurrent.atomic.AtomicInteger();
+                var committed = new AtomicBoolean();
+                try (var fault = new PlanningTransportFixture(sessions, chain -> {
+                    if (!"/api/v1/me/password".equals(chain.request().url().encodedPath())) {
+                        return chain.proceed(chain.request());
+                    }
+                    requests.incrementAndGet();
+                    try (var response = chain.proceed(chain.request())) {
+                        committed.set(response.code() == 204);
+                    }
+                    throw new IOException("Synthetic response loss after password change");
+                })) {
+                    clickId(R.id.records_save);
+                    onView(withId(R.id.records_status)).check(matches(isDisplayed()));
+                    await(By.res(app.getPackageName(), "records_save").enabled(true));
+                    assertTrue("Server committed before the simulated response loss", committed.get());
+                    assertEquals("Password mutation was not replayed", 1, requests.get());
+                    clearSession();
+                    InstrumentationRegistry.getInstrumentation().runOnMainSync(() ->
+                            app.startActivity(new android.content.Intent(app, LoginActivity.class)
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                                            | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)));
+                }
+            } else {
+                clickId(R.id.records_save);
+            }
+            awaitActivity(LoginActivity.class);
+            assertNull(sessions.session());
+            enter(R.id.email, "t51-" + identity + "@example.test");
+            enter(R.id.password, oldPassword);
+            clickId(R.id.sign_in);
+            awaitShown(app.getString(R.string.invalid_credentials));
+            enter(R.id.password, newPassword);
+            clickId(R.id.sign_in);
+            awaitActivity(MainActivity.class);
+        }
+    }
+
+    private static Matcher<View> withLabelFor(int field) {
+        return new org.hamcrest.TypeSafeMatcher<>() {
+            @Override protected boolean matchesSafely(View view) { return view.getLabelFor() == field; }
+            @Override public void describeTo(org.hamcrest.Description description) {
+                description.appendText("explicit password field label");
+            }
+        };
+    }
+
     @Test public void editableSmsInputRejectsUnknownAndOversizedText() throws Exception {
         var runner = InstrumentationRegistry.getInstrumentation();
         var clipboard = app.getSystemService(ClipboardManager.class);

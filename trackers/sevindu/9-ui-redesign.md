@@ -202,7 +202,9 @@ New requirement from Sevindu on 2026-11-28 (D72): a signed-in USER cannot change
 **Handoff notes:**
 - 2026-11-30 Sevindu: T74.1 outline approved as D78. API = `api:user/ProfileCredentialsService` + `ProfileChangeMailer` (same FINORA_MAIL_* transport as T61), endpoints in `MeController`, `mig:V27__profile_changes.sql` (email_change_codes, email_change_issuances, credential_failures), codes `INVALID_EMAIL_CODE`/`TOO_MANY_REQUESTS`. Contract no longer "planned".
 - Checks: `mvnw test` 562 tests, 0 failures/errors, 2 skips (TLS + evaluation dataset, unrelated); new ProfileCredentialsControllerTest 11/11, ProfileChangeMailerTest 2/2. Android `testV1DebugUnitTest assembleV1Debug lintV1Debug` OK: 204 unit tests, lint 4 = baseline (Studio JDK).
-- Leftovers (T74.5): Espresso run of Edit profile/Change password against a live API, EN/SI light/dark/130% screenshots (D73), release the API jar so the live server has the endpoints, and a live email-change mail check on a disposable mailbox. Sinhala mail text needs a native read.
+- 2026-12-01 Sahan: Change Password passed isolated Android 17 Espresso in EN/SI light/dark at 130% (4/4), including labels, masking and secure window checks. With synthetic USER accounts, wrong/weak passwords were rejected, successful change signed out, old sign-in failed and new sign-in succeeded. Simulated post-commit response loss showed generic retry guidance with no automatic replay. A fresh sign-in confirmed the new password. Android and API log scans found no fixture passwords.
+- Focused MySQL verification passed 13/13, including guest/ADMIN/STAFF rejection, shared five-failure limit, access and refresh revocation across two sessions, and credential-free audit output. V1 debug and test builds passed. Lint reported zero errors and four baseline warnings.
+- Leftovers (T74.5): Live Edit profile/email journey, EN/SI screenshots and review (D73), verification of the deployed API revision and email delivery to a disposable mailbox, and native review of Sinhala mail text. The password accessibility matrix was automated. Spoken TalkBack was not assessed.
 
 ---
 
