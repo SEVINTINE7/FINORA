@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- T67.2/D65/D71 Paste SMS: three steps and Paste and check, then the parsed fields as Amount/Date/Type/Merchant
+<!-- T67.2/D65/D71 Paste SMS: three steps, editable message and Analyze, then the parsed fields as Amount/Date/Type/Merchant
      rows (checked on this phone), Review, and the report link when a message could not be read. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -41,17 +41,46 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/FinoraField.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:hint="@string/sms_input_label"
+                    android:saveEnabled="false">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/sms_paste_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:freezesText="false"
+                        android:gravity="start|top"
+                        android:imeOptions="flagNoPersonalizedLearning|flagNoExtractUi"
+                        android:importantForAutofill="no"
+                        android:inputType="textMultiLine|textNoSuggestions"
+                        android:maxLines="6"
+                        android:minLines="3"
+                        android:saveEnabled="false" />
+                </com.google.android.material.textfield.TextInputLayout>
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/sms_paste_action"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:minHeight="56dp"
-                    android:text="@string/sms_paste_parse"
+                    android:text="@string/sms_clipboard_paste"
                     android:textSize="16sp"
                     app:cornerRadius="28dp"
                     app:icon="@drawable/finora_ic_clip"
                     app:iconGravity="textStart" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/sms_analyze_action"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:minHeight="56dp"
+                    android:text="@string/sms_analyze"
+                    app:cornerRadius="28dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

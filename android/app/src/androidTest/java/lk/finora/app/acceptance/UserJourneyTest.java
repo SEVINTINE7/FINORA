@@ -1672,6 +1672,7 @@ public class UserJourneyTest {
                     + "Thank you for banking with us.Call Centre 1972.";
             runner.runOnMainSync(() -> clipboard.setPrimaryClip(ClipData.newPlainText("Synthetic NSB fixture", sms)));
             clickId(R.id.sms_paste_action);
+            clickId(R.id.sms_analyze_action);
             String extracted = app.getString(R.string.sms_extracted_record, "1250.75", today.toString(),
                     app.getString(R.string.sms_direction_debit))
                     + "\n" + app.getString(R.string.sms_extracted_merchant, "TEST SUPERMARKET");
@@ -1845,6 +1846,48 @@ public class UserJourneyTest {
         button.click();
     }
 
+    @Test public void editableSmsInputRejectsUnknownAndOversizedText() {
+        var runner = InstrumentationRegistry.getInstrumentation();
+        var clipboard = app.getSystemService(ClipboardManager.class);
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            tab(R.string.records_tab);
+            openImport(R.string.sms_access_title);
+            awaitActivity(lk.finora.app.ui.sms.SmsAccessActivity.class);
+            awaitId("sms_paste_entry_action");
+            clickId(R.id.sms_paste_entry_action);
+            awaitActivity(lk.finora.app.ui.sms.PasteSmsActivity.class);
+            clickId(R.id.sms_analyze_action);
+            awaitText(app.getString(R.string.sms_input_empty));
+            String unknown = "Synthetic notice\nIgnored balance LKR 9,999.99";
+            runner.runOnMainSync(() -> clipboard.setPrimaryClip(ClipData.newPlainText("Synthetic fixture", unknown)));
+            onView(withId(R.id.sms_paste_input)).perform(reveal(), new ViewAction() {
+                @Override public Matcher<View> getConstraints() { return isAssignableFrom(EditText.class); }
+                @Override public String getDescription() { return "use the standard Android paste command"; }
+                @Override public void perform(UiController controller, View view) {
+                    assertTrue(((EditText) view).onTextContextMenuItem(android.R.id.paste));
+                    controller.loopMainThreadUntilIdle();
+                }
+            });
+            onView(withId(R.id.sms_paste_input)).check(matches(withText(unknown))).check((view, failure) -> {
+                if (failure != null) throw failure;
+                var params = (WindowManager.LayoutParams) view.getRootView().getLayoutParams();
+                assertTrue((params.flags & WindowManager.LayoutParams.FLAG_SECURE) != 0);
+            });
+            clickId(R.id.sms_analyze_action);
+            await(By.textContains(app.getString(R.string.sms_needs_review)));
+            onView(withId(R.id.sms_paste_preview)).check(matches(not(isDisplayed())));
+            onView(withId(R.id.sms_paste_input)).check(matches(withText(unknown)));
+            runner.runOnMainSync(() -> clipboard.setPrimaryClip(
+                    ClipData.newPlainText("Oversize synthetic fixture", "x".repeat(2049))));
+            clickId(R.id.sms_paste_action);
+            awaitText(app.getString(R.string.sms_input_too_large));
+            onView(withId(R.id.sms_paste_input)).check(matches(withText(unknown)));
+        } finally {
+            runner.runOnMainSync(clipboard::clearPrimaryClip);
+        }
+    }
+
     @Test public void diagnosticRequiresConfirmationAfterCancel() {
         String identity = UUID.randomUUID().toString().replace("-", "");
         try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
@@ -1865,6 +1908,7 @@ public class UserJourneyTest {
                     .setPrimaryClip(ClipData.newPlainText("Test message", "Synthetic diagnostic fixture")));
             try {
                 onView(withId(R.id.sms_paste_action)).perform(reveal(), activateControl());
+                onView(withId(R.id.sms_analyze_action)).perform(reveal(), activateControl());
                 awaitText(app.getString(R.string.sms_report_problem));
                 onView(withId(R.id.sms_diagnostic_report)).perform(reveal(), activateControl());
                 onView(withId(android.R.id.message)).inRoot(isDialog()).check(matches(withText(

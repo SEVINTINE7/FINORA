@@ -165,7 +165,10 @@ public final class T67ScreenshotTest {
         try (var screen = ActivityScenario.launch(PasteSmsActivity.class)) {
             T62ScreenshotTest.settle();
             screen.onActivity(a -> T62ScreenshotTest.capture(a, new File(out, tag + "-paste-empty.png")));
-            screen.onActivity(a -> a.findViewById(R.id.sms_paste_action).performClick());
+            screen.onActivity(a -> {
+                a.findViewById(R.id.sms_paste_action).performClick();
+                a.findViewById(R.id.sms_analyze_action).performClick();
+            });
             await(screen, a -> a.findViewById(R.id.sms_paste_preview).getVisibility() == View.VISIBLE, "parsed");
             screen.onActivity(a -> {
                 assertEquals(View.VISIBLE, a.findViewById(R.id.sms_paste_found).getVisibility());

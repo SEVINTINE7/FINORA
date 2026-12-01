@@ -50,7 +50,6 @@
     <string name="sms_paste">SMS පණිවිඩ පෙළ අලවන්න</string>
     <string name="sms_csv_import">CSV ගොනුවක් ආයාත කරන්න</string>
     <string name="sms_manual_entry">අතින් එක් කරන්න</string>
-    <string name="sms_paste_parse">අලවා පරීක්ෂා කරන්න</string>
     <string name="sms_paste_plain_text">පරීක්ෂා කිරීමට එක් සරල පෙළ පණිවිඩයක් පිටපත් කරන්න.</string>
     <string name="records_add">එක් කරන්න</string>
     <string name="records_retry">නැවත උත්සාහ කරන්න</string>
@@ -632,7 +631,7 @@
     <string name="sms_money_received">ලැබුණු මුදල්</string>
     <string name="sms_money_spent">ගෙවීම</string>
     <string name="sms_paste_step_1">ඔබේ SMS යෙදුමේ එක් බැංකු පණිවිඩයක් පිටපත් කරන්න.</string>
-    <string name="sms_paste_step_2">නැවත පැමිණ ඇලවීම සහ පරීක්ෂා කිරීම තෝරන්න.</string>
+    <string name="sms_paste_step_2">පණිවිඩය අලවන්න හෝ ටයිප් කරන්න. ඉන්පසු විශ්ලේෂණය කරන්න තෝරන්න.</string>
     <string name="sms_paste_step_3">විස්තර තහවුරු කර සුරකින්න.</string>
     <string name="sms_details_found">හමු වූ විස්තර</string>
     <string name="sms_details_local">මෙම දුරකථනයේ පරීක්ෂා කළා</string>
@@ -863,4 +862,10 @@
     <string name="loading_history">ඔබේ මාස පූරණය කරමින්</string>
     <string name="loading_csv">ඔබේ ගොනුව කියවමින්…</string>
     <string name="loading_list">ලැයිස්තුව පූරණය කරමින්…</string>
+    <string name="sms_input_label">බැංකු SMS පණිවිඩයේ පෙළ</string>
+    <string name="sms_clipboard_paste">අලවන්න</string>
+    <string name="sms_analyze">විශ්ලේෂණය කරන්න</string>
+    <string name="sms_input_empty">පළමුව පණිවිඩයක් අලවන්න හෝ ටයිප් කරන්න.</string>
+    <string name="sms_input_too_large">මෙම පණිවිඩය විශ්ලේෂණය කිරීමට දිග වැඩියි.</string>
+    <string name="sms_input_review">%1$s පණිවිඩය සංස්කරණය කර නැවත උත්සාහ කළ හැක.</string>
 </resources>

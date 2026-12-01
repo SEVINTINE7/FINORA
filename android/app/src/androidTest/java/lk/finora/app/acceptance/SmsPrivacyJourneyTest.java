@@ -141,6 +141,7 @@ public class SmsPrivacyJourneyTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> app.getSystemService(ClipboardManager.class)
                 .setPrimaryClip(ClipData.newPlainText("Synthetic fixture", value)));
         click(R.id.sms_paste_action);
+        click(R.id.sms_analyze_action);
     }
 
     private void openPreview(int id) {
