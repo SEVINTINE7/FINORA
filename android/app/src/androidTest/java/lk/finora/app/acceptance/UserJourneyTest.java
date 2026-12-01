@@ -1944,6 +1944,97 @@ public class UserJourneyTest {
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
     }
 
+    @Test public void billsCurrentBuildRoundTrip() throws Exception {
+        var list = lk.finora.app.ui.bills.BillListActivity.class;
+        var form = lk.finora.app.ui.bills.BillFormActivity.class;
+        var runner = InstrumentationRegistry.getInstrumentation();
+        String name = "Synthetic rent";
+        var month = java.time.YearMonth.now(java.time.ZoneId.of("Asia/Colombo"));
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            selectBillsTestLanguage("en");
+            var problems = new java.util.ArrayList<String>();
+            tab(R.string.home_tab);
+            await(By.desc(app.getString(R.string.dashboard_expense, "0.00")));
+            tab(R.string.plan_tab);
+            clickText(R.string.bill_list_title);
+            awaitActivity(list);
+            awaitText(app.getString(R.string.records_empty));
+            clickId(R.id.records_add);
+            awaitActivity(form);
+            enter(R.id.form_name, name);
+            enter(R.id.bill_amount, "0.00");
+            clickId(R.id.records_save);
+            awaitShown(app.getString(R.string.budget_limit_invalid));
+            enter(R.id.bill_amount, "1499.99");
+            onView(withContentDescription(app.getString(R.string.bill_day_number, 31)))
+                    .perform(reveal(), click());
+            clickId(R.id.records_save);
+            awaitActivity(list);
+            var dateFormat = java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
+                    .withLocale(java.util.Locale.getDefault());
+            await(By.desc(name + ". " + app.getString(R.string.bill_details, "1499.99",
+                    month.atEndOfMonth().format(dateFormat))));
+            String paid = app.getString(R.string.bill_paid_named, name);
+            onView(withContentDescription(paid)).perform(reveal(), activateControl());
+            await(By.desc(app.getString(R.string.bill_summary, "1499.99", "1499.99", "0.00")));
+            onView(withContentDescription(paid)).check(matches(isChecked()));
+            onView(withContentDescription(paid)).perform(reveal(), activateControl());
+            await(By.desc(app.getString(R.string.bill_summary, "1499.99", "0.00", "1499.99")));
+            assertTrue(String.join("\n", problems), problems.isEmpty());
+
+            pressBack();
+            awaitActivity(MainActivity.class);
+            selectBillsTestLanguage("si");
+            tab(R.string.plan_tab);
+            clickText(R.string.bill_list_title);
+            checkScreenText(list, "si", 1.3f, problems);
+            assertTrue(String.join("\n", problems), problems.isEmpty());
+            onView(withContentDescription(startsWith(name + ". "))).perform(reveal(), activateControl());
+            awaitActivity(form);
+            await(By.res(app.getPackageName(), "bill_amount").enabled(true));
+            onView(withId(R.id.bill_amount)).check(matches(withText("1499.99")));
+            enter(R.id.form_name, "Synthetic edited rent");
+            enter(R.id.bill_amount, "1500.01");
+            clickId(R.id.records_save);
+            awaitActivity(list);
+            await(By.desc(app.getString(R.string.bill_summary, "1500.01", "0.00", "1500.01")));
+            pressBack();
+            awaitActivity(MainActivity.class);
+            tab(R.string.home_tab);
+            await(By.desc(app.getString(R.string.dashboard_expense, "0.00")));
+            tab(R.string.plan_tab);
+            clickText(R.string.bill_list_title);
+            awaitActivity(list);
+            await(By.desc(app.getString(R.string.bill_summary, "1500.01", "0.00", "1500.01")));
+            onView(withContentDescription(startsWith("Synthetic edited rent. ")))
+                    .perform(reveal(), androidx.test.espresso.action.ViewActions.longClick());
+            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
+            awaitText(app.getString(R.string.records_empty));
+        } finally {
+            runner.runOnMainSync(() -> LocaleHelper.apply("EN"));
+        }
+    }
+
+    private void selectBillsTestLanguage(String language) {
+        var settings = lk.finora.app.ui.settings.SettingsActivity.class;
+        tab(R.string.more_tab);
+        clickText(R.string.settings_title);
+        awaitActivity(settings);
+        String option = "si".equals(language) ? "settings_language_si" : "settings_language_en";
+        int optionId = "si".equals(language) ? R.id.settings_language_si : R.id.settings_language_en;
+        onView(withId(optionId)).perform(reveal());
+        await(By.res(app.getPackageName(), option).enabled(true));
+        if (!device.findObject(By.res(app.getPackageName(), option)).isChecked()) {
+            clickId(optionId);
+        }
+        var problems = new java.util.ArrayList<String>();
+        checkScreenText(settings, language, 1.3f, problems, R.id.profile_email);
+        assertTrue(String.join("\n", problems), problems.isEmpty());
+        pressBack();
+        awaitActivity(MainActivity.class);
+    }
+
     @Test public void settingsLanguagePatchPreservesEditedProfile() throws Exception {
         String identity = UUID.randomUUID().toString().replace("-", "");
         String email = "t51-" + identity + "@example.test";

@@ -42,7 +42,7 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 - `api:bill/`: `Bill`, `BillPayment` (row = paid for that month; none = unpaid), repos, `BillService`, `BillController`, `dto/`.
 - Paid: `POST /bills/{id}/paid?month=` (twice → 409), unpaid: `DELETE` same URL (idempotent 204). Category optional, must be EXPENSE.
 - **For T21/T31:** `BillService.monthlyTotal(userId)` (BigDecimal, scale 2) and static `BillService.dueDate(bill, yearMonth)`. Endpoint `GET /bills/summary?month=` gives total/paid/unpaid.
-- `active` column kept (always true for now); DELETE removes the bill. Tests: `BillControllerTest` (9); suite 96/96. `docs/api-contract.md` updated.
+- 2026-12-01 current-build regression: MySQL BillControllerTest 10/10 (including month boundaries, exact totals and owner isolation), Android Bill JVM 11/11 and D57 Android 17 Espresso 1/1. EN/SI at 130% verified create, validation, paid/unpaid, edit, persistence and confirmed deletion. LKR 1,499.99 → 1,500.01 updated the bill summary while dashboard expenses stayed at zero. The date badge now grows to fit Sinhala text and retains its 48 dp minimum. V1 debug and test APKs built, lint zero errors and four existing warnings. No new physical or spoken evidence.
 
 
 ---

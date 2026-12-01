@@ -29,7 +29,8 @@
         <LinearLayout
             android:id="@+id/bill_tile"
             android:layout_width="44dp"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:background="@drawable/finora_badge"
             android:gravity="center"
             android:importantForAccessibility="noHideDescendants"
