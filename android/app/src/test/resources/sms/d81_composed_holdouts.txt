@@ -1,0 +1,4 @@
+DEBIT|15.80|2026-11-30|Your card AB12-**78 has been DEBITED by Rs15.80 (Card Payment @ 06:07 2026-11-30). Ledger Balance LKR 2,008.60. Charge Rs. 1.10. Reference: R-42. Thank You.
+CREDIT|31.08||Your account AB 1234 **** 89 has been credited by LKR 31.08. Avail Bal Rs 310.50.
+CREDIT|4125.50|2026-11-30|Fictional Cooperative: CASH deposit of Rs. 4,125.50 credited to A/C AB12-****90 on 30/11/2026 14:05. Ledger Balance Rs. 7000.00.
+DEBIT|40.05||online PAYMENT of Rs40.05 from account 010-****87. Balance available LKR 516.21.

@@ -26,7 +26,7 @@ final class SmsPasteInput {
             return new Analysis(parsed, false, false);
         }
         String text = message.toString();
-        if (unknown && SmsSenderlessNotice.isNonTransaction(text)) return new Analysis(parsed, false, true);
+        if (SmsSenderlessNotice.isNonTransaction(text)) return new Analysis(parsed, false, true);
         var recognized = SmsSenderlessNotice.recognizeGreeting(text, cancelled);
         if (unknown && recognized == null) {
             var transfer = SmsSenderlessTransfer.recognize(text, cancelled);

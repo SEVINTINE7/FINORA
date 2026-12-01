@@ -2356,7 +2356,7 @@ public class UserJourneyTest {
                 + ". Fee Rs. 25.00. Available balance Rs. 40,000.00.", "12500.50", "12,500.50", false, day);
     }
 
-    @Test public void greetingPasteRecognizesBothExactMaskedAccountFixtures() {
+    @Test public void greetingPastePrefillsExactAndPartialNotices() {
         try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
             signInNewUser(UUID.randomUUID().toString().replace("-", ""));
             tab(R.string.records_tab);
@@ -2370,14 +2370,24 @@ public class UserJourneyTest {
                 await(By.desc(app.getString(R.string.sms_extracted_record, "7472.00", "2026-11-25",
                         app.getString(R.string.sms_direction_debit))));
             }
+            enter(R.id.sms_paste_input, "Dear Sir/Madam, Your A/C 123-4567****89 has been Credited by Rs. 3300.67"
+                    + "(Trf Credit/Claim @12:19 25/11/2026).[Av_Bal: Rs. 4426.81 at SMS generated]");
+            clickId(R.id.sms_analyze_action);
+            await(By.desc(app.getString(R.string.sms_extracted_record, "3300.67", "2026-11-25",
+                    app.getString(R.string.sms_direction_credit))));
+            enter(R.id.sms_paste_input, "Your account AB 1234 **** 89 has been credited by LKR 31.08."
+                    + " Avail Bal Rs 310.50.");
+            clickId(R.id.sms_analyze_action);
+            await(By.desc(app.getString(R.string.sms_extracted_record, "31.08",
+                    app.getString(R.string.transaction_choose_date), app.getString(R.string.sms_direction_credit))));
         }
     }
 
-    @Test public void greetingDebitPreservesDateAndKeepsMessageDetailsLocal() throws Exception {
+    @Test public void balanceTrailerCreditPreservesDateAndKeepsMessageDetailsLocal() throws Exception {
         var day = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Colombo")).minusDays(1);
         var date = day.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu", java.util.Locale.ROOT));
-        String message = "Dear Sir/Madam, Your A/C 123-4567****89 has been debited by Rs. 7472.00"
-                + " (Just Pay Transaction @17:28 " + date + ").Thank You.";
+        String message = "Dear Sir/Madam, Your A/C 123-4567****89 has been Credited by Rs. 3300.67"
+                + "(Trf Credit/Claim @12:19 " + date + ").[Av_Bal: Rs. 4426.81 at SMS generated]";
         var submissions = new AtomicInteger();
         try (var transport = new PlanningTransportFixture(sessions, chain -> {
             var request = chain.request();
@@ -2388,13 +2398,14 @@ public class UserJourneyTest {
                 assertFalse(payload.contains("Dear Sir/Madam"));
                 assertFalse(payload.contains("123-4567"));
                 assertFalse(payload.contains("****89"));
-                assertFalse(payload.contains("Just Pay"));
-                assertFalse(payload.contains("17:28"));
+                assertFalse(payload.contains("Trf Credit/Claim"));
+                assertFalse(payload.contains("12:19"));
+                assertFalse(payload.contains("4426.81"));
                 submissions.incrementAndGet();
             }
             return chain.proceed(request);
         })) {
-            verifySenderlessSave(message, "7472.00", "7,472.00", false, day);
+            verifySenderlessSave(message, "3300.67", "3,300.67", true, day);
             assertEquals(2, submissions.get());
         }
     }

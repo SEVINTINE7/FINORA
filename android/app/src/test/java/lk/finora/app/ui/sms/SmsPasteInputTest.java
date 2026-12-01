@@ -18,6 +18,57 @@ import lk.finora.app.sms.SmsSenderlessTransfer;
 import lk.finora.app.sms.SmsParseResult.Direction;
 
 public class SmsPasteInputTest {
+    @Test public void composesAmountDateAndBalanceAcrossTheApprovedMatrix() throws IOException {
+        try (var bundle = java.nio.file.Files.newInputStream(java.nio.file.Path.of("src/main/assets/sms/bank_formats.json"))) {
+            var parser = SmsTemplateLoader.load(bundle);
+            var expected = new Parsed(new BigDecimal("3300.67"), java.time.LocalDate.of(2026, 11, 25),
+                    Direction.CREDIT, null);
+            String exact = "Dear Sir/Madam, Your A/C 123-4567****89 has been Credited by Rs. 3300.67"
+                    + "(Trf Credit/Claim @12:19 25/11/2026).[Av_Bal: Rs. 4426.81 at SMS generated]";
+            assertEquals(expected, SmsPasteInput.parse(parser, exact, () -> false));
+            for (String mask : new String[]{"XX1234", "123-4567****89"}) {
+                for (String date : new String[]{"25/11/2026", "2026-11-25"}) {
+                    for (String label : new String[]{"Av_Bal", "Avail Bal", "Available Balance", "Balance available"}) {
+                        assertEquals(expected, SmsPasteInput.parse(parser, "Dear Sir/Madam, Your A/C " + mask
+                                + " has been Credited by Rs. 3,300.67(Trf Credit/Claim @12:19 " + date
+                                + ").[" + label + ": Rs. 4426.81 at SMS generated]", () -> false));
+                        assertEquals(expected, SmsPasteInput.parse(parser, "YOUR ACCOUNT " + mask
+                                + " HAS BEEN CREDITED BY LKR3300.67 \n (Transfer @ 12:19 " + date
+                                + "). " + label + " Rs 4426.81. Fee Rs. 1.00.", () -> false));
+                    }
+                }
+            }
+        }
+    }
+
+    @Test public void recognizesIndependentHoldoutsAndRejectsAmbiguousOrUnsafeNotices() throws IOException {
+        try (var bundle = java.nio.file.Files.newInputStream(java.nio.file.Path.of("src/main/assets/sms/bank_formats.json"));
+             var fixture = getClass().getResourceAsStream("/sms/d81_composed_holdouts.txt")) {
+            var parser = SmsTemplateLoader.load(bundle);
+            var lines = new String(fixture.readAllBytes(), StandardCharsets.UTF_8).lines().toList();
+            assertEquals(4, lines.size());
+            for (String line : lines) {
+                var fields = line.split("\\|", 4);
+                var expected = new Parsed(new BigDecimal(fields[1]),
+                        fields[2].isEmpty() ? null : java.time.LocalDate.parse(fields[2]),
+                        Direction.valueOf(fields[0]), null);
+                assertEquals(expected, SmsPasteInput.parse(parser, fields[3], () -> false));
+            }
+            String core = "Your A/C XX1234 has been credited by Rs. 3300.67";
+            for (String unsafe : new String[]{"Dear Sir/Madam, OTP: 330067", "Promotional offer: receive LKR 3300.67",
+                    "[Av_Bal: Rs. 3300.67 at SMS generated]", "Please send Rs. 3300.67 or Rs. 20.00",
+                    core + " (Failed Transaction @12:19 25/11/2026).",
+                    core + " (Pending Payment @12:19 25/11/2026)."}) {
+                org.junit.Assert.assertTrue(SmsPasteInput.analyze(parser, unsafe, () -> false).rejected());
+            }
+            for (String suffix : new String[]{" or Rs. 20.00", ". Available Balance Rs. 4000.00. Av_Bal Rs. 4000.00.",
+                    " (Transfer @25:19 25/11/2026).", " (Transfer @12:19 31/11/2026).",
+                    ". [Charge Rs. 1.00 at SMS generated]", ". [Fee Rs. 1.00", " (Debit Transfer).",
+                    ". Rs. 3000.00."}) {
+                org.junit.Assert.assertFalse(SmsPasteInput.parse(parser, core + suffix, () -> false) instanceof Parsed);
+            }
+        }
+    }
     @Test public void greetingNoticesAcceptMaskedPrefixesAndShortSuffixesOnly() throws IOException {
         try (var bundle = java.nio.file.Files.newInputStream(java.nio.file.Path.of("src/main/assets/sms/bank_formats.json"));
              var fixtures = getClass().getResourceAsStream("/sms/d81_greeting_notices.txt")) {
