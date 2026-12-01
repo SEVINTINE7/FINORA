@@ -3454,6 +3454,51 @@ public class UserJourneyTest {
         }
     }
 
+    @Test public void populatedSupportReplyFitsInBothLanguages() {
+        var args = InstrumentationRegistry.getArguments();
+        org.junit.Assume.assumeTrue("Requires the disposable populated support fixture",
+                isTextFitTarget(args) && "true".equals(args.getString("finoraPopulatedSupport")));
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            chooseTestLanguage("en");
+            enter(R.id.email, "reply-owner@example.test");
+            enter(R.id.password, "Synthetic9-reply-owner");
+            clickId(R.id.sign_in);
+            awaitActivity(MainActivity.class);
+            checkPopulatedSupportReply("en");
+            clickText(R.string.language_selector);
+            dialogChoice(app.getString(R.string.language_sinhala));
+            var sinhala = new android.content.res.Configuration(app.getResources().getConfiguration());
+            sinhala.setLocale(java.util.Locale.forLanguageTag("si"));
+            await(By.desc(app.createConfigurationContext(sinhala).getString(R.string.more_tab)));
+            awaitActivity(MainActivity.class);
+            checkPopulatedSupportReply("si");
+        }
+    }
+
+    private void checkPopulatedSupportReply(String language) {
+        var screen = lk.finora.app.ui.support.SupportActivity.class;
+        tab(R.string.more_tab);
+        clickText(R.string.support_tickets);
+        awaitActivity(screen);
+        awaitText(app.getString(R.string.support_sign_in));
+        clickText(R.string.support_sign_in);
+        String english = "Check your connection and try signing in again.";
+        String sinhala = "ඔබේ අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කර නැවත පිවිසීමට උත්සාහ කරන්න.";
+        awaitText(english);
+        onView(withId(R.id.support_reload)).check(matches(withContentDescription(R.string.support_reload)))
+                .check(matches(isDisplayed())).perform(activateControl());
+        await(By.res(app.getPackageName(), "support_reload").enabled(true));
+        onView(withText(english)).perform(reveal()).check(matches(isDisplayed()));
+        onView(withText(sinhala)).perform(reveal()).check(matches(isDisplayed()));
+        var problems = new java.util.ArrayList<String>();
+        checkScreenText(screen, language, 1.3f, problems);
+        assertTrue(String.join("\n", problems), problems.isEmpty());
+        pressBack();
+        awaitText(app.getString(R.string.support_sign_in));
+        pressBack();
+        awaitActivity(MainActivity.class);
+    }
+
     @Test public void staffFlagsDiagnosticAndAdminClosesIt() {
         org.junit.Assume.assumeTrue("Requires disposable diagnostic fixtures",
                 "true".equals(InstrumentationRegistry.getArguments().getString("finoraDiagnosticFixtures")));
