@@ -2639,6 +2639,8 @@ public class UserJourneyTest {
         var runner = InstrumentationRegistry.getInstrumentation();
         var clipboard = app.getSystemService(ClipboardManager.class);
         String account = "Synthetic savings wallet for the SMS review";
+        var today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Colombo"));
+        var chosen = today.minusDays(1);
         try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
             signInNewUser(UUID.randomUUID().toString().replace("-", ""));
             tab(R.string.more_tab);
@@ -2685,9 +2687,13 @@ public class UserJourneyTest {
                 assertTrue("Explicit retry must use the exact frozen payload", payload.equals(firstPayload.get()));
                 return chain.proceed(chain.request());
             })) {
-                saveManualSms(account, "1250.75", 0, requests);
+                saveManualSms(account, "1250.75", 0, requests, chosen);
                 assertEquals("One submission and one explicit retry", 2, requests.get());
             }
+            var transactions = new org.json.JSONObject(readFixtureApi("transactions")).getJSONArray("items");
+            assertEquals(1, transactions.length());
+            assertEquals("Explicit date survives review, save and retry",
+                    chosen.toString(), transactions.getJSONObject(0).getString("txnDate"));
             clickId(R.id.sms_analyze_action);
             awaitId("sms_manual_review_action");
             saveManualSms(account, "1251.75", 0);
@@ -2696,6 +2702,7 @@ public class UserJourneyTest {
             pressBack();
             awaitActivity(MainActivity.class);
             tab(R.string.home_tab);
+            if (chosen.getMonth() != today.getMonth()) clickId(R.id.dashboard_previous);
             await(By.desc(app.getString(R.string.dashboard_expense, "1,250.75")));
         } finally {
             runner.runOnMainSync(clipboard::clearPrimaryClip);
@@ -2703,20 +2710,35 @@ public class UserJourneyTest {
     }
 
     private void saveManualSms(String account, String amount, int saved) {
-        saveManualSms(account, amount, saved, null);
+        saveManualSms(account, amount, saved, null, null);
     }
 
     private void saveManualSms(String account, String amount, int saved,
-                               java.util.concurrent.atomic.AtomicInteger interruptedRequests) {
+                               java.util.concurrent.atomic.AtomicInteger interruptedRequests,
+                               java.time.LocalDate chosen) {
         clickId(R.id.sms_manual_review_action);
         awaitText(app.getString(R.string.sms_manual_review_guidance));
         onView(withContentDescription(R.string.transaction_type)).inRoot(isDialog())
                 .perform(selectSpinnerItem(app.getString(R.string.category_expense)));
         typeFixture(onView(withHint(R.string.transaction_amount)).inRoot(isDialog()), amount);
         onView(withText(R.string.transaction_choose_date)).inRoot(isDialog()).perform(reveal(), activateControl());
+        if (chosen != null) {
+            onView(isAssignableFrom(android.widget.DatePicker.class)).inRoot(isDialog()).perform(new ViewAction() {
+                @Override public Matcher<View> getConstraints() { return isAssignableFrom(android.widget.DatePicker.class); }
+                @Override public String getDescription() { return "select a date different from the picker default"; }
+                @Override public void perform(UiController controller, View view) {
+                    ((android.widget.DatePicker) view).updateDate(chosen.getYear(), chosen.getMonthValue() - 1,
+                            chosen.getDayOfMonth());
+                }
+            });
+        }
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
         awaitText(app.getString(R.string.sms_manual_entered));
+        if (chosen != null) {
+            String expected = lk.finora.app.ui.sms.ImportRows.date(app, chosen);
+            onView(withText(expected)).inRoot(isDialog()).check(matches(isDisplayed()));
+        }
         onView(withId(R.id.review_account)).inRoot(isDialog()).perform(selectSpinnerItem(account));
         onView(withId(R.id.review_account)).inRoot(isDialog()).perform(reveal()).check((view, failure) -> {
             if (failure != null) throw failure;
