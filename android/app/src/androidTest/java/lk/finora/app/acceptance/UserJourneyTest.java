@@ -1047,8 +1047,15 @@ public class UserJourneyTest {
         String staffEmail = "staff-" + UUID.randomUUID() + "@example.test";
         String fullName = "Synthetic provisioning staff";
         try (var screen = ActivityScenario.launch(LoginActivity.class)) {
-            // T72 (D66): ADMIN creates an ACTIVE staff account with a password; it signs in on the normal form.
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            awaitActivity(MainActivity.class);
+            assertEquals("USER", sessions.verifiedSession().role);
+            signOut();
+            assertNull(sessions.session());
+
+            // ADMIN creates an ACTIVE staff account; it signs in on the same form.
             signInAdmin(adminEmail, adminPassword);
+            assertEquals("ADMIN", sessions.verifiedSession().role);
             clickText(R.string.staff_manage);
             awaitButton(R.string.staff_create);
             clickText(R.string.staff_create);
@@ -1062,11 +1069,15 @@ public class UserJourneyTest {
             pressBack();
             awaitActivity(lk.finora.app.ui.admin.AdminHomeActivity.class);
             signOut();
+            assertNull(sessions.session());
 
             signInStaff(staffEmail, "Synthetic9-staff-pass");
+            assertEquals("STAFF", sessions.verifiedSession().role);
             signOut();
+            assertNull(sessions.session());
 
             signInAdmin(adminEmail, adminPassword);
+            assertEquals("ADMIN", sessions.verifiedSession().role);
             clickText(R.string.staff_manage);
             String disable = app.getString(R.string.staff_disable) + ". " + summary;
             await(By.desc(disable));
@@ -1077,6 +1088,7 @@ public class UserJourneyTest {
             pressBack();
             awaitActivity(lk.finora.app.ui.admin.AdminHomeActivity.class);
             signOut();
+            assertNull(sessions.session());
 
             enter(R.id.email, staffEmail);
             enter(R.id.password, "Synthetic9-staff-pass");
