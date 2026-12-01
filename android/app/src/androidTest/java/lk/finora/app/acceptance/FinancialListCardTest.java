@@ -112,7 +112,7 @@ public final class FinancialListCardTest {
                 assertTrue((activity.getWindow().getAttributes().flags & WindowManager.LayoutParams.FLAG_SECURE) != 0);
                 labels[0] = lk.finora.app.ui.Money.signed(activity, new java.math.BigDecimal("1250.75"), false);
                 labels[1] = activity.getString(R.string.records_empty);
-                labels[2] = activity.getString(R.string.records_loading);
+                labels[2] = activity.getString(R.string.loading_list);
                 labels[3] = activity.getString(R.string.records_failed);
             });
             assertTrue(device.wait(Until.hasObject(By.text(labels[2])), 10_000));

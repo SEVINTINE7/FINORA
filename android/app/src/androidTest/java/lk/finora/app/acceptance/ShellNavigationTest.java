@@ -32,6 +32,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import lk.finora.app.R;
+import lk.finora.app.data.api.PlanningTransportFixture;
 import lk.finora.app.data.local.TokenStore;
 import lk.finora.app.ui.main.MainActivity;
 
@@ -61,7 +62,9 @@ public final class ShellNavigationTest {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language));
         });
         tokens.save("isolated-shell-access", "isolated-shell-refresh", "USER", language.toUpperCase(java.util.Locale.ROOT));
-        try (var scenario = ActivityScenario.launch(MainActivity.class)) {
+        try (var transport = new PlanningTransportFixture(tokens, chain -> {
+            throw new java.io.IOException("Offline shell fixture");
+        }); var scenario = ActivityScenario.launch(MainActivity.class)) {
             scenario.onActivity(activity -> {
                 var nav = (BottomNavigationView) activity.findViewById(R.id.shell_navigation);
                 assertEquals(5, nav.getMenu().size());
