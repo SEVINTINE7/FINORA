@@ -14,7 +14,7 @@ Sahan reports that Sevindu approved continuing the remaining remediation discuss
 - [ ] Native-speaker review of [580 pending Android pairs](sinhala-remediation-review.md) across 29 batches. Start with T67, T58 and the shared T78 label. Keep planning, category seed data and server email wording in separate review groups.
 - [ ] T39, T57 and T58 current-build acceptance, including comprehensive financial, functional, security, UI and accessibility checks.
 - [ ] T40.1 and deployed T74.5. Obtain the approved signed APK, deployed API identity, authorized disposable staging accounts and mailbox.
-- [ ] T76 approved sender IDs and redacted structures, synthetic fixtures and matching app/server definitions.
+- [ ] T76 approved sender IDs and redacted structures, synthetic fixtures and matching app/server definitions. The BOC Transfer Credit candidate reproduced `UNKNOWN_FORMAT`; its exact format, sender ID and explicit missing-date handling await Sevindu’s approval under T76.1.
 - [ ] T77 owner-approved financial rules and API contracts, ownership and prerequisite closure.
 - [ ] Exact-revision hosted CI, independent audit and verified handover.
 - [ ] API CI handover blocker. Run 46691702899 (748b159) failed at ./mvnw -B verify, as did run 46689208747 (40f7807). The GitHub log endpoint returned HTTP 403 to this session. Obtain authorized read access or ask Sevindu to provide the sanitized failing step log. Root cause remains unverified.
