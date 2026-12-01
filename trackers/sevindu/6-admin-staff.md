@@ -101,6 +101,8 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`. Roles 
 
 **Handoff notes:** D49/D50/D52. The HMD Crest verified Help and STAFF ticket screens, claim and bilingual replies. MySQL verified owner/assignee isolation and removal of bounded labeled account/card lines before persistence, while rejecting unsafe content. A synthetic regression found no identifiers in captured application logs or audit details. Formal dependencies and independent review remain open.
 
+- T47.4 on `af76c5e`: D50 instrumentation APK built. `claimedTicketIsHiddenAfterStaffSessionReplacement` passed on isolated Android 17 with English starting locale, dark theme, 130% text and disposable MySQL (`OK (1 test)`). Reply was absent before claim and available after claim. Sign-out cleared the session. A different STAFF account could see neither the claimed ticket nor Claim/Reply actions. Reused the existing API and handset evidence above. No production or formal status changes.
+
 ---
 
 ### T76 · More bank SMS formats · `ADMIN-05 / FR12`

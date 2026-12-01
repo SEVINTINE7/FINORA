@@ -3336,6 +3336,46 @@ public class UserJourneyTest {
         }
     }
 
+    @Test public void claimedTicketIsHiddenAfterStaffSessionReplacement() {
+        org.junit.Assume.assumeTrue("Requires disposable STAFF fixtures",
+                "true".equals(InstrumentationRegistry.getArguments().getString("finoraSupportFixtures")));
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            tab(R.string.more_tab);
+            clickText(R.string.support_tickets);
+            awaitButton(R.string.support_create);
+            clickText(R.string.support_create);
+            awaitActivity(lk.finora.app.ui.support.SupportNewActivity.class);
+            clickText(R.string.support_sign_in);
+            clickText(R.string.support_send);
+            awaitActivity(lk.finora.app.ui.support.SupportActivity.class);
+            await(By.descContains(app.getString(R.string.support_sign_in) + " · "));
+            pressBack();
+            awaitActivity(MainActivity.class);
+            signOut();
+
+            signInStaff(DRAFTER, SUPPORT_FIXTURE_PASSWORD);
+            clickText(R.string.support_tickets);
+            awaitButton(R.string.support_claim);
+            onView(withText(R.string.support_reply)).check(doesNotExist());
+            clickText(R.string.support_claim);
+            confirm();
+            awaitButton(R.string.support_reply);
+            pressBack();
+            awaitActivity(lk.finora.app.ui.staff.StaffHomeActivity.class);
+            signOut();
+            assertNull(sessions.session());
+
+            signInStaff(REVIEWER, SUPPORT_FIXTURE_PASSWORD);
+            clickText(R.string.support_tickets);
+            awaitText(app.getString(R.string.staff_none_assigned));
+            onView(withContentDescription(org.hamcrest.Matchers.containsString(
+                    app.getString(R.string.support_sign_in) + " · "))).check(doesNotExist());
+            onView(withText(R.string.support_reply)).check(doesNotExist());
+            onView(withText(R.string.support_claim)).check(doesNotExist());
+        }
+    }
+
     @Test public void approvedBilingualReplySurvivesCatalogRetirement() {
         org.junit.Assume.assumeTrue("Requires the isolated acceptance database with two disposable staff accounts",
                 "true".equals(InstrumentationRegistry.getArguments().getString("finoraSupportFixtures")));
