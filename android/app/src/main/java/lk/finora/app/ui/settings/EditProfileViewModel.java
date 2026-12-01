@@ -7,7 +7,7 @@ import lk.finora.app.data.repo.MeRepository;
 import lk.finora.app.ui.accounts.AccountListViewModel.Work;
 
 /**
- * T68.2/D72 Edit profile. The name is saved with PUT /me (exists). An email change asks for the password,
+ * T68.2/D72 Edit profile. The name is saved with PATCH /me/name (D80). An email change asks for the password,
  * then a code sent to the new address (POST /me/email, then /me/email/confirm: T74).
  */
 public final class EditProfileViewModel extends ViewModel {
@@ -16,7 +16,6 @@ public final class EditProfileViewModel extends ViewModel {
     boolean ready;
     String name;
     String email;
-    String language = "EN";
     /** The new address a code was sent to; null until POST /me/email answers 202. */
     String pendingEmail;
     int notice;
@@ -30,7 +29,6 @@ public final class EditProfileViewModel extends ViewModel {
         ready = true;
         name = details.fullName() == null ? "" : details.fullName();
         email = details.email() == null ? "" : details.email();
-        if (details.language() != null) language = details.language();
     }
 
     /** Saves the name first when it changed, then asks for the email code when the email changed. */
@@ -39,7 +37,7 @@ public final class EditProfileViewModel extends ViewModel {
         notice = 0;
         boolean emailChanged = ProfileRules.emailChanged(email, newEmail);
         if (ProfileRules.nameChanged(name, newName)) {
-            work.run(() -> repository.updateProfile(newName.strip(), language), MeRepository::details, saved -> {
+            work.run(() -> repository.updateName(newName.strip()), MeRepository::details, saved -> {
                 name = saved.fullName();
                 notice = R.string.profile_saved;
                 if (emailChanged) requestEmail(newEmail.trim(), password);

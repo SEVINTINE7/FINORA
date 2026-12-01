@@ -59,10 +59,10 @@ public final class MeRepository {
         return new Details(profile.fullName, profile.email, profile.language);
     }
 
-    /** PUT /api/v1/me {fullName, language}: 200 with the profile (T07). PATCH only changes the language (D60). */
-    public Call updateProfile(String fullName, String language) {
-        return requests.call(new Request.Builder().url(meUrl(requests.origin()))
-                .put(AccountRepository.json(java.util.Map.of("fullName", fullName, "language", language))).build());
+    /** D80: Edit Profile saves only the name, even if another session changed the language. */
+    public Call updateName(String fullName) {
+        return requests.call(new Request.Builder().url(meUrl(requests.origin()).newBuilder().addPathSegment("name").build())
+                .patch(AccountRepository.json(java.util.Map.of("fullName", fullName))).build());
     }
 
     /**

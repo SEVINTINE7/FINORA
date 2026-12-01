@@ -79,6 +79,7 @@ Source semantics: consumption = all recorded expense minus default Savings expen
 | GET | `/api/v1/me` | USER | — | `200 {email, fullName, language, consentVersion, alerts: {budget, bill, goal}}` (`consentVersion` = `null` after withdrawal, D15; `alerts` all `true` by default, T34) | T07/T34 |
 | PUT | `/api/v1/me` | USER | `{fullName, language: "EN"\|"SI"}` | `200` same as GET · 400 `VALIDATION_ERROR` | T07 |
 | PATCH | `/api/v1/me` | USER | `{language: "EN"\|"SI"}` (other fields ignored) | `200` same as GET · 400 `VALIDATION_ERROR`. Changes only the language, so a newer name is kept (D60). Used by the app's language picker. | T07.5/T39.2 |
+| PATCH | `/api/v1/me/name` | USER | `{fullName}` (required, nonblank, max 100 characters, trimmed on save; other fields ignored) | `200` same as GET · 400 `VALIDATION_ERROR` · 401 for an invalid session · 403 for other roles. Changes only the signed-in user's name under the D60 lock. | T74/D80 |
 | PUT | `/api/v1/me/alerts` | USER | `{budget, bill, goal}` (all three booleans required) | `200` same as GET · 400 `VALIDATION_ERROR`. A type turned off gets no new events and unsent ones are not pushed. | T34.4 |
 | POST | `/api/v1/devices` | USER | `{token}` (FCM token, 1–255 chars `[A-Za-z0-9:_-]`) | `204`; repeat = no change. A token registered to another account moves to the caller. At most 10 tokens per user (oldest dropped). · 400 `VALIDATION_ERROR` | T34.1 |
 | DELETE | `/api/v1/devices` | USER | `{token}` (in the body, so it never appears in URLs or access logs) | `204` · 404 `NOT_FOUND` for an unknown or another user's token | T34.1 |
@@ -246,7 +247,9 @@ Live from T74 (`api:user/ProfileCredentialsService`). The Android screens built 
 
 | Method | Path | Role | Body | Response | Task |
 |---|---|---|---|---|---|
-| PUT | `/api/v1/me` | USER | `{fullName, language}` | Exists (T07). Edit profile uses it for the name and sends the saved language back unchanged. | T07/T68 |
+| PATCH | `/api/v1/me/name` | USER | `{fullName}` | Edit Profile sends only the name (D80). Existing clients can still use the T07 two-field PUT, which writes both submitted fields. | T74 |
+
+Deploy the D80 route before distributing the updated Android build. If the API lacks the route, name edits show the existing profile-unavailable message. The app keeps the entered name available and sends no legacy PUT.
 | POST | `/api/v1/me/password` | USER | `{currentPassword, newPassword}` (new password: D09 rules, 8–72 chars, a letter and a digit, different from the current one) | `204`; revokes every refresh token of the user, including this device, so the app signs out · 400 `INVALID_CREDENTIALS` (wrong current password, same as `DELETE /me`) · 400 `VALIDATION_ERROR` · 429 `TOO_MANY_REQUESTS` after 5 wrong current passwords in 15 minutes, counted together with `POST /me/email` (D78). Also ends old access tokens, clears consent-recovery grants and drops a pending email change. Audit `PASSWORD_CHANGED` (IDs only). Passwords never appear in logs or audit events. | T74 |
 | POST | `/api/v1/me/email` | USER | `{newEmail, password}` | `202`; emails a 6-digit code to `newEmail`, valid 15 minutes, single use, at most 3 codes per hour; a new request replaces the pending code · 400 `INVALID_CREDENTIALS` (shares the 5-per-15-minutes limit) · 400 `VALIDATION_ERROR` (also when `newEmail` is the current address) · 409 `EMAIL_TAKEN` · 429 `TOO_MANY_REQUESTS` | T74 |
 | POST | `/api/v1/me/email/confirm` | USER | `{newEmail, code}` | `200` same as `GET /me` with the new email; the old address gets a notice of the change (without the new address); sessions stay valid; audit `EMAIL_CHANGED` (IDs only) · 400 `INVALID_EMAIL_CODE` (wrong, expired, used or replaced; invalidated after 5 failed tries) · 409 `EMAIL_TAKEN` | T74 |

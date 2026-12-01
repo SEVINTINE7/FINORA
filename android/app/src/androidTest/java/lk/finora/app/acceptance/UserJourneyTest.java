@@ -2714,12 +2714,47 @@ public class UserJourneyTest {
             awaitShown(app.getString(R.string.register_name_invalid));
             assertEquals(original.getString("fullName"), readSignedInProfile().getString("fullName"));
             enter(R.id.profile_name_input, renamed);
-            clickId(R.id.records_save);
-            awaitShown(app.getString(R.string.profile_saved));
+            String newerLanguage = "SI".equals(initialLanguage) ? "EN" : "SI";
+            var secondClient = new okhttp3.OkHttpClient.Builder().retryOnConnectionFailure(false).build();
+            String secondToken = signInProfileFixture(secondClient, email, "Test-" + identity + "-9");
+            updateLanguageFromSecondSession(secondClient, secondToken, newerLanguage);
+            var saves = new AtomicInteger();
+            var retryStarted = new java.util.concurrent.CountDownLatch(1);
+            try (var transport = new PlanningTransportFixture(sessions, chain -> {
+                var request = chain.request();
+                if (!"/api/v1/me/name".equals(request.url().encodedPath())) return chain.proceed(request);
+                assertEquals("PATCH", request.method());
+                var body = new okio.Buffer();
+                request.body().writeTo(body);
+                var fields = com.google.gson.JsonParser.parseString(body.readUtf8()).getAsJsonObject();
+                assertEquals(1, fields.size());
+                assertEquals(renamed, fields.get("fullName").getAsString());
+                if (saves.incrementAndGet() == 1) throw new IOException("Synthetic name save connection failure");
+                retryStarted.countDown();
+                return chain.proceed(request);
+            })) {
+                clickId(R.id.records_save);
+                awaitShown(app.getString(R.string.records_failed));
+                assertEquals(1, saves.get());
+                onView(withId(R.id.profile_name_input)).check(matches(withText(renamed)));
+                assertEquals(original.getString("fullName"), readSignedInProfile().getString("fullName"));
+                var overlappingWrite = new java.util.concurrent.FutureTask<Void>(() -> {
+                    assertTrue(retryStarted.await(10, java.util.concurrent.TimeUnit.SECONDS));
+                    updateLanguageFromSecondSession(secondClient, secondToken, newerLanguage);
+                    return null;
+                });
+                new Thread(overlappingWrite, "test-profile-language-write").start();
+                clickId(R.id.records_save);
+                awaitShown(app.getString(R.string.profile_saved));
+                overlappingWrite.get(15, java.util.concurrent.TimeUnit.SECONDS);
+                assertEquals(2, saves.get());
+            }
             var baseline = readSignedInProfile();
             assertEquals(renamed, baseline.getString("fullName"));
             assertEquals(email, baseline.getString("email"));
-            assertEquals(initialLanguage, baseline.getString("language"));
+            assertEquals(newerLanguage, baseline.getString("language"));
+            assertEquals(original.getString("consentVersion"), baseline.getString("consentVersion"));
+            assertTrue(sameProfileAlerts(original, baseline));
             pressBack();
             awaitActivity(settings);
 
@@ -2777,6 +2812,31 @@ public class UserJourneyTest {
         try (var response = lk.finora.app.data.api.SessionClient.get(sessions).newCall(request).execute()) {
             assertEquals(200, response.code());
             return new org.json.JSONObject(response.body().string());
+        }
+    }
+
+    private static String signInProfileFixture(okhttp3.OkHttpClient client, String email, String password)
+            throws Exception {
+        String origin = lk.finora.app.BuildConfig.API_BASE_URL;
+        var type = okhttp3.MediaType.get("application/json");
+        var credentials = new org.json.JSONObject().put("email", email).put("password", password);
+        var login = new okhttp3.Request.Builder().url(origin + "api/v1/auth/login")
+                .post(okhttp3.RequestBody.create(credentials.toString(), type)).build();
+        try (var response = client.newCall(login).execute()) {
+            assertEquals(200, response.code());
+            return new org.json.JSONObject(response.body().string()).getString("accessToken");
+        }
+    }
+
+    private static void updateLanguageFromSecondSession(okhttp3.OkHttpClient client, String token, String language)
+            throws Exception {
+        var update = new okhttp3.Request.Builder().url(lk.finora.app.BuildConfig.API_BASE_URL + "api/v1/me")
+                .header("Authorization", "Bearer " + token)
+                .patch(okhttp3.RequestBody.create(new org.json.JSONObject().put("language", language).toString(),
+                        okhttp3.MediaType.get("application/json")))
+                .build();
+        try (var response = client.newCall(update).execute()) {
+            assertEquals(200, response.code());
         }
     }
 

@@ -19,6 +19,7 @@ import lk.finora.api.user.dto.ConfirmEmailRequest;
 import lk.finora.api.user.dto.MeResponse;
 import lk.finora.api.user.dto.UpdateLanguageRequest;
 import lk.finora.api.user.dto.UpdateMeRequest;
+import lk.finora.api.user.dto.UpdateNameRequest;
 
 /** The logged-in user's own account settings. USER role only (T06 rules). */
 @RestController
@@ -47,6 +48,11 @@ public class MeController {
     @PatchMapping
     public MeResponse updateLanguage(@Valid @RequestBody UpdateLanguageRequest request) {
         return meService.updateLanguage(CurrentUser.id(), request);
+    }
+
+    @PatchMapping("/name")
+    public MeResponse updateName(@Valid @RequestBody UpdateNameRequest request) {
+        return meService.updateName(CurrentUser.id(), request);
     }
 
     @PutMapping("/alerts")

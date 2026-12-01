@@ -155,6 +155,64 @@ class MeControllerTest extends IntegrationTest {
     }
 
     @Test
+    void nameAndLanguageWritesFromTwoSessionsPreserveEachOtherInBothOrders() throws Exception {
+        String second = jsonMapper.readTree(postJson("/api/v1/auth/login",
+                        Map.of("email", EMAIL, "password", PASSWORD)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString()).get("accessToken").asString();
+        var alerts = Map.of("budget", false, "bill", true, "goal", false);
+        mockMvc.perform(put("/api/v1/me/alerts").header("Authorization", bearer())
+                        .contentType(MediaType.APPLICATION_JSON).content(json(alerts)))
+                .andExpect(status().isOk());
+        var original = jsonMapper.readTree(mockMvc.perform(get("/api/v1/me").header("Authorization", bearer()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        var other = createUser(Role.USER);
+        entityManager.flush();
+        String otherToken = tokenFor(other);
+        var otherBefore = mockMvc.perform(get("/api/v1/me").header("Authorization", "Bearer " + otherToken))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        patchMe(second, Map.of("language", "SI")).andExpect(status().isOk());
+        patchName(accessToken, Map.of("fullName", "  Kamala Perera  ", "language", "EN", "email", other.getEmail()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.language").value("SI"))
+                .andExpect(jsonPath("$.fullName").value("Kamala Perera"));
+        patchName(accessToken, Map.of("fullName", "Kamala Fernando")).andExpect(status().isOk());
+        patchMe(second, Map.of("language", "EN")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullName").value("Kamala Fernando"));
+        var saved = jsonMapper.readTree(mockMvc.perform(get("/api/v1/me").header("Authorization", "Bearer " + second))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        for (String key : java.util.List.of("email", "consentVersion", "alerts")) {
+            assertThat(saved.get(key)).isEqualTo(original.get(key));
+        }
+        assertThat(mockMvc.perform(get("/api/v1/me").header("Authorization", "Bearer " + otherToken))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).isEqualTo(otherBefore);
+    }
+
+    @Test
+    void namePatchValidatesNameAndRequiresAnActiveUserSession() throws Exception {
+        for (Map<String, String> body : java.util.List.of(Map.<String, String>of(),
+                Map.of("fullName", " "), Map.of("fullName", "X".repeat(101)))) {
+            patchName(accessToken, body).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        }
+        var name = Map.of("fullName", "Kamala Perera");
+        patchName(null, name).andExpect(status().isUnauthorized());
+        for (Role role : java.util.List.of(Role.ADMIN, Role.STAFF)) {
+            var user = createUser(role);
+            entityManager.flush();
+            patchName(tokenFor(user), name).andExpect(status().isForbidden());
+        }
+        mockMvc.perform(post("/api/v1/me/consent/withdraw").header("Authorization", bearer()))
+                .andExpect(status().isNoContent());
+        patchName(accessToken, name).andExpect(status().isUnauthorized());
+    }
+
+    private ResultActions patchName(String token, Map<String, String> body) throws Exception {
+        var request = patch("/api/v1/me/name").contentType(MediaType.APPLICATION_JSON).content(json(body));
+        if (token != null) request.header("Authorization", "Bearer " + token);
+        return mockMvc.perform(request);
+    }
+
+    @Test
     void patchMeRejectsMissingOrUnknownLanguage() throws Exception {
         patchMe(accessToken, Map.of()).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));

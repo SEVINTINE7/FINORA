@@ -11,6 +11,7 @@ import lk.finora.api.user.dto.AlertSettings;
 import lk.finora.api.user.dto.MeResponse;
 import lk.finora.api.user.dto.UpdateLanguageRequest;
 import lk.finora.api.user.dto.UpdateMeRequest;
+import lk.finora.api.user.dto.UpdateNameRequest;
 
 /** The logged-in user's own profile and consent (T07). */
 @Service
@@ -53,6 +54,15 @@ public class MeService {
         owners.acquire(userId);
         User user = findUser(userId);
         user.setLanguage(Language.valueOf(request.language()));
+        userRepository.save(user);
+        return toResponse(user);
+    }
+
+    @Transactional
+    public MeResponse updateName(Long userId, UpdateNameRequest request) {
+        owners.acquire(userId);
+        User user = findUser(userId);
+        user.setFullName(request.fullName().trim());
         userRepository.save(user);
         return toResponse(user);
     }
