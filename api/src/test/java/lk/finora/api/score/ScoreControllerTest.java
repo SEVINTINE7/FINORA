@@ -102,10 +102,17 @@ class ScoreControllerTest extends IntegrationTest {
     @Test
     void debtIsMarkedStatusNotDoubleCountedExpenseAndGoalsRespectDateCutoff() throws Exception {
         month();
-        jdbc.update("INSERT INTO bills(user_id,name,amount,due_day,category_id) VALUES (?,'Loan',15000,15,?)", user.getId(), category("Loan payment"));
+        // Creation timestamps are UTC and must be inside the fixture's historical score period.
+        jdbc.update("""
+                INSERT INTO bills(user_id,name,amount,due_day,category_id,created_at)
+                VALUES (?,'Loan',15000,15,?,'2026-11-01 00:00:00')
+                """, user.getId(), category("Loan payment"));
         Long bill = jdbc.queryForObject("SELECT id FROM bills WHERE user_id=?", Long.class, user.getId());
         jdbc.update("INSERT INTO bill_payments(bill_id,month) VALUES (?,'2026-11')", bill);
-        jdbc.update("INSERT INTO goals(user_id,name,target_amount,target_date) VALUES (?,'Goal',100000,'2026-11-01')", user.getId());
+        jdbc.update("""
+                INSERT INTO goals(user_id,name,target_amount,target_date,created_at)
+                VALUES (?,'Goal',100000,'2026-11-01','2026-11-01 00:00:00')
+                """, user.getId());
         Long goal = jdbc.queryForObject("SELECT id FROM goals WHERE user_id=?", Long.class, user.getId());
         jdbc.update("INSERT INTO goal_contributions(goal_id,amount,contrib_date) VALUES (?,50000,'2026-11-10'),(?,50000,'2026-12-01')", goal, goal);
         Map<String, Object> input = declarations(); input.put("noApplicableDebt", false); input.put("noApplicableGoals", false);
@@ -141,7 +148,10 @@ class ScoreControllerTest extends IntegrationTest {
     @Test
     void laterRecordsInvalidateContradictoryNoGoalsDeclaration() throws Exception {
         month(); declare(declarations());
-        jdbc.update("INSERT INTO goals(user_id,name,target_amount) VALUES (?,'New',1000)", user.getId());
+        jdbc.update("""
+                INSERT INTO goals(user_id,name,target_amount,created_at)
+                VALUES (?,'New',1000,'2026-11-25 00:00:00')
+                """, user.getId());
         request(user, get("/api/v1/score?month=2026-11"), null)
                 .andExpect(jsonPath("$.total").isEmpty()).andExpect(jsonPath("$.parts[2].status").value("UNAVAILABLE"));
         request(user, put("/api/v1/score-inputs/2026-11"), declarations()).andExpect(status().isBadRequest());
@@ -173,7 +183,10 @@ class ScoreControllerTest extends IntegrationTest {
     @Test
     void eachGoalIsCappedBeforeAggregationAndCancellationIsExcluded() throws Exception {
         month();
-        jdbc.update("INSERT INTO goals(user_id,name,target_amount) VALUES (?,'Small',100),(?,'Large',100000)", user.getId(), user.getId());
+        jdbc.update("""
+                INSERT INTO goals(user_id,name,target_amount,created_at)
+                VALUES (?,'Small',100,'2026-11-01 00:00:00'),(?,'Large',100000,'2026-11-01 00:00:00')
+                """, user.getId(), user.getId());
         Long small = jdbc.queryForObject("SELECT id FROM goals WHERE user_id=? AND name='Small'", Long.class, user.getId());
         jdbc.update("INSERT INTO goal_contributions(goal_id,amount,contrib_date) VALUES (?,1000,'2026-11-10')", small);
         Map<String, Object> input = declarations(); input.put("noApplicableGoals", false); declare(input);
