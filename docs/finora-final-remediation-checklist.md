@@ -28,3 +28,21 @@ Sahan reports that Sevindu approved continuing the remaining remediation discuss
 - [ ] API CI handover blocker. Run 46691702899 (748b159) failed at ./mvnw -B verify, as did run 46689208747 (40f7807). The GitHub log endpoint returned HTTP 403 to this session. Obtain authorized read access or ask Sevindu to provide the sanitized failing step log. Root cause remains unverified.
 - [x] Local API Score verification restored. The debt/goals cutoff, contradictory no-goals declaration and per-goal cap tests reproduced on `46602b0`. Their November 2026 fixtures used the database’s current creation timestamp, so plans became ineligible after month end. Fixed the fixture timestamps in UTC and retained all assertions. Isolated MySQL full Maven `verify` passed with 564 tests reported, zero failures/errors and two environment-gated skips (JDBC TLS and persistent evaluation dataset). ScoreControllerTest passed 12/12 and the JaCoCo service coverage gate passed. Thilina owns the Score review handoff. Earlier hosted failures remain a separate blocker.
 - [ ] [T78 functional remediation](../trackers/sahan/7-functional-remediation.md). Reuse T67 evidence. D79 permits both scoped regressions while prerequisites remain in review. T78.2 assignment regression passed without reproducing the reported failure. T78.3 restored month-aware Home score navigation and passed the four isolated bilingual theme journeys at 130%. T72 independent acceptance, visual/spoken TalkBack acceptance and final Git, tracker and documentation verification remain open.
+
+## Current-build acceptance matrix
+
+This matrix supplements the checklist above. Passed entries identify the verified scope, and carried-forward evidence is identified separately from fresh runs. Formal acceptance remains with the task owners.
+
+| Area | State | Evidence or remaining requirement |
+| --- | --- | --- |
+| USER · Planning and Records | Passed, carried forward | T17/T19 isolated financial regressions, T78 category assignment, month-aware score navigation and verified SMS-to-Dashboard cases above. |
+| USER · SMS import | Passed for documented formats; remaining coverage | T67/T76/T78 have isolated import and duplicate evidence. Broader formats, Inbox sender approvals and handset/release checks remain open. |
+| USER · Profile and password | Passed locally; blocked for deployed verification | D80 two-session name/language retry evidence stands. Deployed checks require the confirmed API, approved signed build, disposable accounts and mailbox as applicable. |
+| USER · More and CSV; ADMIN · Staff directory | Passed, carried forward | Targeted text and navigation checks above cover Sinhala More, the CSV chooser and Create Staff at 130%. |
+| USER / ADMIN / STAFF · Common login | Passed on current isolated build | T72.3 common routing, ADMIN provisioning, STAFF disablement and session clearing. Independent acceptance remains open. |
+| ADMIN / STAFF · Privileged workflows | Remaining | Reuse verified provisioning and support evidence. Reconcile each remaining privileged route and denial case against current evidence before rerunning. D55 downstream verification remains owner-dependent. |
+| All roles · Localization and accessibility | Remaining | Preserve the 511 pending Android pairs and separate planning, category and email reviews. Finish required visual, handset and spoken TalkBack evidence. |
+| All roles · Release | Blocked | T40.1 signed V1 and authorized staging prerequisites remain open. |
+| Hosted API CI | Failed on recorded runs; current result unverified | The runs above still need authorized detailed logs or backend-owner confirmation. The isolated Android result does not establish hosted CI. |
+| Cross-team contracts | Blocked | Preserve T31.3/T32.2 prerequisites, T66 localization decisions, T76 sender/format evidence and T77 approved rules and contracts. |
+| Independent audit, final regression and handover | Remaining | Verify against original criteria and the final exact revision. No new production failure found in the T72.3 probe. |
