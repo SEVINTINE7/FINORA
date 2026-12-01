@@ -43,6 +43,8 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 
 **Handoff notes:** D47/D49. Android 17 verified cancel and confirm with an exact three-field capture and matching persisted metadata. Both reporting paths send null format version; only allowlisted inbox senders can supply a bank code. D53 adds local ADMIN sample checks without changing the diagnostic payload. Formal T45 and independent review remain open.
 
+- T49.2 on `596456d`: D50 instrumentation APK built and `staffFlagsDiagnosticAndAdminClosesIt` passed (`OK (1 test)`) on isolated Android 17, EN, dark, 130% with disposable MySQL. Seeded one USER diagnostic `{bankCode:"NSB",formatVersion:null,errorCode:"FORMAT_AMBIGUOUS"}` and a synthetic STAFF account. STAFF flagged it without ADMIN controls. ADMIN acknowledged, closed and saw an empty flag queue. The first test selector missed the action below the format cards. Revealing the action resolved the harness failure. Reused the existing API evidence for deduplication, role restrictions and metadata-only responses. No production or formal status changes.
+
 ---
 
 ### T51 · Android functional tests · `ALL`

@@ -3336,6 +3336,39 @@ public class UserJourneyTest {
         }
     }
 
+    @Test public void staffFlagsDiagnosticAndAdminClosesIt() {
+        org.junit.Assume.assumeTrue("Requires disposable diagnostic fixtures",
+                "true".equals(InstrumentationRegistry.getArguments().getString("finoraDiagnosticFixtures")));
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            signInStaff(REVIEWER, SUPPORT_FIXTURE_PASSWORD);
+            clickText(R.string.sms_diagnostic_queue);
+            awaitButton(R.string.sms_diagnostic_flag);
+            onView(withText(R.string.sms_diagnostic_ack)).check(doesNotExist());
+            onView(withText(R.string.sms_format_draft)).check(doesNotExist());
+            clickText(R.string.sms_diagnostic_flag);
+            confirm();
+            awaitActivity(lk.finora.app.ui.support.DiagnosticQueueActivity.class);
+            awaitButton(R.string.sms_diagnostic_flag);
+            pressBack();
+            awaitActivity(lk.finora.app.ui.staff.StaffHomeActivity.class);
+            signOut();
+
+            signInAdmin("delivery-admin@example.test", "Synthetic9-delivery-admin");
+            clickText(R.string.sms_diagnostic_admin);
+            awaitButton(R.string.sms_format_sample_check);
+            clickText(R.string.sms_diagnostic_ack);
+            confirm();
+            // Wait for the queue to reload. clickText reveals actions below the format cards.
+            awaitButton(R.string.sms_format_sample_check);
+            clickText(R.string.sms_diagnostic_close);
+            confirm();
+            awaitButton(R.string.sms_format_sample_check);
+            onView(withText(R.string.staff_diag_no_flags)).check(matches(isAssignableFrom(android.widget.TextView.class)));
+            onView(withText(R.string.sms_diagnostic_ack)).check(doesNotExist());
+            onView(withText(R.string.sms_diagnostic_close)).check(doesNotExist());
+        }
+    }
+
     @Test public void claimedTicketIsHiddenAfterStaffSessionReplacement() {
         org.junit.Assume.assumeTrue("Requires disposable STAFF fixtures",
                 "true".equals(InstrumentationRegistry.getArguments().getString("finoraSupportFixtures")));
