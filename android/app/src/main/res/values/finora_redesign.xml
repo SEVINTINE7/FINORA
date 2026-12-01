@@ -17,6 +17,7 @@
     <dimen name="finora_screen_margin">20dp</dimen>
     <dimen name="finora_row_icon">40dp</dimen>
     <dimen name="finora_fab_clearance">104dp</dimen>
+    <dimen name="finora_large_staff_action_height">80dp</dimen>
 
     <style name="FinoraText.Greeting">
         <item name="android:textSize">26sp</item>

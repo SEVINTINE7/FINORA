@@ -230,6 +230,66 @@ public class UserJourneyTest {
                         && "true".equals(arguments.getString("finoraT39Handset")));
     }
 
+    @Test public void staffCreateActionFitsInBothLanguages() {
+        var problems = new java.util.ArrayList<String>();
+        var directory = lk.finora.app.ui.admin.AdminDirectoryActivity.class;
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            chooseTestLanguage("en");
+            signInAdmin("delivery-admin@example.test", "Synthetic9-delivery-admin");
+            for (String language : new String[]{"en", "si"}) {
+                clickText(R.string.staff_manage);
+                awaitButton(R.string.staff_create);
+                checkScreenText(directory, language, 1.3f, problems);
+                onView(withId(R.id.staff_list_fab)).check(matches(allOf(isDisplayed(), isClickable(),
+                        withText(R.string.staff_create))));
+                onView(withId(R.id.staff_list_fab)).check((view, failure) -> {
+                    if (failure != null) throw failure;
+                    var action = (TextView) view;
+                    int required = action.getLayout().getHeight();
+                    int available = action.getHeight() - action.getCompoundPaddingTop() - action.getCompoundPaddingBottom();
+                    assertTrue(language + " Create Staff text needs " + required + "px, available " + available
+                            + "px (view height " + action.getHeight() + "px)", required <= available + 1);
+                });
+                pressBack();
+                awaitActivity(lk.finora.app.ui.admin.AdminHomeActivity.class);
+                if ("en".equals(language)) {
+                    clickText(R.string.language_selector);
+                    dialogChoice(app.getString(R.string.language_sinhala));
+                }
+            }
+        }
+        assertTrue(String.join("\n", problems), problems.isEmpty());
+    }
+
+    @Test public void csvImportOpensFromRecordsInBothLanguages() {
+        var problems = new java.util.ArrayList<String>();
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            chooseTestLanguage("en");
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            for (String language : new String[]{"en", "si"}) {
+                tab(R.string.records_tab);
+                clickId(R.id.shell_add_transaction);
+                awaitActivity(lk.finora.app.ui.transactions.TransactionFormActivity.class);
+                pressBack();
+                awaitActivity(MainActivity.class);
+                openImport(R.string.sms_csv_import);
+                checkScreenText(lk.finora.app.ui.importer.CsvImportActivity.class, language, 1.3f, problems);
+                onView(withId(R.id.csv_choose)).check(matches(allOf(isDisplayed(), isClickable())));
+                pressBack();
+                awaitActivity(MainActivity.class);
+                if ("en".equals(language)) {
+                    tab(R.string.more_tab);
+                    clickText(R.string.language_selector);
+                    dialogChoice(app.getString(R.string.language_sinhala));
+                    var sinhala = new android.content.res.Configuration(app.getResources().getConfiguration());
+                    sinhala.setLocale(java.util.Locale.forLanguageTag("si"));
+                    await(By.desc(app.createConfigurationContext(sinhala).getString(R.string.more_tab)));
+                }
+            }
+        }
+        assertTrue(String.join("\n", problems), problems.isEmpty());
+    }
+
     @Test public void bilingualRegistrationTextFits() {
         var arguments = InstrumentationRegistry.getArguments();
         org.junit.Assume.assumeTrue("Explicit isolated emulator registration text check only",
@@ -3388,7 +3448,7 @@ public class UserJourneyTest {
     private static void openImport(int label) {
         tab(R.string.records_tab);
         clickId(R.id.records_import);
-        onView(withText(label)).inRoot(isDialog()).perform(androidx.test.espresso.action.ViewActions.click());
+        dialogChoice(InstrumentationRegistry.getInstrumentation().getTargetContext().getString(label));
     }
 
     private static void tab(int label) {

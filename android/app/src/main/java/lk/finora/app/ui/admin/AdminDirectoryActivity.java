@@ -95,6 +95,11 @@ public final class AdminDirectoryActivity extends SecureActivity {
             go.setOnClickListener(view -> load());
         } else {
             add.setText(admins ? R.string.admin_create_admin : staff ? R.string.staff_create : R.string.records_add);
+            if (staff && largeText()) {
+                var size = add.getLayoutParams();
+                size.height = getResources().getDimensionPixelSize(R.dimen.finora_large_staff_action_height);
+                add.setLayoutParams(size);
+            }
             add.setOnClickListener(view -> { if (categories) editCategory(null); else createAccount(); });
         }
         work.changes.observe(this, ignored -> render());
