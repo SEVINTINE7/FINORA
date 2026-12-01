@@ -2347,19 +2347,45 @@ public class UserJourneyTest {
     @Test public void senderlessTransferRequiresDateAndConfirmationAndDeduplicates() throws Exception {
         String message = "Transfer Credit Rs 400.00 To A/C No XXXXXXXXX034. Balance available Rs 10501.29"
                 + " - Thank you for banking with BOC";
-        verifySenderlessSave(message, "400.00", "400.00", true, false);
+        verifySenderlessSave(message, "400.00", "400.00", true, null);
     }
 
     @Test public void senderlessDebitKeepsDateAndExcludesFeeBeforeConfirmation() throws Exception {
         var day = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Colombo"));
         verifySenderlessSave("Fictional Bank: Transfer debit Rs. 12,500.50 from A/C XX7890 on " + day
-                + ". Fee Rs. 25.00. Available balance Rs. 40,000.00.", "12500.50", "12,500.50", false, true);
+                + ". Fee Rs. 25.00. Available balance Rs. 40,000.00.", "12500.50", "12,500.50", false, day);
+    }
+
+    @Test public void greetingDebitPreservesDateAndKeepsMessageDetailsLocal() throws Exception {
+        var day = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Colombo")).minusDays(1);
+        var date = day.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu", java.util.Locale.ROOT));
+        String message = "Dear Sir/Madam, Your A/C XX1234 has been debited by Rs. 7472.00"
+                + " (Just Pay Transaction @17:28 " + date + ").Thank You.";
+        var submissions = new AtomicInteger();
+        try (var transport = new PlanningTransportFixture(sessions, chain -> {
+            var request = chain.request();
+            if ("/api/v1/transactions/batch".equals(request.url().encodedPath())) {
+                var buffer = new okio.Buffer();
+                request.body().writeTo(buffer);
+                String payload = buffer.readUtf8();
+                assertFalse(payload.contains("Dear Sir/Madam"));
+                assertFalse(payload.contains("XX1234"));
+                assertFalse(payload.contains("Just Pay"));
+                assertFalse(payload.contains("17:28"));
+                submissions.incrementAndGet();
+            }
+            return chain.proceed(request);
+        })) {
+            verifySenderlessSave(message, "7472.00", "7,472.00", false, day);
+            assertEquals(2, submissions.get());
+        }
     }
 
     private void verifySenderlessSave(String message, String amount, String dashboardAmount, boolean income,
-                                     boolean dated) throws Exception {
+                                     java.time.LocalDate parsedDate) throws Exception {
         String wallet = "Synthetic transfer wallet";
-        var date = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Colombo"));
+        var today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Colombo"));
+        var date = parsedDate == null ? today : parsedDate;
         try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
             signInNewUser(UUID.randomUUID().toString().replace("-", ""));
             tab(R.string.more_tab);
@@ -2380,11 +2406,11 @@ public class UserJourneyTest {
                 enter(R.id.sms_paste_input, message);
                 clickId(R.id.sms_analyze_action);
                 await(By.desc(app.getString(R.string.sms_extracted_record, amount,
-                        dated ? date.toString() : app.getString(R.string.transaction_choose_date),
+                        parsedDate != null ? date.toString() : app.getString(R.string.transaction_choose_date),
                         app.getString(income ? R.string.sms_direction_credit : R.string.sms_direction_debit))));
                 clickId(R.id.sms_paste_preview);
                 awaitText(app.getString(R.string.sms_review_intro));
-                if (!dated) {
+                if (parsedDate == null) {
                     onView(withId(android.R.id.button1)).inRoot(isDialog()).check(matches(not(isEnabled())));
                     onView(withId(R.id.review_edit)).inRoot(isDialog()).perform(reveal(), activateControl());
                     confirm();
@@ -2413,10 +2439,12 @@ public class UserJourneyTest {
             assertEquals(income ? "INCOME" : "EXPENSE", item.getString("type"));
             assertEquals(0, new java.math.BigDecimal(amount).compareTo(new java.math.BigDecimal(item.getString("amount"))));
             assertEquals(date.toString(), item.getString("txnDate"));
+            assertTrue(item.isNull("merchant"));
             pressBack();
             pressBack();
             awaitActivity(MainActivity.class);
             tab(R.string.home_tab);
+            if (today.getMonth() != date.getMonth()) clickId(R.id.dashboard_previous);
             await(By.desc(app.getString(income ? R.string.dashboard_income : R.string.dashboard_expense, dashboardAmount)));
         }
     }

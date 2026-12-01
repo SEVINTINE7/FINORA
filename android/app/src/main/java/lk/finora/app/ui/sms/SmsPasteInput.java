@@ -20,12 +20,18 @@ final class SmsPasteInput {
         // Clipboard text carries neither a trusted sender nor a receipt timestamp.
         var parsed = parser.parse(null, null, message, cancelled);
         if (parser.approvedSenderIds().isEmpty()
-                || !(parsed instanceof SmsParseResult.ManualReview review)
-                || review.reason() != SmsParseResult.Reason.UNKNOWN_FORMAT) return new Analysis(parsed, false, false);
+                || !(parsed instanceof SmsParseResult.ManualReview review)) return new Analysis(parsed, false, false);
+        boolean unknown = review.reason() == SmsParseResult.Reason.UNKNOWN_FORMAT;
+        if (!unknown && review.reason() != SmsParseResult.Reason.INVALID_FIELDS) {
+            return new Analysis(parsed, false, false);
+        }
         String text = message.toString();
-        if (SmsSenderlessNotice.isNonTransaction(text)) return new Analysis(parsed, false, true);
-        var transfer = SmsSenderlessTransfer.recognize(text, cancelled);
-        var recognized = transfer == null ? SmsSenderlessNotice.recognize(text, cancelled) : transfer.transaction();
+        if (unknown && SmsSenderlessNotice.isNonTransaction(text)) return new Analysis(parsed, false, true);
+        var recognized = SmsSenderlessNotice.recognizeGreeting(text, cancelled);
+        if (unknown && recognized == null) {
+            var transfer = SmsSenderlessTransfer.recognize(text, cancelled);
+            recognized = transfer == null ? SmsSenderlessNotice.recognize(text, cancelled) : transfer.transaction();
+        }
         if (cancelled.getAsBoolean()) {
             return new Analysis(new SmsParseResult.ManualReview(SmsParseResult.Reason.CANCELLED), false, false);
         }

@@ -18,6 +18,38 @@ import lk.finora.app.sms.SmsSenderlessTransfer;
 import lk.finora.app.sms.SmsParseResult.Direction;
 
 public class SmsPasteInputTest {
+    @Test public void recognizesCompleteGreetingNoticesAfterTheBundledPrefixCollision() throws IOException {
+        try (var bundle = java.nio.file.Files.newInputStream(java.nio.file.Path.of("src/main/assets/sms/bank_formats.json"));
+             var fixtures = getClass().getResourceAsStream("/sms/d81_greeting_notices.txt")) {
+            var parser = SmsTemplateLoader.load(bundle);
+            var input = new String(fixtures.readAllBytes(), StandardCharsets.UTF_8).lines().toList();
+            assertEquals(2, input.size());
+            var directions = java.util.List.of(Direction.DEBIT, Direction.CREDIT);
+            for (int i = 0; i < input.size(); i++) {
+                assertEquals(new ManualReview(Reason.INVALID_FIELDS), parser.parse(null, null, input.get(i)));
+                var analysis = SmsPasteInput.analyze(parser, input.get(i), () -> false);
+                assertEquals(new Parsed(new BigDecimal("7472.00"), java.time.LocalDate.of(2026, 11, 25),
+                        directions.get(i), null), analysis.result());
+                org.junit.Assert.assertTrue(analysis.usesSourceHash());
+            }
+            String debit = input.get(0);
+            for (String invalid : new String[]{debit.replace("17:28", "24:28"),
+                    debit.replace("25/11/2026", "31/11/2026"), debit.replace("7472.00", "7,47.20"),
+                    debit.replace("Just Pay", "Failed"), debit.replace("Just Pay", "OTP"),
+                    debit.replace("Just Pay", "Credit"), debit.replace("7472.00", "7472.00 or Rs. 20.00"),
+                    debit + " " + input.get(1)}) {
+                assertEquals(new ManualReview(Reason.INVALID_FIELDS), SmsPasteInput.parse(parser, invalid, () -> false));
+            }
+            try (var nsb = getClass().getResourceAsStream("/sms/nsb_synthetic_messages.txt")) {
+                String damaged = new String(nsb.readAllBytes(), StandardCharsets.UTF_8).lines().findFirst().orElseThrow()
+                        .replace("21/11/2026", "31/11/2026");
+                assertEquals(new ManualReview(Reason.INVALID_FIELDS), SmsPasteInput.parse(parser, damaged, () -> false));
+            }
+            var empty = SmsTemplateLoader.load(new ByteArrayInputStream(
+                    "{\"schemaVersion\":1,\"templates\":[]}".getBytes(StandardCharsets.UTF_8)));
+            assertEquals(new ManualReview(Reason.UNKNOWN_FORMAT), SmsPasteInput.parse(empty, debit, () -> false));
+        }
+    }
     @Test public void recognizesApprovedNoticesWithReplacedOrAbsentBankLabels() throws IOException {
         try (var templates = getClass().getResourceAsStream("/sms/fictional_formats.json");
              var fixtures = getClass().getResourceAsStream("/sms/d81_senderless_notices.txt")) {

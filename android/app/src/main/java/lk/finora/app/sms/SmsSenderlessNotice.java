@@ -32,6 +32,16 @@ public final class SmsSenderlessNotice {
             + "|^(?:please |kindly )?(?:pay|send|transfer|deposit) " + MONEY + ")");
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm")
             .withResolverStyle(ResolverStyle.STRICT);
+    private static final DateTimeFormatter DAY_FIRST = DateTimeFormatter.ofPattern("dd/MM/uuuu")
+            .withResolverStyle(ResolverStyle.STRICT);
+    private static final Pattern GREETING = Pattern.compile(
+            "Dear Sir/Madam,[ \\t]{0,2}Your A/C " + MASK + " has been (debited|credited) by " + AMOUNT
+                    + " \\((?<description>[A-Za-z]{1,16}(?: [A-Za-z]{1,16}){0,3}) Transaction[ \\t]{0,2}"
+                    + "@[ \\t]{0,2}(?<time>[0-9]{2}:[0-9]{2}) (?<date>[0-9]{2}/[0-9]{2}/[0-9]{4})"
+                    + "\\)\\.[ \\t]{0,2}Thank You\\.", Pattern.CASE_INSENSITIVE);
+    private static final Pattern UNSAFE_DESCRIPTION = Pattern.compile(
+            "(?i)\\b(?:failed|declined|reversed|reversal|pending|cancelled|canceled|unsuccessful|promotion|offer|otp"
+                    + "|credit|credited|debit|debited)\\b");
 
     private record Grammar(Pattern structure, Direction direction, boolean merchant) {}
 
@@ -84,6 +94,25 @@ public final class SmsSenderlessNotice {
     public static boolean isNonTransaction(String body) {
         return body.length() <= 2048 && (NON_TRANSACTION.matcher(body.strip()).find()
                 || NON_TRANSACTION.matcher(withoutLabel(body)).find());
+    }
+
+    /** A complete, disjoint structure that can share the bundled templates' "Dear " prefix. */
+    public static Parsed recognizeGreeting(String body, BooleanSupplier cancelled) {
+        if (body.length() > 2048 || cancelled.getAsBoolean()) return null;
+        var match = GREETING.matcher(body.strip());
+        if (!match.matches() || UNSAFE_DESCRIPTION.matcher(match.group("description")).find()
+                || cancelled.getAsBoolean()) return null;
+        var amount = SmsFieldParser.amount(match.group("amount"), NumberStyle.COMMA_GROUPED);
+        if (amount == null) return null;
+        try {
+            LocalTime.parse(match.group("time"), TIME);
+            var date = LocalDate.parse(match.group("date"), DAY_FIRST);
+            if (date.getYear() < 1000) return null;
+            return new Parsed(amount, date, "credited".equalsIgnoreCase(match.group(1))
+                    ? Direction.CREDIT : Direction.DEBIT, null);
+        } catch (DateTimeException invalid) {
+            return null;
+        }
     }
 
     private static String withoutLabel(String body) {
