@@ -2136,6 +2136,67 @@ public class UserJourneyTest {
         }
     }
 
+    @Test public void recordsRetryReconcilesCommittedDeleteWithoutReplayingIt() throws Exception {
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            tab(R.string.more_tab);
+            clickText(R.string.account_list_title);
+            awaitId("records_add");
+            clickId(R.id.records_add);
+            enter(R.id.form_name, "Synthetic recovery wallet");
+            enter(R.id.account_balance, "0.00");
+            clickId(R.id.records_save);
+            awaitText("Synthetic recovery wallet");
+            pressBack();
+            awaitActivity(MainActivity.class);
+            tab(R.string.records_tab);
+            clickId(R.id.shell_add_transaction);
+            awaitId("form_account");
+            select(R.id.form_account, "Synthetic recovery wallet");
+            select(R.id.form_type, app.getString(R.string.category_expense));
+            select(R.id.form_category, "Food");
+            for (String invalid : new String[]{"", "0", "-1", "10000000000000.00", "1.001"}) {
+                enter(R.id.form_amount, invalid);
+                clickId(R.id.form_save);
+                onView(withId(R.id.form_amount_error)).check(matches(isDisplayed()));
+            }
+            enter(R.id.form_amount, "19.87");
+            enter(R.id.form_merchant, "Synthetic delete recovery");
+            clickId(R.id.form_date);
+            onView(withId(com.google.android.material.R.id.confirm_button)).inRoot(isDialog()).perform(activateControl());
+            clickId(R.id.form_save);
+            awaitText("Synthetic delete recovery");
+
+            var deletes = new java.util.concurrent.atomic.AtomicInteger();
+            var committed = new AtomicBoolean();
+            try (var fault = new PlanningTransportFixture(sessions, chain -> {
+                var request = chain.request();
+                if (!"DELETE".equals(request.method())
+                        || !request.url().encodedPath().startsWith("/api/v1/transactions/")) {
+                    return chain.proceed(request);
+                }
+                deletes.incrementAndGet();
+                try (var response = chain.proceed(request)) {
+                    committed.set(response.code() == 204);
+                }
+                throw new IOException("Synthetic response loss after transaction delete");
+            })) {
+                onView(allOf(withContentDescription(containsString("Synthetic delete recovery")),
+                        isDescendantOfA(withId(R.id.records_list))))
+                        .perform(androidx.test.espresso.action.ViewActions.longClick());
+                confirm();
+                awaitId("records_retry");
+                assertTrue(committed.get());
+                assertEquals(1, deletes.get());
+                clickId(R.id.records_retry);
+                awaitText(app.getString(R.string.records_empty));
+                assertEquals("Read retry must never replay the delete", 1, deletes.get());
+            }
+            tab(R.string.home_tab);
+            await(By.desc(app.getString(R.string.dashboard_expense, "0.00")));
+        }
+    }
+
     @Test public void registerLoginAndManageFinancialRecordsWithSmsDenied() {
         String identity = UUID.randomUUID().toString().replace("-", "");
         try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
