@@ -2136,6 +2136,75 @@ public class UserJourneyTest {
         }
     }
 
+    @Test public void rapidBudgetWritesAndDelayedDashboardNavigation() throws Exception {
+        var month = YearMonth.now(java.time.ZoneId.of("Asia/Colombo"));
+        var updates = new AtomicInteger();
+        var creates = new AtomicInteger();
+        var delayedMonth = new HeldLoadingRequest();
+        try (var transport = new PlanningTransportFixture(sessions, chain -> {
+            var request = chain.request();
+            String path = request.url().encodedPath();
+            if ("POST".equals(request.method()) && "/api/v1/budgets".equals(path)) creates.incrementAndGet();
+            if ("PUT".equals(request.method()) && path.startsWith("/api/v1/budgets/")
+                    && updates.incrementAndGet() == 1) throw new IOException("Synthetic failure before dispatch");
+            if ("/api/v1/dashboard".equals(path)
+                    && month.minusMonths(1).toString().equals(request.url().queryParameter("month"))) {
+                return delayedMonth.respond(chain);
+            }
+            return chain.proceed(request);
+        }); var login = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            openBudgetList();
+            clickId(R.id.records_add);
+            select(R.id.form_kind, "Food");
+            enter(R.id.budget_limit, "125.19");
+            InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+                var activity = (android.app.Activity) androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+                        .getInstance().getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).iterator().next();
+                View save = activity.findViewById(R.id.records_save);
+                save.performClick();
+                save.performClick();
+            });
+            String initial = "Food. " + app.getString(R.string.budget_left, "0.00", "125.19", "125.19");
+            await(By.desc(initial));
+            assertEquals(1, creates.get());
+            onView(withContentDescription(initial)).perform(reveal(), activateControl());
+            enter(R.id.budget_limit, "230.07");
+            clickId(R.id.records_save);
+            awaitShown(app.getString(R.string.records_failed));
+            assertEquals(1, updates.get());
+            pressBack();
+            await(By.desc(initial));
+            onView(withContentDescription(initial)).perform(reveal(), activateControl());
+            enter(R.id.budget_limit, "230.07");
+            clickId(R.id.records_save);
+            String details = app.getString(R.string.budget_left, "0.00", "230.07", "230.07");
+            await(By.desc("Food. " + details));
+            assertEquals(2, updates.get());
+            pressBack();
+            tab(R.string.home_tab);
+            await(By.desc("Food, " + details));
+            clickId(R.id.dashboard_previous);
+            delayedMonth.awaitRequest();
+            try {
+                onView(withId(R.id.dashboard_next)).check(matches(org.hamcrest.Matchers.not(isEnabled())));
+                onView(withId(R.id.dashboard_next)).perform(androidx.test.espresso.action.ViewActions.click());
+                onView(withId(R.id.dashboard_previous)).perform(androidx.test.espresso.action.ViewActions.click());
+                await(By.desc(displayMonth(month.minusMonths(1), "en")));
+            } finally {
+                delayedMonth.release.countDown();
+            }
+            awaitButton(R.string.records_retry);
+            clickId(R.id.dashboard_next);
+            await(By.desc(displayMonth(month, "en")));
+            await(By.desc("Food, " + details));
+            assertEquals(1, delayedMonth.count.get());
+            // Only the opted-in host process-death probe resumes this disposable login.
+            keepAccessibilityFixture = "true".equals(InstrumentationRegistry.getArguments()
+                    .getString("finoraStageProcessDeath"));
+        }
+    }
+
     @Test public void recordsReconcilesCommittedEditsAndDeletesAfterResponseLoss() throws Exception {
         try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
             signInNewUser(UUID.randomUUID().toString().replace("-", ""));

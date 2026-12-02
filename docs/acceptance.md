@@ -143,3 +143,16 @@ On product revision `16edeb5`, the isolated Android 17 D50 build ran against a n
 The follow-up `recordsReconcilesCommittedEditsAndDeletesAfterResponseLoss` on `3d54af5` also passed (`OK (1 test)`). The synthetic server committed the PUT from LKR 19.87 to LKR 20.06, then the test interceptor withheld the response. The form displayed a save error. Back refreshed Records to the exact committed amount, with just one PUT. The same run passed amount validation and the one-DELETE recovery check again.
 
 These tests cover response loss at the app boundary. Transport-level faults before database commit, concurrent tap stress, process death, and month changes were outside this pass. Retain D29 create, SMS retry, validation, permission and role-boundary evidence and all existing audit and release gates.
+
+### T17.3 / T20 runtime edge checks
+
+D50 V1 debug acceptance, isolated Android 17 emulator, synthetic USER, English/light at 130%, disposable local API and MySQL. `UserJourneyTest#rapidBudgetWritesAndDelayedDashboardNavigation` returned `OK (1 test)` in 28.597 s. No production sources changed.
+
+| Scenario | Runtime observation |
+|---|---|
+| Repeated save | Two save actions in one UI frame created the Food budget at LKR 125.19. The transport counted one POST. |
+| Pre-commit interruption | The first budget PUT threw before dispatch. The form showed an error. Back and reopening the row showed LKR 125.19. Explicitly resubmitting LKR 230.07 succeeded. Two PUT attempts were counted including the injected failure. |
+| Rapid month navigation | The prior-month Dashboard response was held. Next was disabled. Tapping Next and Previous while waiting left the prior month selected. Releasing the synthetic 503 exposed Retry. Selecting the current month then restored its Food budget of LKR 230.07. Only one prior-month summary request was observed. |
+| Background process death | With the opt-in staged session, launched the ordinary login entry point and observed the authenticated Dashboard month and Food budget at LKR 230.07. Sent Home, ran Android's background process kill for the acceptance package and verified the PID disappeared. Cold launch restored the same Dashboard evidence in PID 4831 (previously 4550). Each capture used a fresh unique filename and required a successful UI dump. Transient empty accessibility roots during launch were retried. The staging test returned `OK (1 test)` in 24.831 s. |
+
+Limits: the network failure was injected before dispatch. The process death followed a completed save. The month controls serialize requests while the summary is pending. These checks do not establish behavior for mid-write process death or arbitrary out-of-order transport delivery.
