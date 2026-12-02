@@ -2255,13 +2255,14 @@ public class UserJourneyTest {
         }
     }
 
-    @Test public void killAppAfterBudgetCommitBeforeResponseDelivery() throws Exception {
+    @Test public void stageBudgetWriteForProcessDeath() throws Exception {
         org.junit.Assume.assumeTrue("Requires a host recovery assertion",
                 "true".equals(InstrumentationRegistry.getArguments().getString("finoraKillDuringWrite")));
         try (var transport = new PlanningTransportFixture(sessions, chain -> {
             var request = chain.request();
             var response = chain.proceed(request);
-            if ("POST".equals(request.method()) && "/api/v1/budgets".equals(request.url().encodedPath())
+            if (!"true".equals(InstrumentationRegistry.getArguments().getString("finoraHostKillsBeforeCommit"))
+                    && "POST".equals(request.method()) && "/api/v1/budgets".equals(request.url().encodedPath())
                     && response.isSuccessful()) {
                 android.os.Process.killProcess(android.os.Process.myPid());
             }
@@ -2270,6 +2271,7 @@ public class UserJourneyTest {
             signInNewUser(UUID.randomUUID().toString().replace("-", ""));
             openBudgetList();
             clickId(R.id.records_add);
+            await(By.res(app.getPackageName(), "records_save").enabled(true));
             select(R.id.form_kind, "Food");
             enter(R.id.budget_limit, "230.07");
             clickId(R.id.records_save);
