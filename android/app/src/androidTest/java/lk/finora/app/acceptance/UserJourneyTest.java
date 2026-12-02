@@ -2136,7 +2136,7 @@ public class UserJourneyTest {
         }
     }
 
-    @Test public void recordsRetryReconcilesCommittedDeleteWithoutReplayingIt() throws Exception {
+    @Test public void recordsReconcilesCommittedEditsAndDeletesAfterResponseLoss() throws Exception {
         try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
             signInNewUser(UUID.randomUUID().toString().replace("-", ""));
             tab(R.string.more_tab);
@@ -2167,6 +2167,35 @@ public class UserJourneyTest {
             clickId(R.id.form_save);
             awaitText("Synthetic delete recovery");
 
+            var record = onView(allOf(withContentDescription(containsString("Synthetic delete recovery")),
+                    isDescendantOfA(withId(R.id.records_list))));
+            record.perform(activateControl());
+            awaitActivity(lk.finora.app.ui.transactions.TransactionFormActivity.class);
+            onView(withId(R.id.form_amount)).check(matches(withText("19.87")));
+            var updates = new java.util.concurrent.atomic.AtomicInteger();
+            var savedEdit = new AtomicBoolean();
+            try (var fault = new PlanningTransportFixture(sessions, chain -> {
+                var request = chain.request();
+                if (!"PUT".equals(request.method())
+                        || !request.url().encodedPath().startsWith("/api/v1/transactions/")) {
+                    return chain.proceed(request);
+                }
+                updates.incrementAndGet();
+                try (var response = chain.proceed(request)) {
+                    savedEdit.set(response.isSuccessful());
+                }
+                throw new IOException("Synthetic response loss after transaction edit");
+            })) {
+                enter(R.id.form_amount, "20.06");
+                clickId(R.id.form_save);
+                awaitShown(app.getString(R.string.records_failed));
+                assertTrue(savedEdit.get());
+                pressBack();
+                awaitActivity(MainActivity.class);
+                await(By.descContains(app.getString(R.string.dashboard_expense, "20.06")));
+                assertEquals(1, updates.get());
+            }
+
             var deletes = new java.util.concurrent.atomic.AtomicInteger();
             var committed = new AtomicBoolean();
             try (var fault = new PlanningTransportFixture(sessions, chain -> {
@@ -2181,9 +2210,7 @@ public class UserJourneyTest {
                 }
                 throw new IOException("Synthetic response loss after transaction delete");
             })) {
-                onView(allOf(withContentDescription(containsString("Synthetic delete recovery")),
-                        isDescendantOfA(withId(R.id.records_list))))
-                        .perform(androidx.test.espresso.action.ViewActions.longClick());
+                record.perform(androidx.test.espresso.action.ViewActions.longClick());
                 confirm();
                 awaitId("records_retry");
                 assertTrue(committed.get());
