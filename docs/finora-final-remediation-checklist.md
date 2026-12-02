@@ -4,6 +4,8 @@ Sahan reports that Sevindu approved continuing the remaining remediation discuss
 
 D82 records Sahan's authorization and his report of Sevindu's approval to complete the remaining agreed local pre-audit work from `2061286`.
 
+- [ ] F-01 / F-02 audit remediation on `3aa9a7e`. Exact bilingual AI and SMS wording and the D12 compatibility decision are pending. Current payload checks passed (provider fixtures 2/2, Android transaction repository 5/5). See the [consolidated approval batch](audit-disclosure-approval.md). Preserve D82, the pending 511-pair inventory and external gates. Final exact-revision regression and audit re-verification follow implementation of both approved corrections.
+
 - [x] T17 isolated Budget regression passed in English and Sinhala and against isolated MySQL. See the [T17 tracker](../trackers/sevindu/4-planning-data.md#t17--monthly-budgets--fr04).
 - [x] T19 isolated Savings Goal regression passed under D79 in English and Sinhala on the D57 emulator and against isolated MySQL. T10 remains in review. See the [T19 tracker](../trackers/sevindu/4-planning-data.md#t19--savings-goals--fr04).
 - [x] T67.2 selected account name wraps at 130%. Isolated Android 17 and synthetic API verification reproduced the defect before the fix and passed after it, including uncertain response and duplicate handling.

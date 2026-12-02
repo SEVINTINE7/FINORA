@@ -101,6 +101,8 @@ Builds on the T58 Material 3 foundation (theme, colours, fonts, bottom navigatio
 - T66.4 (2026-11-28): Sevindu approved the 60 T66 screenshots (EN/SI, light/dark, EN 130%) from the review page https://claude.ai/artifact/XHXuDBzTgLizBMvA4hLRZw. Sinhala strings still need a native-speaker read.
 
 ### T67 · Import screens · `UX-07`
+
+F-02 SMS disclosure remains open pending approval of [exact bilingual copy and consent treatment](../../docs/audit-disclosure-approval.md).
 **Lead:** Sevindu · **Support:** Sahan (review; SMS owner) · **Depends on:** T62 · **Touches:** `and:ui/sms/`, `and:ui/importer/`, `res:layout/`
 - [x] T67.1 Mockups of SMS access, Paste SMS and CSV import approved by Sevindu
 - [x] T67.2 SMS access (permission explanation) and Paste SMS (parsed-field confirmation rows); rule 1 unchanged: only confirmed amount/date/merchant/type leave the phone

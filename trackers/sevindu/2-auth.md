@@ -49,6 +49,8 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 ---
 
 ### T07 · Consent and account settings · `FR01 / FR11`
+
+F-01/F-02 disclosure wording and D12 rollout require approval. [Exact bilingual proposals and payload evidence](../../docs/audit-disclosure-approval.md).
 **Lead:** Sevindu · **Support:** Sahan · **Depends on:** T05, T37 · **Touches:** `api:user/`, `and:ui/auth/`, `and:ui/settings/`, `res:values*/strings.xml`
 - [x] T07.1 [API] Consent row on register (version D12, over18, accepted_at)
 - [x] T07.2 [API] `GET /api/v1/me` → `{email, fullName, language, consentVersion}`; `PUT /api/v1/me` `{fullName, language}`
