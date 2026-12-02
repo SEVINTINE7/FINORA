@@ -8,7 +8,6 @@ import lk.finora.app.R;
 import lk.finora.app.data.repo.AccountRepository;
 import lk.finora.app.data.repo.AccountRepository.ProtectedRequests;
 import lk.finora.app.data.repo.SupportRepository;
-import lk.finora.app.data.repo.SupportRepository.Reply;
 import lk.finora.app.data.repo.SupportRepository.Revision;
 import lk.finora.app.data.repo.SupportRepository.Ticket;
 import lk.finora.app.data.repo.SupportRepository.Topic;
@@ -19,17 +18,13 @@ public final class SupportViewModel extends ViewModel {
     private final ProtectedRequests staffRequests = ProtectedRequests.currentStaff();
     final boolean staff = staffRequests != null;
     List<Ticket> tickets = List.of();
-    List<Reply> replies = List.of();
     List<Revision> catalog = List.of();
-    long viewedTicket;
     boolean showCatalog;
     int notice;
     final Work work = new Work(staff ? staffRequests : ProtectedRequests.currentUser(), () -> {
         tickets = List.of();
-        replies = List.of();
         catalog = List.of();
         notice = 0;
-        viewedTicket = 0;
     });
     private final SupportRepository repository = new SupportRepository(work.requests);
 
@@ -43,10 +38,6 @@ public final class SupportViewModel extends ViewModel {
                 }
                 return List.of(values);
             }, values -> catalog = values, false);
-        } else if (viewedTicket > 0) {
-            work.run(() -> repository.replies(viewedTicket),
-                    response -> List.of(AccountRepository.read(response, Reply[].class)),
-                    values -> replies = values, false);
         } else {
             work.run(() -> repository.tickets(staff), response -> {
                 var values = AccountRepository.read(response, Ticket[].class);
@@ -58,9 +49,23 @@ public final class SupportViewModel extends ViewModel {
         }
     }
 
-    void openReplies(long id) { viewedTicket = id; replies = List.of(); load(); }
-    void catalog(boolean visible) { viewedTicket = 0; showCatalog = visible; load(); }
+    void catalog(boolean visible) { showCatalog = visible; load(); }
     void create(Topic topic) { write(() -> repository.create(topic), true); }
+
+    /** T79: why "Something else" was refused (string resource), or 0. */
+    int sendError;
+
+    void createCustom(String subject, String body) {
+        notice = 0;
+        sendError = 0;
+        work.run(() -> repository.createCustom(subject, body), Work::empty, ignored -> {
+            notice = R.string.sms_diagnostic_updated;
+            load();
+        }, false, failure -> {
+            int reason = SupportChatViewModel.sendMessage(failure);
+            sendError = reason == R.string.support_chat_full ? R.string.support_custom_limit : reason;
+        });
+    }
     void claim(long id) { write(() -> repository.claim(id), false); }
     void close(long id) { write(() -> repository.close(id), false); }
     void reply(long id, long revision, String language) { write(() -> repository.reply(id, revision, language), true); }

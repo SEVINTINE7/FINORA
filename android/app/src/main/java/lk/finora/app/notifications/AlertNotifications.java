@@ -33,6 +33,7 @@ public final class AlertNotifications {
             case "BUDGET_OVER": return R.string.alert_budget_over;
             case "BILL_DUE": return R.string.alert_bill_due;
             case "GOAL_DATE_NEAR": return R.string.alert_goal_near;
+            case "SUPPORT_REPLY": return R.string.alert_support_reply;
             default: return 0;
         }
     }

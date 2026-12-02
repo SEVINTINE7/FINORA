@@ -29,6 +29,9 @@ public final class ErrorCodes {
     // CSV import (T12)
     public static final String FILE_TOO_LARGE = "FILE_TOO_LARGE";
 
+    // Support chat (T79): account/card numbers, codes, passwords or SMS text in a message
+    public static final String SENSITIVE_TEXT = "SENSITIVE_TEXT";
+
     private ErrorCodes() {
     }
 }

@@ -45,7 +45,58 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
+            <!-- T79 "Something else": the user's own subject and message, checked by the server. -->
+            <LinearLayout
+                android:id="@+id/support_custom_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+                <TextView
+                    style="@style/Finora.FormLabel"
+                    android:labelFor="@+id/support_custom_subject"
+                    android:text="@string/support_custom_subject" />
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/FinoraField.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="120"
+                    app:hintEnabled="false">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@id/support_custom_subject"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:importantForAutofill="no"
+                        android:inputType="textCapSentences"
+                        android:maxLength="120"
+                        android:minHeight="@dimen/finora_touch" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <TextView
+                    style="@style/Finora.FormLabel"
+                    android:labelFor="@+id/support_custom_body"
+                    android:text="@string/support_custom_body" />
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/FinoraField.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="1000"
+                    app:hintEnabled="false">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@id/support_custom_body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top"
+                        android:importantForAutofill="no"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:maxLength="1000"
+                        android:minLines="4" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
             <TextView
+                android:id="@+id/support_will_send_label"
                 style="@style/FinoraText.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

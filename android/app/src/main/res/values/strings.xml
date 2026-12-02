@@ -396,7 +396,7 @@
     <string name="support_draft">Draft a saved reply</string>
     <string name="support_approve">Approve reply</string>
     <string name="support_retire">Retire reply</string>
-    <string name="support_privacy">Choose a help topic. FINORA sends only the standard request for that topic. Do not share passwords, codes or SMS messages.</string>
+    <string name="support_privacy">Choose a help topic, or choose Something else to write your own message. Never share account or card numbers, passwords, codes or SMS messages.</string>
     <string name="support_create">New support request</string>
     <string name="support_ticket_summary">Request %1$d · %2$s · %3$s</string>
     <string name="support_claim">Claim request</string>
@@ -756,10 +756,7 @@
     <string name="support_your_requests">Your requests</string>
     <string name="support_no_requests">You have not sent a request yet.</string>
     <string name="support_request_number">Request #%1$d</string>
-    <string name="support_you_sent">You sent</string>
     <string name="support_team">FINORA team</string>
-    <string name="support_no_replies">No reply yet. Check again later.</string>
-    <string name="support_thread_note">Replies are standard answers checked by the FINORA team. Never share passwords or codes.</string>
     <string name="support_new_question">What do you need help with?</string>
     <string name="support_will_send">We will send</string>
     <string name="support_pick_topic">Choose a topic to see the request.</string>
@@ -805,7 +802,7 @@
     <string name="staff_diagnostics_text">Grouped parser failures, counts only</string>
     <string name="staff_privacy_note">Staff never see users’ transactions, SMS messages, names or email addresses.</string>
     <!-- T70.3 Staff support, diagnostics and format test -->
-    <string name="staff_queue_note">Requests carry only a standard topic. The topic appears after you claim a request.</string>
+    <string name="staff_queue_note">Claim a request to see its subject and chat with the user. Never ask for account or card numbers, passwords, codes or SMS text.</string>
     <string name="staff_catalog_note">A reply goes live only after another staff member approves it. Retired replies stay in messages already sent.</string>
     <string name="staff_waiting_section">Waiting to be claimed (%1$d)</string>
     <string name="staff_assigned_section">Assigned to you (%1$d)</string>
@@ -878,4 +875,26 @@
     <string name="sms_manual_review_guidance">Continue only for a real transaction. Enter its amount, date, and type yourself. Do not enter codes or account numbers.</string>
     <string name="sms_manual_required">Choose the transaction date and type.</string>
     <string name="sms_manual_entered">Details entered manually</string>
+    <!-- T79/D84 support chat -->
+    <string name="alert_support_reply">The FINORA team replied to your support request.</string>
+    <string name="support_custom">Something else</string>
+    <string name="support_custom_subject">Subject</string>
+    <string name="support_custom_body">Your message</string>
+    <string name="support_custom_limit">You have 5 open requests. Wait for one to be closed, or add to an open request.</string>
+    <string name="support_chat_open">Open chat</string>
+    <string name="support_chat_view">View chat</string>
+    <string name="support_chat_send">Send</string>
+    <string name="support_chat_hint">Write a message</string>
+    <string name="support_chat_you">You</string>
+    <string name="support_chat_user">User</string>
+    <string name="support_chat_saved_reply">Saved reply</string>
+    <string name="support_chat_warning">Never share account or card numbers, passwords, codes or SMS messages.</string>
+    <string name="support_chat_sensitive">This looks like an account or card number, a code, a password or SMS text. Remove it and send again.</string>
+    <string name="support_chat_full">This request is full. Start a new request.</string>
+    <string name="support_chat_unavailable">This request is closed or no longer available.</string>
+    <string name="support_chat_invalid">Write a message of up to 1000 characters.</string>
+    <string name="support_chat_failed">Could not send. Check your connection and try again.</string>
+    <string name="support_chat_closed_note">This request is closed. Start a new request if you need more help. Closed requests are deleted after 6 months.</string>
+    <string name="support_chat_wait_claim">Claim this request to reply.</string>
+    <string name="support_chat_close_confirm">Close this request? The user can no longer reply, and it will be deleted after 6 months.</string>
 </resources>

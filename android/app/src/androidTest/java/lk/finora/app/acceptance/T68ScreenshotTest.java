@@ -178,7 +178,7 @@ public final class T68ScreenshotTest {
             screen.onActivity(a -> T62ScreenshotTest.capture(a, new File(out, "t68-support-empty-" + tag + ".png")));
         }
         var create = ActivityScenario.launch(SupportNewActivity.class);
-        await(create, a -> ((android.view.ViewGroup) a.findViewById(R.id.support_topics)).getChildCount() == 4, "topics");
+        await(create, a -> ((android.view.ViewGroup) a.findViewById(R.id.support_topics)).getChildCount() == 5, "topics");
         create.onActivity(a -> T62ScreenshotTest.capture(a, new File(out, "t68-support-new-" + tag + ".png")));
         create.onActivity(a -> ((android.view.ViewGroup) a.findViewById(R.id.support_topics)).getChildAt(0).performClick());
         T62ScreenshotTest.settle();
@@ -194,13 +194,29 @@ public final class T68ScreenshotTest {
         assertEquals("request sent", androidx.lifecycle.Lifecycle.State.DESTROYED, create.getState());
         try (var screen = ActivityScenario.launch(SupportActivity.class)) {
             await(screen, a -> ((android.view.ViewGroup) a.findViewById(R.id.support_list)).getChildCount() > 0, "card");
+            // T79: a card opens the chat screen.
+            var instrumentation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();
+            var monitor = instrumentation.addMonitor(lk.finora.app.ui.support.SupportChatActivity.class.getName(),
+                    null, false);
             screen.onActivity(a -> {
                 T62ScreenshotTest.capture(a, new File(out, "t68-support-list-" + tag + ".png"));
                 ((android.view.ViewGroup) a.findViewById(R.id.support_list)).getChildAt(0).performClick();
             });
-            await(screen, a -> a.findViewById(R.id.support_thread_group).getVisibility() == View.VISIBLE
-                    && a.findViewById(R.id.support_status).getVisibility() == View.GONE, "thread");
-            screen.onActivity(a -> T62ScreenshotTest.capture(a, new File(out, "t68-support-thread-" + tag + ".png")));
+            Activity chat = monitor.waitForActivityWithTimeout(60_000);
+            instrumentation.removeMonitor(monitor);
+            assertNotNull("chat opened", chat);
+            long until = SystemClock.uptimeMillis() + 60_000;
+            var shown = new AtomicBoolean();
+            while (!shown.get() && SystemClock.uptimeMillis() < until) {
+                instrumentation.runOnMainSync(() -> shown.set(((android.view.ViewGroup) chat
+                        .findViewById(R.id.chat_messages)).getChildCount() > 0));
+                if (!shown.get()) SystemClock.sleep(300);
+            }
+            assertTrue("chat messages", shown.get());
+            T62ScreenshotTest.settle();
+            instrumentation.runOnMainSync(() ->
+                    T62ScreenshotTest.capture(chat, new File(out, "t68-support-thread-" + tag + ".png")));
+            instrumentation.runOnMainSync(chat::finish);
         }
     }
 

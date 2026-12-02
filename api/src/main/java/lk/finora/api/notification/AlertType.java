@@ -5,5 +5,7 @@ public enum AlertType {
     BUDGET_NEAR,
     BUDGET_OVER,
     BILL_DUE,
-    GOAL_DATE_NEAR
+    GOAL_DATE_NEAR,
+    /** T79: staff wrote in the user's support request. Sent directly, never stored in alert_events. */
+    SUPPORT_REPLY
 }

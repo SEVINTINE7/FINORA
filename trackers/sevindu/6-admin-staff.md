@@ -135,3 +135,26 @@ Limits to plan for: the parser takes at most 32 templates in total (`SmsTemplate
 - D81 balance-trailer follow-up: Sevindu’s reported approval covers the exact fixture and combined matrix. The shared transaction, date and trailer validation passed 37 positive synthetic cases with zero prefills across 14 focused negatives. See the [coverage evidence](../../docs/t76-bank-sms-engine.md#balance-trailer-variation-and-combined-matrix). Official formats and Inbox sender approvals remain open.
 - HNB card alerts (2026-12-02, Paste only): `and:sms/SmsHnbAlert` recognises `HNB SMS ALERT:INTERNET`, `HNB SMS ALERT: PURCHASE` (expense) and `TRANSACTION REVERSAL` (income), date `dd.MM.yy`, merchant = Location without country code. Non-LKR amounts → manual review (`UNSUPPORTED_CURRENCY`). Account, balance and time are validated then dropped. Synthetic fixtures `hnb_card_alerts_synthetic.txt`, `SmsHnbAlertTest` (4); JVM 218/218, lint 0 errors / 4 baseline warnings (run lint with the Android Studio JDK; JDK 17 crashes lint). Open: HNB Inbox sender ID, sender-bound template + server seed, Sahan review, phone check.
 - Proposed BOC scope for owner review: match only the reported Transfer Credit structure, with `Transfer Credit Rs ` before the transaction amount, ` To A/C No ` before the masked account, `. Balance available Rs ` before the balance and ` - Thank you for banking with BOC` at the end. Use dot decimals and credit direction. Validate the masked account shape locally. Exclude the balance and account suffix from the outgoing transaction. Show the parsed income amount in the existing confirmation flow, require explicit date and account selection and keep existing duplicate and session safeguards. No merchant is supplied. The existing schema has only message and receipt date sources, so the owner must also approve a missing-date parser and template representation that requires explicit date selection. Publish matching Android and server definitions after review.
+
+---
+
+### T79 · Support chat · `STAFF-02 / UX`
+**Lead:** Sevindu · **Support:** Sahan (Android review, instrumentation suites), Thilina (QA, privacy) · **Depends on:** T47, T70 (D84) · **Touches:** `api:support/`, `api:notification/AlertType`, `mig:V28__support_chat.sql`, `and:ui/support/`, `and:data/repo/SupportRepository`, `and:notifications/AlertNotifications`, `res:layout/activity_support*.xml`, `res:values*/strings.xml`
+
+Requested by Sevindu on 2026-12-02 after testing Support with Sahan: users could only send the four standard sentences and staff only approved saved replies, so neither side could explain a real problem. Decisions in D84.
+
+- [x] T79.1 [API] V28 (`closed_at`, `author_role`); `{custom,subject,body}` requests (5 active per user); owner/staff message endpoints (404 for others, read-only after close, 200 per request); `SupportText` guard → 400 `SENSITIVE_TEXT`
+- [x] T79.2 [API] `SUPPORT_REPLY` push to the owner on any staff message (no text); nightly erase of CLOSED requests 6 months after `closed_at` with a count-only audit event
+- [x] T79.3 [AND] Shared chat screen for USER and STAFF (bubbles, 10 s refresh, composer with privacy warning, send errors kept separate, read-only note when closed; staff "Saved reply" and "Close request"); "Something else" tile with subject/message; list and queue open the chat; EN + SI strings
+- [x] T79.4 Tests: `SupportChatTest` (5) + existing support tests; instrumentation suites updated for the chat (`UserJourneyTest` support journeys, `T68ScreenshotTest`) and compiled, not run
+- [ ] T79.5 Review: Sahan (Android), native-speaker check of the new Sinhala strings, instrumentation runs on the acceptance profile, staff push (needs staff device registration) if wanted
+
+**Done when**
+- [x] `./mvnw test` and `./gradlew testV1DebugUnitTest assembleV1Debug lintV1Debug` pass; owner/assignee isolation, read-only after close, privacy guard and the 6-month boundary are covered by tests
+- [ ] Human review (`done` = reviewed + tests passing)
+
+**Handoff notes:**
+- API: `SupportText` (guard), `SupportTicketService` chat/purge, `SupportNotifier`, `SupportRetentionScheduler` (cron `finora.support.purge-cron`, default 03:30 Colombo). Existing canonical topics, saved replies and `/replies` are unchanged for older apps.
+- Android: `SupportChatActivity`/`SupportChatViewModel`; the old in-place thread view in `SupportActivity` was removed. Staff queue "Send a saved reply" became "Open chat" (saved replies are inside the chat).
+- Verified 2026-12-02 on the Pixel 8 emulator with the local API: custom request, OTP refused with the reason shown, user follow-up, staff reply picked up by the 10 s refresh, staff card-number request refused, staff close → read-only on both sides, `closed_at` set.
+- Leftovers: staff phones get no push; Sinhala strings need native review; acceptance-profile instrumentation runs.

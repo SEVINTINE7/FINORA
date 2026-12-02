@@ -65,8 +65,8 @@ erDiagram
 | `device_tokens` | V5 | FCM tokens (T34.1: max 10 per user) | `token` unique |
 | `alert_events` | V23 | T34 alert events: type, ref_id, period, sent_at; no amounts or text | unique (user_id, type, ref_id, period); cascade on user delete |
 | `sms_formats` | V5 | Versioned bank SMS templates (D04) — no real SMS | unique (bank_code, version) |
-| `support_tickets` | V5 | User help requests, optional staff assignee | staff FK set null |
-| `ticket_replies` | V5 | Replies on tickets | author FK set null |
+| `support_tickets` | V5, V28 | User help requests, optional staff assignee; V28 `closed_at` (6-month erase clock, T79) | staff FK set null |
+| `ticket_replies` | V5, V28 | Chat messages on tickets; V28 `author_role` USER/STAFF (T79) | author FK set null; cascade with ticket |
 | `audit_events` | V5 | Admin/security actions — never financial or personal data | actor FK set null |
 
 V6 seeds 17 default categories (4 income, 13 expense) with Sinhala names (review in T39.4).

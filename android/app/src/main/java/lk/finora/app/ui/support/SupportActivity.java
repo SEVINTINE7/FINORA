@@ -1,13 +1,11 @@
 package lk.finora.app.ui.support;
 
 import android.content.Intent;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.view.ViewCompat;
 import androidx.lifecycle.ViewModelProvider;
@@ -103,19 +101,20 @@ public final class SupportActivity extends SecureActivity {
         if (mine.isEmpty()) cards.line(getString(R.string.staff_none_assigned));
         for (var ticket : mine) {
             var topic = Topic.matching(ticket.subject());
-            String name = topic == null ? getString(R.string.support_tickets) : topic.label(this);
+            String name = title(ticket.subject());
             String summary = getString(R.string.support_ticket_summary, ticket.id(), name, state(ticket.status()));
             View card = cards.card(SupportRows.icon(topic), StaffCards.Tone.ACCENT, name,
                     getString(R.string.support_request_number, ticket.id()), summary);
             StaffCards.chip(card, ticket.status());
             if ("IN_PROGRESS".equals(ticket.status())) {
                 StaffCards.stack(card);
-                cards.action(card, R.string.support_reply, R.drawable.finora_ic_mail, true, summary,
-                        () -> startActivity(new Intent(this, StaffReplyActivity.class)
-                                .putExtra(StaffReplyActivity.TICKET, ticket.id())
-                                .putExtra(StaffReplyActivity.SUBJECT, ticket.subject())));
+                cards.action(card, R.string.support_chat_open, R.drawable.finora_ic_mail, true, summary,
+                        () -> openChat(ticket.id()));
                 cards.action(card, R.string.support_close, R.drawable.finora_ic_check, false, summary,
                         () -> confirm(R.string.support_close, summary, () -> model.close(ticket.id())));
+            } else if ("CLOSED".equals(ticket.status())) {
+                cards.action(card, R.string.support_chat_view, R.drawable.finora_ic_mail, false, summary,
+                        () -> openChat(ticket.id()));
             }
         }
     }
@@ -173,26 +172,34 @@ public final class SupportActivity extends SecureActivity {
                 }).create());
     }
 
+    /** T79: one of the four topics, or the user's own subject for "Something else". */
+    private String title(String subject) {
+        var topic = Topic.matching(subject);
+        if (topic != null) return topic.label(this);
+        return subject == null || subject.isEmpty() ? getString(R.string.support_tickets) : subject;
+    }
+
+    private void openChat(long ticket) {
+        if (!model.work.isCurrent()) return;
+        startActivity(new Intent(this, SupportChatActivity.class).putExtra(SupportChatActivity.TICKET, ticket));
+    }
+
     private String state(String key) {
         return getString(SupportRows.stateLabel(key));
     }
 
-    // ---- T68.3/D72 USER screen: request cards, a thread view, and New support request ----
+    // ---- T68.3/D72 USER screen: request cards and "New support request"; a card opens the chat (T79) ----
 
     private boolean resumedOnce;
 
     @Override protected void onResume() {
         super.onResume();
-        // A request sent from New support request shows up when the list comes back.
-        if (model != null && resumedOnce && model.viewedTicket == 0 && model.work.isCurrent() && !model.work.busy()) {
+        // A request sent from New support request, or a new reply, shows up when the list comes back.
+        if (model != null && resumedOnce && !model.showCatalog && model.work.isCurrent() && !model.work.busy()) {
             model.load();
         }
         resumedOnce = true;
     }
-
-    private final OnBackPressedCallback backToList = new OnBackPressedCallback(false) {
-        @Override public void handleOnBackPressed() { model.catalog(false); }
-    };
 
     private void bindUser() {
         getWindow().setBackgroundDrawableResource(R.color.finora_surface);
@@ -203,26 +210,17 @@ public final class SupportActivity extends SecureActivity {
         findViewById(R.id.support_retry).setOnClickListener(view -> model.load());
         findViewById(R.id.support_new).setOnClickListener(view ->
                 startActivity(new Intent(this, SupportNewActivity.class)));
-        getOnBackPressedDispatcher().addCallback(this, backToList);
     }
 
     private void renderUser() {
         boolean busy = model.work.busy();
-        boolean thread = model.viewedTicket > 0;
-        backToList.setEnabled(thread);
-        ((TextView) findViewById(R.id.support_heading)).setText(thread
-                ? getString(R.string.support_request_number, model.viewedTicket) : getString(R.string.support_tickets));
-        findViewById(R.id.support_list_group).setVisibility(thread ? View.GONE : View.VISIBLE);
-        findViewById(R.id.support_thread_group).setVisibility(thread ? View.VISIBLE : View.GONE);
-        findViewById(R.id.support_new).setVisibility(thread ? View.GONE : View.VISIBLE);
         TextView status = findViewById(R.id.support_status);
         int message = busy ? R.string.records_loading : model.work.error != 0 ? model.work.error : model.notice;
         status.setText(message == 0 ? "" : getString(message));
         status.setVisibility(message == 0 ? View.GONE : View.VISIBLE);
         findViewById(R.id.support_retry).setVisibility(!busy && model.work.error != 0 ? View.VISIBLE : View.GONE);
         findViewById(R.id.support_reload).setEnabled(!busy);
-        if (thread) renderThread(busy);
-        else renderTickets(busy);
+        renderTickets(busy);
     }
 
     private void renderTickets(boolean busy) {
@@ -231,7 +229,7 @@ public final class SupportActivity extends SecureActivity {
         for (var ticket : model.tickets) {
             View card = getLayoutInflater().inflate(R.layout.item_support_ticket, list, false);
             bindTicket(card, ticket);
-            card.setOnClickListener(view -> model.openReplies(ticket.id()));
+            card.setOnClickListener(view -> openChat(ticket.id()));
             list.addView(card);
         }
         boolean empty = model.tickets.isEmpty() && !busy && model.work.error == 0;
@@ -241,62 +239,11 @@ public final class SupportActivity extends SecureActivity {
     private void bindTicket(View card, Ticket ticket) {
         var topic = Topic.matching(ticket.subject());
         ((ImageView) card.findViewById(R.id.link_icon)).setImageResource(SupportRows.icon(topic));
-        String name = topic == null ? getString(R.string.support_tickets) : topic.label(this);
+        String name = title(ticket.subject());
         ((TextView) card.findViewById(R.id.link_title)).setText(name);
         ((TextView) card.findViewById(R.id.link_text)).setText(getString(R.string.support_request_number, ticket.id()));
         SupportRows.status(card.findViewById(R.id.support_ticket_status), ticket.status());
         // TalkBack reads the same one-line summary the list always used.
         card.setContentDescription(getString(R.string.support_ticket_summary, ticket.id(), name, state(ticket.status())));
-    }
-
-    private void renderThread(boolean busy) {
-        View card = findViewById(R.id.support_thread_card);
-        card.setClickable(false);
-        card.setFocusable(false);
-        Ticket ticket = null;
-        for (var item : model.tickets) if (item.id() == model.viewedTicket) ticket = item;
-        card.setVisibility(ticket == null ? View.GONE : View.VISIBLE);
-        if (ticket != null) bindTicket(card, ticket);
-        // In the thread the card is a header: no chevron, and the request number is already the title.
-        card.findViewById(R.id.support_ticket_chevron).setVisibility(View.GONE);
-        card.findViewById(R.id.link_text).setVisibility(View.GONE);
-        Topic topic = ticket == null ? null : Topic.matching(ticket.subject());
-        TextView sent = findViewById(R.id.support_sent);
-        sent.setText(topic == null ? "" : topic.body());
-        int shown = topic == null ? View.GONE : View.VISIBLE;
-        sent.setVisibility(shown);
-        findViewById(R.id.support_sent_label).setVisibility(shown);
-        LinearLayout replies = findViewById(R.id.support_replies);
-        replies.removeAllViews();
-        int pad = Math.round(14 * getResources().getDisplayMetrics().density);
-        for (var reply : model.replies) {
-            var label = new TextView(this);
-            label.setText(R.string.support_team);
-            label.setTextAppearance(R.style.FinoraText_Caption);
-            label.setTextColor(getColor(R.color.finora_muted));
-            label.setTypeface(label.getTypeface(), Typeface.BOLD);
-            var labelParams = new LinearLayout.LayoutParams(-2, -2);
-            labelParams.topMargin = pad;
-            labelParams.setMarginStart(pad / 2);
-            replies.addView(label, labelParams);
-            var bubble = new TextView(this);
-            bubble.setText(reply.body());
-            bubble.setTextAppearance(R.style.FinoraText_Body);
-            bubble.setBackgroundResource(R.drawable.finora_bubble_reply);
-            bubble.setPadding(pad, pad * 6 / 7, pad, pad * 6 / 7);
-            var bubbleParams = new LinearLayout.LayoutParams(-2, -2);
-            bubbleParams.topMargin = pad / 4;
-            bubbleParams.setMarginEnd(pad * 3);
-            replies.addView(bubble, bubbleParams);
-        }
-        if (model.replies.isEmpty() && !busy && model.work.error == 0) {
-            var none = new TextView(this);
-            none.setText(R.string.support_no_replies);
-            none.setTextAppearance(R.style.FinoraText_Body);
-            none.setTextColor(getColor(R.color.finora_muted));
-            var params = new LinearLayout.LayoutParams(-1, -2);
-            params.topMargin = pad;
-            replies.addView(none, params);
-        }
     }
 }

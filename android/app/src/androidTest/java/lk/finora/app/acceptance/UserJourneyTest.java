@@ -3754,16 +3754,19 @@ public class UserJourneyTest {
         awaitActivity(screen);
         awaitText(app.getString(R.string.support_sign_in));
         clickText(R.string.support_sign_in);
+        // T79: a request card opens the chat screen.
+        var chat = lk.finora.app.ui.support.SupportChatActivity.class;
+        awaitActivity(chat);
         String english = "Check your connection and try signing in again.";
         String sinhala = "ඔබේ අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කර නැවත පිවිසීමට උත්සාහ කරන්න.";
         awaitText(english);
-        onView(withId(R.id.support_reload)).check(matches(withContentDescription(R.string.support_reload)))
+        onView(withId(R.id.chat_reload)).check(matches(withContentDescription(R.string.support_reload)))
                 .check(matches(isDisplayed())).perform(activateControl());
-        await(By.res(app.getPackageName(), "support_reload").enabled(true));
+        await(By.res(app.getPackageName(), "chat_reload").enabled(true));
         onView(withText(english)).perform(reveal()).check(matches(isDisplayed()));
         onView(withText(sinhala)).perform(reveal()).check(matches(isDisplayed()));
         var problems = new java.util.ArrayList<String>();
-        checkScreenText(screen, language, 1.3f, problems);
+        checkScreenText(chat, language, 1.3f, problems);
         assertTrue(String.join("\n", problems), problems.isEmpty());
         pressBack();
         awaitText(app.getString(R.string.support_sign_in));
@@ -3825,10 +3828,10 @@ public class UserJourneyTest {
             signInStaff(DRAFTER, SUPPORT_FIXTURE_PASSWORD);
             clickText(R.string.support_tickets);
             awaitButton(R.string.support_claim);
-            onView(withText(R.string.support_reply)).check(doesNotExist());
+            onView(withText(R.string.support_chat_open)).check(doesNotExist());
             clickText(R.string.support_claim);
             confirm();
-            awaitButton(R.string.support_reply);
+            awaitButton(R.string.support_chat_open);
             pressBack();
             awaitActivity(lk.finora.app.ui.staff.StaffHomeActivity.class);
             signOut();
@@ -3839,7 +3842,7 @@ public class UserJourneyTest {
             awaitText(app.getString(R.string.staff_none_assigned));
             onView(withContentDescription(org.hamcrest.Matchers.containsString(
                     app.getString(R.string.support_sign_in) + " · "))).check(doesNotExist());
-            onView(withText(R.string.support_reply)).check(doesNotExist());
+            onView(withText(R.string.support_chat_open)).check(doesNotExist());
             onView(withText(R.string.support_claim)).check(doesNotExist());
         }
     }
@@ -3895,7 +3898,7 @@ public class UserJourneyTest {
             awaitButton(R.string.support_claim);
             clickText(R.string.support_claim);
             confirm();
-            awaitButton(R.string.support_reply);
+            awaitButton(R.string.support_chat_open);
             sendReply(englishReply);
             sendReply(sinhalaReply);
             pressBack();
@@ -3926,6 +3929,7 @@ public class UserJourneyTest {
             clickText(R.string.support_tickets);
             await(By.descContains(app.getString(R.string.support_sign_in) + " · "));
             clickText(R.string.support_sign_in);
+            awaitActivity(lk.finora.app.ui.support.SupportChatActivity.class);
             awaitText(englishReply);
             awaitText(sinhalaReply);
         }
@@ -3940,7 +3944,10 @@ public class UserJourneyTest {
 
     private void sendReply(String text) {
         // T70.3: one screen with reply tiles, a language toggle and the exact text, instead of three dialogs.
-        clickText(R.string.support_reply);
+        // T79: it opens from the chat's "Saved reply" button.
+        clickText(R.string.support_chat_open);
+        awaitActivity(lk.finora.app.ui.support.SupportChatActivity.class);
+        clickId(R.id.chat_saved_reply);
         awaitActivity(lk.finora.app.ui.support.StaffReplyActivity.class);
         awaitText(app.getString(R.string.support_sign_in));
         clickText(R.string.support_sign_in);
@@ -3949,8 +3956,11 @@ public class UserJourneyTest {
         }
         awaitText(text);
         clickId(R.id.staff_reply_send);
+        awaitActivity(lk.finora.app.ui.support.SupportChatActivity.class);
+        awaitText(text);
+        pressBack();
         awaitActivity(lk.finora.app.ui.support.SupportActivity.class);
-        awaitButton(R.string.support_reply);
+        awaitButton(R.string.support_chat_open);
     }
 
     private void signInStaff(String email, String password) {

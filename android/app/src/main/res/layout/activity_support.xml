@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- T68.3/D72 Support requests for a USER: privacy note, request cards with status chips, a thread view with
-     the sent request and the team's replies, and "New support request". STAFF keep the T47/T48 screen (T70). -->
+<!-- T68.3/D72 Support requests for a USER: privacy note, request cards with status chips, a card opens the chat (T79),
+     and "New support request". STAFF keep the T47/T48 screen (T70). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -110,60 +110,6 @@
                     app:drawableTint="@color/finora_muted" />
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/support_thread_group"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-                <include
-                    android:id="@+id/support_thread_card"
-                    layout="@layout/item_support_ticket" />
-                <TextView
-                    android:id="@+id/support_sent_label"
-                    style="@style/FinoraText.Caption"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="end"
-                    android:layout_marginTop="6dp"
-                    android:paddingStart="6dp"
-                    android:paddingEnd="6dp"
-                    android:text="@string/support_you_sent"
-                    android:textColor="@color/finora_muted"
-                    android:textStyle="bold" />
-                <TextView
-                    android:id="@+id/support_sent"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="end"
-                    android:layout_marginStart="48dp"
-                    android:layout_marginTop="4dp"
-                    android:background="@drawable/finora_bubble_sent"
-                    android:paddingStart="14dp"
-                    android:paddingTop="12dp"
-                    android:paddingEnd="14dp"
-                    android:paddingBottom="12dp"
-                    android:textColor="@color/finora_action_ink"
-                    android:textSize="14sp" />
-                <LinearLayout
-                    android:id="@+id/support_replies"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-                <TextView
-                    android:id="@+id/support_thread_note"
-                    style="@style/FinoraText.Caption"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:background="@drawable/finora_pill"
-                    android:drawablePadding="10dp"
-                    android:padding="12dp"
-                    android:text="@string/support_thread_note"
-                    android:textColor="@color/finora_ink"
-                    app:drawableStartCompat="@drawable/finora_ic_info"
-                    app:drawableTint="@color/finora_green" />
-            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 

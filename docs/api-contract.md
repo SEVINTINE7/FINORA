@@ -202,6 +202,16 @@ STAFF lists the queue with `GET /api/v1/staff/tickets`. Unassigned rows disclose
 
 STAFF `GET /api/v1/staff/reply-catalog` returns draft, active and retired versions available for review. `POST` with `{topic}` creates a draft using server-owned bilingual sentence blocks. A different STAFF member approves a draft via `POST …/{id}/approve`. STAFF can retire a revision via `POST …/{id}/retire`. A database unique key permits one active revision per topic. No user-provided text or interpolation is accepted. Separate native-speaker approval remains a release gate.
 
+### Support chat (T79/D84)
+
+USER `POST /api/v1/support/tickets` also accepts exactly `{custom: true, subject, body}` ("Something else"): subject 1–120 and body 1–1000 characters after trimming. Returns 201 `{id}`; 409 `CONFLICT` when the user already has 5 OPEN or IN_PROGRESS requests.
+
+`GET /api/v1/support/tickets/{id}/messages` (owner) and `GET /api/v1/staff/tickets/{id}/messages` (claiming STAFF only) return `{id, subject, status, messages: [{id, author: "USER"|"STAFF", body, sentAt}]}`. The first message (`id` 0) is the request itself; `sentAt` is epoch milliseconds. Another user's request, or one not claimed by the caller, is 404.
+
+`POST /api/v1/support/tickets/{id}/messages` (owner, any status except CLOSED) and `POST /api/v1/staff/tickets/{id}/messages` (claiming STAFF, IN_PROGRESS only) take exactly `{body}` (1–1000 characters) and return 204. A CLOSED request answers 404 (read-only); 409 `CONFLICT` after 200 messages. Text that looks like an account or card number, a one-time code or PIN, a password or bank SMS text is refused with 400 `SENSITIVE_TEXT` and is not stored; the same check applies to custom subjects and bodies. A staff message (free text or saved reply) sends a data-only `SUPPORT_REPLY` push to the owner's devices; the push carries no text. Closing stays STAFF-only via `POST /api/v1/staff/tickets/{id}/close`, which sets `closed_at`. `GET …/{id}/replies` is kept for older apps and returns staff messages only.
+
+Retention: CLOSED requests and their messages are deleted 6 months after `closed_at` by a nightly job (03:30 Asia/Colombo); only `SUPPORT_PURGE` with a count is written to `audit_events`.
+
 ## Staff provisioning (T43)
 
 ADMIN can list or create STAFF at `/api/v1/admin/staff` (T72, D66). Creation accepts `{email,fullName,password}` (D09 rule: 8–72 characters and at most 72 UTF-8 bytes, at least one letter and one digit) and returns 201 with `{id,email,fullName,status}` (`status` is `ACTIVE`) and `Cache-Control: no-store`. The email is lower-cased; a taken email returns 409 `CONFLICT`. The role is fixed to STAFF, only the BCrypt hash is stored, and `STAFF_CREATED` is audited with actor and target only. The new staff member signs in at `POST /api/v1/auth/login` like every other role. The list returns `{id,email,fullName,status}`.
