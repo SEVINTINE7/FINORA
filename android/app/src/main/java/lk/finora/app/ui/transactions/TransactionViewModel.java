@@ -30,14 +30,21 @@ public final class TransactionViewModel extends ViewModel {
 
     void start() {
         if (ready || !work.isCurrent() || work.busy()) return;
+        loadChoices(() -> {
+            ready = true;
+            load(0, 1);
+        });
+    }
+
+    /** Accounts and categories can change on other screens (e.g. a custom category added in More). */
+    private void loadChoices(Runnable then) {
         AccountRepository accountRepository = new AccountRepository(work.requests);
         CategoryRepository categoryRepository = new CategoryRepository(work.requests);
         work.run(accountRepository::list, AccountRepository::rows, loadedAccounts ->
                 work.run(categoryRepository::list, CategoryRepository::rows, loadedCategories -> {
                     accounts = loadedAccounts;
                     categories = loadedCategories;
-                    ready = true;
-                    load(0, 1);
+                    then.run();
                 }, false), false);
     }
 
@@ -64,14 +71,18 @@ public final class TransactionViewModel extends ViewModel {
         }
     }
 
-    /** After an edit, delete or new record, reload every page already shown so rows stay in order. */
+    /**
+     * After an edit, delete or new record, reload every page already shown so rows stay in order.
+     * Accounts and categories are reloaded first so rows and filters show ones created since the last visit.
+     */
     void reload() {
         if (!ready) {
             start();
             return;
         }
-        if (work.busy()) return;
-        load(0, Math.max(1, pagination.loadedPages()));
+        if (!work.isCurrent() || work.busy()) return;
+        int pages = Math.max(1, pagination.loadedPages());
+        loadChoices(() -> load(0, pages));
     }
 
     private void load(int index, int until) {
