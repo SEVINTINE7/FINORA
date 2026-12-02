@@ -2205,6 +2205,78 @@ public class UserJourneyTest {
         }
     }
 
+    @Test public void dashboardDiscardsDelayedPriorMonthBudgetResponse() throws Exception {
+        var month = YearMonth.now(java.time.ZoneId.of("Asia/Colombo"));
+        var prior = new java.util.concurrent.CountDownLatch(1);
+        var release = new java.util.concurrent.CountDownLatch(1);
+        var current = new AtomicInteger();
+        try (var transport = new PlanningTransportFixture(sessions, chain -> {
+            var request = chain.request();
+            if ("/api/v1/budgets".equals(request.url().encodedPath())) {
+                String period = request.url().queryParameter("month");
+                if (month.toString().equals(period)) current.incrementAndGet();
+                if (month.minusMonths(1).toString().equals(period)) {
+                    var response = chain.proceed(request);
+                    prior.countDown();
+                    try {
+                        if (release.await(15, java.util.concurrent.TimeUnit.SECONDS)) return response;
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                    }
+                    response.close();
+                    throw new IOException("Did not release delayed budget response");
+                }
+            }
+            return chain.proceed(request);
+        }); var login = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            openBudgetList();
+            clickId(R.id.records_add);
+            select(R.id.form_kind, "Food");
+            enter(R.id.budget_limit, "143.27");
+            clickId(R.id.records_save);
+            String details = app.getString(R.string.budget_left, "0.00", "143.27", "143.27");
+            await(By.desc("Food. " + details));
+            pressBack();
+            tab(R.string.home_tab);
+            await(By.desc("Food, " + details));
+            clickId(R.id.dashboard_previous);
+            try {
+                assertTrue(prior.await(15, java.util.concurrent.TimeUnit.SECONDS));
+                await(By.res(app.getPackageName(), "dashboard_next").enabled(true));
+                int before = current.get();
+                clickId(R.id.dashboard_next);
+                await(By.desc(displayMonth(month, "en")));
+                assertEquals("Current budget request waits for the earlier response", before, current.get());
+            } finally {
+                release.countDown();
+            }
+            await(By.desc("Food, " + details));
+        }
+    }
+
+    @Test public void killAppAfterBudgetCommitBeforeResponseDelivery() throws Exception {
+        org.junit.Assume.assumeTrue("Requires a host recovery assertion",
+                "true".equals(InstrumentationRegistry.getArguments().getString("finoraKillDuringWrite")));
+        try (var transport = new PlanningTransportFixture(sessions, chain -> {
+            var request = chain.request();
+            var response = chain.proceed(request);
+            if ("POST".equals(request.method()) && "/api/v1/budgets".equals(request.url().encodedPath())
+                    && response.isSuccessful()) {
+                android.os.Process.killProcess(android.os.Process.myPid());
+            }
+            return response;
+        }); var login = ActivityScenario.launch(LoginActivity.class)) {
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            openBudgetList();
+            clickId(R.id.records_add);
+            select(R.id.form_kind, "Food");
+            enter(R.id.budget_limit, "230.07");
+            clickId(R.id.records_save);
+            awaitText("Expected process termination before delivery");
+        }
+    }
+
     @Test public void recordsReconcilesCommittedEditsAndDeletesAfterResponseLoss() throws Exception {
         try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
             signInNewUser(UUID.randomUUID().toString().replace("-", ""));

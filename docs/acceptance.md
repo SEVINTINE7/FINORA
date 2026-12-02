@@ -156,3 +156,9 @@ D50 V1 debug acceptance, isolated Android 17 emulator, synthetic USER, English/l
 | Background process death | With the opt-in staged session, launched the ordinary login entry point and observed the authenticated Dashboard month and Food budget at LKR 230.07. Sent Home, ran Android's background process kill for the acceptance package and verified the PID disappeared. Cold launch restored the same Dashboard evidence in PID 4831 (previously 4550). Each capture used a fresh unique filename and required a successful UI dump. Transient empty accessibility roots during launch were retried. The staging test returned `OK (1 test)` in 24.831 s. |
 
 Limits: the network failure was injected before dispatch. The process death followed a completed save. The month controls serialize requests while the summary is pending. These checks do not establish behavior for mid-write process death or arbitrary out-of-order transport delivery.
+
+### T17.3 / T20 interrupted write and delayed Dashboard section
+
+On the isolated D50 V1 debug Android 17 emulator, a test-only transport terminated the app after the local API returned a successful Food budget POST and before Android delivered that response to the form. Instrumentation reported the expected process termination. Relaunch through the ordinary entry point recovered the authenticated Dashboard with the committed LKR 230.07 budget, verified through a fresh successful UI dump.
+
+A separate connected test held the actual prior-month budget response while the prior-month summary completed and the user returned to the current month. The current-month budget request waited for the older response to drain, then the current month displayed its LKR 143.27 budget. Instrumentation reported `OK (1 test)` in 20.787 s. The test verifies serialization for this section. Concurrent response delivery and termination before server commit remain outside this run. Only instrumentation and evidence changed.
