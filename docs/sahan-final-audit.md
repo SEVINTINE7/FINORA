@@ -678,3 +678,5 @@ T41–T47 retain Sevindu ownership. The D45/D49/D52/D53 decisions delegate speci
 ## Follow-up to the independent disclosure audit
 
 Sahan accepted the independent verdict `AUDIT_FAIL_REMEDIATION_REQUIRED` at `3aa9a7ec90719054e9560a6c3d58df370a3fe955`. F-01 (AI registration badge) and F-02 (SMS save disclosure) remain unresolved. The [approval batch](audit-disclosure-approval.md) records verified source and payload evidence, the exact bilingual proposals, and the pending D12 owner decision. The original full proposal was unavailable. No normative requirement or finding closure is inferred from it.
+
+D83 checkpoint: F-02 SMS Access and Paste surfaces now show the approved copy and passed the bilingual 130% light/dark check. F-02 shared registration and restricted re-consent copy remains open pending D12. F-01 remains open pending Thilina and D12. The current consent texts, version and recovery behavior are unchanged.

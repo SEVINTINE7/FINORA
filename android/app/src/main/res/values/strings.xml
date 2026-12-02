@@ -624,7 +624,7 @@
     <string name="sms_point_phone_title">Messages stay on this phone</string>
     <string name="sms_point_phone">The full SMS text is read and checked here. It is never uploaded.</string>
     <string name="sms_point_choose_title">You choose what is saved</string>
-    <string name="sms_point_choose">Only the amount, date, merchant and type you confirm are sent to your account.</string>
+    <string name="sms_point_choose">The original SMS text stays on this phone. When you confirm and save, FINORA receives the confirmed amount, date, transaction type and merchant if provided, your selected FINORA account and category if chosen, the import method (scan or paste), and an identifier used to check for duplicates.</string>
     <string name="sms_point_logins_title">No bank logins</string>
     <string name="sms_point_logins">FINORA never asks for bank passwords or card numbers.</string>
     <string name="sms_scan_title">Scan bank messages</string>
@@ -645,7 +645,7 @@
     <string name="sms_field_none">Not in the message</string>
     <string name="sms_type_expense">Expense (debit)</string>
     <string name="sms_type_income">Income (credit)</string>
-    <string name="sms_details_note">Only these four details are sent when you save. The message text stays on this phone.</string>
+    <string name="sms_details_note">The original SMS text stays on this phone. When you confirm and save, FINORA receives the confirmed amount, date, transaction type and merchant if provided, your selected FINORA account and category if chosen, the import method (scan or paste), and an identifier used to check for duplicates.</string>
     <string name="sms_review_intro">Check each transaction and choose an account. Untick any you do not want to save.</string>
     <string name="sms_review_selected">Selected: %1$d of %2$d · Transactions you already saved are skipped.</string>
     <string name="sms_review_edit">Edit amount, date or merchant</string>

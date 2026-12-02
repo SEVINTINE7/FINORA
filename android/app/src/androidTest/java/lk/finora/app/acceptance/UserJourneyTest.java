@@ -2435,6 +2435,46 @@ public class UserJourneyTest {
                 + ". Fee Rs. 25.00. Available balance Rs. 40,000.00.", "12500.50", "12,500.50", false, day);
     }
 
+    @Test public void smsSaveDisclosureFitsInBothLanguages() {
+        var args = InstrumentationRegistry.getArguments();
+        org.junit.Assume.assumeTrue("Explicit isolated disclosure check only",
+                isTextFitTarget(args) && "true".equals(args.getString("finoraSmsDisclosure")));
+        try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
+            chooseTestLanguage("en");
+            signInNewUser(UUID.randomUUID().toString().replace("-", ""));
+            checkSmsSaveDisclosure("en");
+            tab(R.string.more_tab);
+            clickText(R.string.language_selector);
+            dialogChoice(app.getString(R.string.language_sinhala));
+            var sinhala = new android.content.res.Configuration(app.getResources().getConfiguration());
+            sinhala.setLocale(java.util.Locale.forLanguageTag("si"));
+            await(By.desc(app.createConfigurationContext(sinhala).getString(R.string.more_tab)));
+            checkSmsSaveDisclosure("si");
+        }
+    }
+
+    private void checkSmsSaveDisclosure(String language) {
+        var access = lk.finora.app.ui.sms.SmsAccessActivity.class;
+        var paste = lk.finora.app.ui.sms.PasteSmsActivity.class;
+        var problems = new java.util.ArrayList<String>();
+        openImport(R.string.sms_access_title);
+        awaitActivity(access);
+        onView(withText(R.string.sms_point_choose)).perform(reveal()).check(matches(isDisplayed()));
+        checkScreenText(access, language, 1.3f, problems);
+        clickId(R.id.sms_paste_entry_action);
+        awaitActivity(paste);
+        enter(R.id.sms_paste_input, "Dear Sir/Madam, Your A/C XX1234 has been debited by Rs. 7472.00"
+                + " (Just Pay Transaction @17:28 25/11/2026).Thank You.");
+        clickId(R.id.sms_analyze_action);
+        awaitShown(app.getString(R.string.sms_details_note));
+        checkScreenText(paste, language, 1.3f, problems);
+        assertTrue(String.join("\n", problems), problems.isEmpty());
+        pressBack();
+        awaitActivity(access);
+        pressBack();
+        awaitActivity(MainActivity.class);
+    }
+
     @Test public void greetingPastePrefillsExactAndPartialNotices() {
         try (var ignored = ActivityScenario.launch(LoginActivity.class)) {
             signInNewUser(UUID.randomUUID().toString().replace("-", ""));

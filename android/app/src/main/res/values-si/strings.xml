@@ -623,7 +623,7 @@
     <string name="sms_point_phone_title">පණිවිඩ මෙම දුරකථනයේම පවතී</string>
     <string name="sms_point_phone">සම්පූර්ණ SMS පණිවිඩය කියවා පරීක්ෂා කරන්නේ මෙම දුරකථනයේමය. එය කිසිවිටෙක උඩුගත නොකෙරේ.</string>
     <string name="sms_point_choose_title">සුරකින දේ ඔබ තෝරයි</string>
-    <string name="sms_point_choose">ඔබ තහවුරු කරන මුදල, දිනය, වෙළෙන්දා සහ වර්ගය පමණක් ඔබේ ගිණුමට යවනු ලැබේ.</string>
+    <string name="sms_point_choose">මුල් SMS පෙළ මෙම දුරකථනයේම පවතී. ඔබ තහවුරු කර සුරකින විට, තහවුරු කළ මුදල, දිනය, ගනුදෙනු වර්ගය සහ සඳහන් කළ වෙළෙන්දාගේ නම (තිබේ නම්), ඔබ තෝරාගත් FINORA ගිණුම සහ කාණ්ඩය (තෝරා ඇත්නම්), ආයාත කළ ක්‍රමය (පරීක්ෂා කිරීම හෝ ඇලවීම), සහ නැවත ඇතුළත් කිරීම් පරීක්ෂා කිරීමට භාවිත කරන හඳුනාගැනීමේ අගයක් FINORA වෙත යැවේ.</string>
     <string name="sms_point_logins_title">බැංකු පිවිසුම් තොරතුරු අවශ්‍ය නැත</string>
     <string name="sms_point_logins">FINORA කිසි විටෙක බැංකු මුරපද හෝ කාඩ්පත් අංක ඉල්ලන්නේ නැත.</string>
     <string name="sms_scan_title">බැංකු පණිවිඩ පරීක්ෂා කරන්න</string>
@@ -644,7 +644,7 @@
     <string name="sms_field_none">පණිවිඩයේ නැත</string>
     <string name="sms_type_expense">වියදම (හර)</string>
     <string name="sms_type_income">ආදායම (බැර)</string>
-    <string name="sms_details_note">සුරකින විට යවන්නේ මෙම විස්තර හතර පමණි. පණිවිඩ පෙළ මෙම දුරකථනයේම පවතී.</string>
+    <string name="sms_details_note">මුල් SMS පෙළ මෙම දුරකථනයේම පවතී. ඔබ තහවුරු කර සුරකින විට, තහවුරු කළ මුදල, දිනය, ගනුදෙනු වර්ගය සහ සඳහන් කළ වෙළෙන්දාගේ නම (තිබේ නම්), ඔබ තෝරාගත් FINORA ගිණුම සහ කාණ්ඩය (තෝරා ඇත්නම්), ආයාත කළ ක්‍රමය (පරීක්ෂා කිරීම හෝ ඇලවීම), සහ නැවත ඇතුළත් කිරීම් පරීක්ෂා කිරීමට භාවිත කරන හඳුනාගැනීමේ අගයක් FINORA වෙත යැවේ.</string>
     <string name="sms_review_intro">සෑම ගනුදෙනුවක්ම පරීක්ෂා කර ගිණුමක් තෝරන්න. සුරැකීමට අවශ්‍ය නැති ඒවායේ සලකුණ ඉවත් කරන්න.</string>
     <string name="sms_review_selected">තෝරා ඇත: %2$d න් %1$d · ඔබ දැනටමත් සුරැකි ගනුදෙනු මඟ හරිනු ලැබේ.</string>
     <string name="sms_review_edit">මුදල, දිනය හෝ වෙළෙන්දා සංස්කරණය කරන්න</string>

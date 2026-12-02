@@ -4,6 +4,8 @@ Android source revision: `8d8085ab26601d66dbaffdebdac38a730fe24f76`. The 580 pre
 
 Previous approvals retain their exact-value scope. Sevindu’s planning rows remain a separate review group. This sheet records no approvals.
 
+The [audit disclosure approval batch](audit-disclosure-approval.md) records the D83-specific wording for `sms_point_choose` and `sms_details_note` alongside the pinned historical rows below. The 511-pair inventory and its separate acceptance process remain in scope.
+
 Confirm the batch and revision or provide replacement Sinhala wording by key. Preserve Android escapes, formatting placeholders and plural quantities.
 
 | Batch | Review group | Pairs |

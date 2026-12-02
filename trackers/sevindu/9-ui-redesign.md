@@ -102,7 +102,7 @@ Builds on the T58 Material 3 foundation (theme, colours, fonts, bottom navigatio
 
 ### T67 · Import screens · `UX-07`
 
-F-02 SMS disclosure remains open pending approval of [exact bilingual copy and consent treatment](../../docs/audit-disclosure-approval.md).
+F-02 SMS Access and Paste disclosures passed the EN/SI light/dark check at 130% under D83. Shared consent copy and version remain open. [Approval and evidence](../../docs/audit-disclosure-approval.md).
 **Lead:** Sevindu · **Support:** Sahan (review; SMS owner) · **Depends on:** T62 · **Touches:** `and:ui/sms/`, `and:ui/importer/`, `res:layout/`
 - [x] T67.1 Mockups of SMS access, Paste SMS and CSV import approved by Sevindu
 - [x] T67.2 SMS access (permission explanation) and Paste SMS (parsed-field confirmation rows); rule 1 unchanged: only confirmed amount/date/merchant/type leave the phone
