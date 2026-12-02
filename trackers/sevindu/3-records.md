@@ -1,4 +1,4 @@
-# Sevindu 3 — Records and CSV import (T09, T10, T12, T77)
+# Sevindu 3 — Records and CSV import (T09, T10, T12)
 Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 **Detail: outline** — expand exact fields/endpoints/tests (from `docs/db-schema.md`) before coding.
 
@@ -69,25 +69,3 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 - New: error code `FILE_TOO_LARGE` (413), multipart limit 1 MB in `application.yml`, `GlobalExceptionHandler` maps multipart errors → 400/413 and `DataIntegrityViolationException` → 409 `CONFLICT`.
 - T12.5 (Sahan): preview returns everything confirm needs, so send back each picked row's fields as-is, including `occurrence`. Rows with `errors` or `duplicate: true` can't be selected.
 - HMD Crest (Android 14), `bfc64a2`: picker without storage permission, exact LKR/occurrences, confirm, duplicate and invalid rows, offline/lost-response recovery, delayed-preview account isolation, EN/SI and TalkBack verified. Retained 103 JVM tests and passing CI. T12 remains in progress under D31; T13 CSV fallback now opens the existing picker and preview flow; the permission-state evidence is in the [T13 tracker](../sahan/2-entry-sms.md#t13--sms-access-and-fallback--fr03).
-
----
-
-### T77 · Account balances and getting started · `FR02 / UX`
-**Lead:** Sevindu · **Support:** Sahan (Android Home + accounts), Thilina (QA, check score/insights unaffected) · **Depends on:** T09, T10, T62, T65 · **Touches:** `api:account/`, `api:dashboard/` (or wherever `GET /dashboard` lives), `docs/api-contract.md`, `and:ui/dashboard/`, `and:ui/accounts/`, `and:ui/help/`, `res:layout/`, `res:values*/`
-**Detail: outline** — expand before coding (exact fields, endpoints, rounding, tests, the four open questions below) and show to Sevindu.
-
-Requested by Sevindu on 2026-11-30 after first-time use: a bank account was added with its balance and earlier transactions were back-filled, but nothing in the app shows a running balance to compare with the bank app. Findings: `accounts.opening_balance` exists in the DB, API and the account form ("what this account held before your first record"), but nothing ever adds it up. Home's "Net balance this month" is **income − expense of the selected month only** (`DashboardRepository.validTotals` enforces `income − expense = net`). It leaves out opening balances and does not carry over, which is correct for a monthly cash-flow figure, but the label makes users expect the bank balance.
-
-Guiding rule for users: **opening balance + every FINORA record = the bank app's balance.**
-
-- [ ] T77.1 Outline expanded and approved. Proposal: current balance per account = `opening_balance + Σ INCOME − Σ EXPENSE` over all its non-deleted transactions (BigDecimal, no stored total). Open questions: (a) archived accounts in the total? (b) transfers between own accounts: there is no TRANSFER type, so a move shows up as expense + income and distorts spending; add a type, or leave it out of scope? (c) "Match my bank" adjusts the opening balance (proposed, keeps spending/score clean) vs. an adjustment record? (d) final wording for the renamed monthly figure, EN + SI
-- [ ] T77.2 [API] `currentBalance` on `GET /api/v1/accounts` (+ total across active accounts), owner-only, tests incl. another user's data and archived accounts; balances never go to the LLM (rule 2) and are not a score input (D-rule B stays explicit)
-- [ ] T77.3 [API+AND] "Match my bank": the user types the balance the bank app shows; FINORA sets the opening balance so the two agree and shows the difference; audit-free (own data), tests
-- [ ] T77.4 [AND] Home: "Balance" card (total + per account), monthly figure relabelled (e.g. "Income − spending this month"); account list shows current balance next to the opening balance; EN + SI, TalkBack, 130% font
-- [ ] T77.5 [AND] Getting started: first-run checklist on Home (add account with today's balance → add or paste a transaction → set a budget → add bills), hidden when done; "Getting started" FAQ entry in Help explaining the rule above and back-filling (opening balance = balance the day before the earliest record); EN + SI
-- [ ] T77.6 `docs/api-contract.md` updated; screenshots (D73)
-
-**Done when**
-- [ ] `./mvnw test` and `./gradlew testV1DebugUnitTest assembleV1Debug lintV1Debug` pass; a fixture with an opening balance and records across two months shows the expected balance on Home and in Accounts, matching opening + records; monthly figures, insights and the health score are unchanged by the feature
-
-**Handoff notes:**

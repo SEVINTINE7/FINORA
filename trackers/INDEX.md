@@ -85,7 +85,6 @@ The [criterion audit](../docs/sahan-final-audit.md) supports **81/84 verified** 
 | T74 | Edit profile and change password | Sevindu | Sahan, Thilina | T68, T61 (D72) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | in-progress |
 | T75 | Plan and Insights tab landing pages | Sevindu | Sahan | T62 (D73) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | review |
 | T76 | More bank SMS formats | Sevindu | Sahan, Thilina | T14, T45 (D76, D81) | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | in-progress |
-| T77 | Account balances and getting started | Sevindu | Sahan, Thilina | T09, T10, T62, T65 | [sevindu/3-records.md](sevindu/3-records.md) | todo |
 
 | T78 | Android Functional Defect Remediation and Acceptance | Sahan | Sevindu, Thilina | T09/T10/T11 (category), T20/T24/T38 (score), T76 (SMS), D79, D81 | [sahan/7-functional-remediation.md](sahan/7-functional-remediation.md) | in-progress |
 
