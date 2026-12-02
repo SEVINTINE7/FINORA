@@ -1337,7 +1337,7 @@ public class UserJourneyTest {
             clickText(R.string.sms_format_sample_check);
             // T70.3: the two results are separate lines with an icon each.
             awaitText(app.getString(R.string.sms_format_approved_match));
-            awaitText(app.getString(R.string.sms_format_sample_unmatched));
+            awaitShown(app.getString(R.string.sms_format_sample_unmatched));
         }
     }
 
@@ -2170,7 +2170,7 @@ public class UserJourneyTest {
             clickId(R.id.form_save);
             await(By.desc(app.getString(R.string.records_tab)));
             tab(R.string.home_tab);
-            awaitText("Expenses: LKR 12.34");
+            await(By.desc(app.getString(R.string.dashboard_expense, "12.34")));
 
             tab(R.string.plan_tab);
             clickText(R.string.budget_list_title);
@@ -2181,24 +2181,25 @@ public class UserJourneyTest {
             select(R.id.form_kind, "Food");
             enter(R.id.budget_limit, "100.00");
             clickId(R.id.records_save);
-            awaitText(app.getString(R.string.budget_left, "12.34", "100.00", "87.66"));
+            await(By.desc("Food. " + app.getString(R.string.budget_left, "12.34", "100.00", "87.66")));
             pressBack();
             awaitActivity(MainActivity.class);
 
             tab(R.string.records_tab);
             await(By.descContains(MERCHANT));
-            onView(withContentDescription(containsString(MERCHANT))).perform(activateControl());
+            var record = onView(allOf(withContentDescription(containsString(MERCHANT)),
+                    isDescendantOfA(withId(R.id.records_list))));
+            record.perform(activateControl());
             awaitActivity(lk.finora.app.ui.transactions.TransactionFormActivity.class);
             awaitId("form_amount");
             enter(R.id.form_amount, "15.17");
             clickId(R.id.form_save);
             await(By.textContains("15.17"));
-            onView(withContentDescription(containsString(MERCHANT)))
-                    .perform(androidx.test.espresso.action.ViewActions.longClick());
+            record.perform(androidx.test.espresso.action.ViewActions.longClick());
             onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(activateControl());
             awaitText(app.getString(R.string.records_empty));
             openImport(R.string.sms_access_title);
-            onView(withText(R.string.sms_manual_entry)).check(matches(isDisplayed()));
+            onView(withText(R.string.sms_manual_entry)).perform(reveal()).check(matches(isDisplayed()));
             clickText(R.string.sms_no_thanks);
             assertEquals(PackageManager.PERMISSION_DENIED, app.checkSelfPermission(Manifest.permission.READ_SMS));
             await(By.desc(app.getString(R.string.records_tab)));

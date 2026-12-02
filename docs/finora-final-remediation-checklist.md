@@ -65,6 +65,8 @@ This matrix supplements the checklist above. Passed entries identify the verifie
 
 **Independent audit handoff:** The four local gaps from the `249eef8` reconciliation have evidence above. Reuse the retained 214 JVM cases and V1 build/lint results from `23e35a0`, the layout and FAQ probes in [T58 evidence](acceptance.md#integrated-acceptance-follow-up), the T74.5 credential and D80 results, and the scoped handset/privileged cases above. Device-specific, screenshot-review, performance/participant, deployed and spoken cases keep their original fixtures and acceptance gates. The focused connected checks do not establish a single complete connected-suite run. Keep the T58 Done-when items and all final exact-revision regression, CI and formal review gates open. T57 formal end-to-end closure still depends on all tasks and the lead's release review.
 
+The [A–Z runtime checkpoint](acceptance.md#current-build-a–z-runtime-checkpoint) records eight connected journeys on product source `1e4f39b`, including the test-selector fixes and the coverage still carried from earlier evidence. F-01 and shared F-02 consent remain open.
+
 ### Final pre-audit disposition (D82)
 
 | Requirement | Retained result | Owner, remaining action and acceptance evidence |
