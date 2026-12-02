@@ -2,6 +2,7 @@ package lk.finora.app.ui.sms;
 
 import java.util.function.BooleanSupplier;
 
+import lk.finora.app.sms.SmsHnbAlert;
 import lk.finora.app.sms.SmsParseResult;
 import lk.finora.app.sms.SmsParser;
 import lk.finora.app.sms.SmsSenderlessTransfer;
@@ -26,6 +27,11 @@ final class SmsPasteInput {
             return new Analysis(parsed, false, false);
         }
         String text = message.toString();
+        if (unknown) {
+            var hnb = SmsHnbAlert.recognize(text, cancelled);
+            if (hnb instanceof SmsParseResult.Parsed) return new Analysis(hnb, true, false);
+            if (hnb != null) return new Analysis(hnb, false, false);
+        }
         if (SmsSenderlessNotice.isNonTransaction(text)) return new Analysis(parsed, false, true);
         var recognized = SmsSenderlessNotice.recognizeGreeting(text, cancelled);
         if (unknown && recognized == null) {

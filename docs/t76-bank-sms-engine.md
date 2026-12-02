@@ -40,7 +40,8 @@ Target roster pinned to the [Central Bank of Sri Lanka banking roster at 31 Dece
 |---|---|
 | National Savings Bank | D35 verified English templates for POS debit and incoming/outgoing CEFT only. |
 | Bank of Ceylon | Senderless English Transfer Credit fixture verified. Exact Inbox sender ID, sender-bound templates and other alert types remain pending. |
-| Hatton National Bank, DFCC Bank, People’s Bank, Seylan Bank, Sampath Bank, Commercial Bank of Ceylon, Nations Trust Bank | D76 priorities. Fixtures and coverage unverified. |
+| Hatton National Bank | Senderless English card alerts (Internet, Purchase, Transaction Reversal) verified with [synthetic fixtures](../android/app/src/test/resources/sms/hnb_card_alerts_synthetic.txt); non-LKR amounts go to manual review. Inbox sender ID and other alert types pending. |
+| DFCC Bank, People’s Bank, Seylan Bank, Sampath Bank, Commercial Bank of Ceylon, Nations Trust Bank | D76 priorities. Fixtures and coverage unverified. |
 | Amana Bank, Bank of China, Cargills Bank, Citibank, Deutsche Bank, Habib Bank, Indian Bank, Indian Overseas Bank, MCB Bank | Licensed commercial bank targets. Coverage unverified. |
 | National Development Bank, Pan Asia Banking Corporation, Public Bank, Standard Chartered Bank, State Bank of India, HSBC, Union Bank of Colombo | Licensed commercial bank targets. Coverage unverified. |
 | Housing Development Finance Corporation Bank of Sri Lanka, Pradeshiya Sanwardhana Bank, SANASA Development Bank, Sri Lanka Savings Bank, State Mortgage & Investment Bank | Licensed specialised bank targets. Coverage unverified. |
