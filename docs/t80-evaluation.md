@@ -17,6 +17,24 @@ is mechanical and was written with the templates, so treat it as a regression ch
     the target date" with "spread the transfer over a longer period", which is vaguer but adds no number. Full text in
     the live section below.
 
+## Emulator check (2026-12-04, automated)
+
+Pixel_8 emulator, debug V1 build, EN, font scale 1.0, local dev API (LLM off, so rule text). Three disposable
+synthetic accounts seeded by `scripts/t80_seed_advice_fixtures.py` (random `finora-t80-*@example.invalid`
+emails; the credentials file was deleted after the run). `T80EmulatorCheckTest` compares each screen with the API's
+answer for the same account and never saves anything. Evidence: automated (assertions + screenshots, kept locally).
+
+| Scenario | Server clock | Result |
+|---|---|---|
+| Completed month (Nov): focus card, "More tips", footer "up to 30 November 2026" | real (4 Dec) | pass: `CUT_WANTS`, 1 tip hidden then shown |
+| Focus button pre-fills the budget form | real | pass: "Set this budget" opens Add budget for December, Shopping selected, limit 6800 |
+| Focus button pre-fills the goal contribution | real | pass: "Move Rs. 36,000.00 to my goal" opens the goal, amount 36000, date Today |
+| Current month before the 15th (`NONE`) | real | pass: "Your check-in for this month arrives on 15 December 2026…", no focus, no rating |
+| Low-data user (3 records) | real | pass: `BUILD_RECORDING_HABIT` only, no button, no "More tips" |
+| Check-in (Nov as the current month) | fixed 20 Nov (`T80CheckInServer`, test classpath) | pass: "so far this month", LKR 600 a week, footer "up to 20 November 2026", no budget button (the limit would be below spend) |
+
+Not covered: Sinhala, larger text, dark theme, TalkBack, a provider-written (AI) reply on screen.
+
 Review points found while reading the dry output (pending Sevindu/Thilina):
 - Rule 8 picks `CUT_WANTS` even when wants are below usual (goal-progress profile): the history-based cut still finds
   spend above the lowest month. The approved order was kept.

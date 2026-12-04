@@ -136,7 +136,7 @@ Why: users find the advice critical, unrealistic and hard to act on. Causes foun
 **Done when**
 - [x] `./mvnw test` passes with the new fact, focus, verifier and delivery tests; `./gradlew testV1DebugUnitTest assembleV1Debug lintV1Debug` pass
 - [x] Synthetic evaluation shows the new advice scores higher than the old on all four measures and the fallback rate is not higher
-- [ ] Emulator check: completed month, check-in, `NONE`, low-data user, focus button pre-fills the form
+- [x] Emulator check: completed month, check-in, `NONE`, low-data user, focus button pre-fills the form
 - [ ] Human review (`done` = reviewed + tests passing)
 
 **Handoff notes:**
@@ -144,5 +144,6 @@ Why: users find the advice critical, unrealistic and hard to act on. Causes foun
 - 2026-12-04 (D86 early start): V29 + `CoachPlanner`, V2 facts in `FactSheetFactory.coach`/`CoachingQueries.loadV2`, V2 templates `RuleAdviceEngine.v2`, `AdviceVerifier.verifyPlan`, `AiPrompt.SYSTEM` (D58 prompt kept as `SYSTEM_D58` for evaluation), delivery MONTHLY/CHECKIN/NONE with a Colombo clock; Android focus card, button pre-fill, "More tips", footer, EN/SI strings.
 - Tests: API 26 new (`CoachV2Test`, `CoachDeliveryTest`) + updated delivery/coaching tests; Android `AdviceFocusRulesTest` + preset tests. Lint needs JDK 21+: run Gradle with `JAVA_HOME` = Android Studio `jbr` (JDK 17 crashes lint on `List.removeLast`).
 - T80.8: live Groq evaluation done (`docs/t80-evaluation.md`): new beats old on all four measures, fallback 1/8 (low data, no send) vs 3/8; sends need ~35 s spacing on this key (429). Open: `D58GoalPickerTest` rebaseline. D86 choices await Sevindu's review; SI strings need language review.
-- `D58GoalPickerTest` still asserts D58 wording against the live server; re-baseline it in the emulator session. T66/T73 instrumentation tests updated for the focus card and the last-completed-month default.
+- Emulator check 2026-12-04 passed (Pixel_8, EN, rule text): `T80EmulatorCheckTest` phases `monthly` and `checkin` (API via `api-test:advice/T80CheckInServer`, advice clock fixed at 20 Nov), fixtures `scripts/t80_seed_advice_fixtures.py`; table in `docs/t80-evaluation.md`. SI/large text/TalkBack not checked.
+- `D58GoalPickerTest` not re-baselined: it needs the T55 benchmark fixtures and asserts the current month is Nov 2026, so it cannot run now; its D58 wording checks need replacing when T55 picks a new benchmark month. T66/T73 instrumentation tests updated for the focus card and the last-completed-month default.
 
