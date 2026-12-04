@@ -275,6 +275,7 @@ class T80CoachEvaluationIT {
             CoachPlanner.Plan plan = v2(p);
             List<AdviceItem> oldItems = old.items();
             String oldOutcome;
+            pause();
             var oldReply = provider.generate(old.facts(), old.items());
             if (!oldReply.success()) oldOutcome = "RULE (" + oldReply.failure() + ")";
             else {
@@ -286,6 +287,7 @@ class T80CoachEvaluationIT {
             String newOutcome;
             if (plan.lowData()) newOutcome = "RULE (LOW_DATA, no send)";
             else {
+                pause();
                 var newReply = provider.coach(plan.facts(), plan.focus().actionId(), plan.items());
                 if (!newReply.success()) newOutcome = "RULE (" + newReply.failure() + ")";
                 else {
@@ -302,6 +304,14 @@ class T80CoachEvaluationIT {
         Files.createDirectories(Path.of("target"));
         Files.writeString(Path.of("target/t80-evaluation-live.md"), report);
         System.out.println(report);
+    }
+
+    private static boolean first = true;
+
+    /** Spaces the sends: a free Groq key allows about two of these prompts a minute (HTTP 429 otherwise). */
+    private static void pause() throws InterruptedException {
+        if (!first) Thread.sleep(Long.parseLong(env("FINORA_T80_DELAY_MS", "35000")));
+        first = false;
     }
 
     private static String env(String name, String fallback) {
