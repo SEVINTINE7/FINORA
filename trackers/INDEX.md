@@ -58,12 +58,9 @@ The [criterion audit](../docs/sahan-final-audit.md) supports **81/84 verified** 
 | T50 | Backend API test suite | Sevindu | Thilina | T05 (grows with every API task) | [sevindu/7-testing-release.md](sevindu/7-testing-release.md) | done |
 | T51 | Android functional tests | Sahan | Thilina | T38 | [sahan/5-privacy-staff-tests.md](sahan/5-privacy-staff-tests.md) | review |
 | T52 | Three-role authorization tests | Thilina | Sevindu | T06, T41, T46 | [thilina/5-qa.md](thilina/5-qa.md) | review |
-| T53 | Privacy and security checks | Thilina | Sevindu | T14, T27 | [thilina/5-qa.md](thilina/5-qa.md) | in-progress |
-| T54 | AI and financial correctness tests | Thilina | — | T29 | [thilina/5-qa.md](thilina/5-qa.md) | review |
 | T53 | Privacy and security checks | Thilina | Sevindu | T14, T27 | [thilina/5-qa.md](thilina/5-qa.md) | review |
 | T54 | AI and financial correctness tests | Thilina | — | T29 | [thilina/5-qa.md](thilina/5-qa.md) | review |
 | T55 | SMS, usability and performance checks | Thilina | Sahan | T16, T38 | [thilina/5-qa.md](thilina/5-qa.md) | review |
-| T54 | AI and financial correctness tests | Thilina | — | T29 | [thilina/5-qa.md](thilina/5-qa.md) | in-progress |
 | T56 | Deployment and backups | Sevindu | — | T04 | [sevindu/7-testing-release.md](sevindu/7-testing-release.md) | review |
 | T57 | End-to-end acceptance and handoff | Sevindu | Sahan, Thilina | all tasks | [sevindu/7-testing-release.md](sevindu/7-testing-release.md) | todo |
 | T58 | Modern Material 3 UI | Sahan | — | T37 (D61) | [sahan/6-ui-redesign.md](sahan/6-ui-redesign.md) | in-progress |
@@ -82,11 +79,11 @@ The [criterion audit](../docs/sahan-final-audit.md) supports **81/84 verified** 
 | T71 | Redesign admin screens | Sevindu | Sahan | T62 | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | review |
 | T72 | One sign-in page for every role | Sevindu | Sahan, Thilina | T46, T59 (D66) | [sevindu/8-admin-accounts.md](sevindu/8-admin-accounts.md) | review |
 | T73 | Loading animation for slow screens | Sevindu | Sahan, Thilina | T62 (D67) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | review |
-| T74 | Edit profile and change password | Sevindu | Sahan, Thilina | T68, T61 (D72) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | in-progress |
+| T74 | Edit profile and change password | Sevindu | Sahan, Thilina | T68, T61 (D72) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | review |
 | T75 | Plan and Insights tab landing pages | Sevindu | Sahan | T62 (D73) | [sevindu/9-ui-redesign.md](sevindu/9-ui-redesign.md) | review |
 | T76 | More bank SMS formats | Sevindu | Sahan, Thilina | T14, T45 (D76, D81) | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | in-progress |
 | T79 | Support chat | Sevindu | Sahan, Thilina | T47, T70 (D84) | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | review |
-| T80 | Supportive, realistic AI advice (coach V2) | Sevindu | Thilina, Sahan | T25, T26, T29, T30, T66 (D85, D86) | [thilina/3-ai-pipeline.md](thilina/3-ai-pipeline.md) | in-progress |
+| T80 | Supportive, realistic AI advice (coach V2) | Sevindu | Thilina, Sahan | T25, T26, T29, T30, T66 (D85, D86) | [thilina/3-ai-pipeline.md](thilina/3-ai-pipeline.md) | review |
 | T78 | Android Functional Defect Remediation and Acceptance | Sahan | Sevindu, Thilina | T09/T10/T11 (category), T20/T24/T38 (score), T76 (SMS), D79, D81 | [sahan/7-functional-remediation.md](sahan/7-functional-remediation.md) | in-progress |
 
 ## Your parts inside other members' tasks
