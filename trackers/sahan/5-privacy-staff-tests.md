@@ -16,6 +16,7 @@ Rules and workflow: see `CLAUDE.md`. Status lives in `trackers/INDEX.md`.
 - [x] Manual checklist on device passed (recorded in Handoff notes); `adb logcat` shows no tokens/SMS
 
 **Handoff notes:** D45/D50/D51. The fixed HMD debug build restored USER Help and Support (EN/SI) and STAFF Support focus and protected Recents. Expiry, replacement-account isolation and offline evidence remain valid. On 2026-11-25 Sahan confirmed all staged USER FAQ/Support, STAFF reply, Back, retry and expired-session labels were audible and correct in EN/SI. Isolated acceptance-app Logcat had zero credential or SMS pattern matches across the retained consent and listening checks. This closes the physical checklist. T40.1 remains unchecked. D56 defers the original authenticated release HTTPS verification under D51/T56.
+- 2026-12-04 Sevindu (static T40.1 check, unsigned `assembleV1Release` with `FINORA_RELEASE_API_URL=https://finorafinance.duckdns.org/`): tokens are written only by `and:data/local/TokenStore` (EncryptedSharedPreferences, AES256-SIV/GCM); the other prefs (`sms_access`, `sms_formats`) hold booleans only. APK scan: no Groq/Gemini/JWT/`AIza`/private keys or keystore files (only Android framework "keystore" strings), only API host is the HTTPS domain, no `127.0.0.1:8080`, manifest not debuggable. App code has no `Log.*`, `System.out`, `printStackTrace` or OkHttp logging interceptor. Still open for T40.1: signed release APK, signed-in session on a device and `adb logcat` with zero token/SMS matches.
 
 ---
 
