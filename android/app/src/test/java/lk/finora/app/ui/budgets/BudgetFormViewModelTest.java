@@ -37,4 +37,14 @@ public class BudgetFormViewModelTest {
             assertThrows(bad, IllegalArgumentException.class, () -> BudgetFormViewModel.parseLimit(bad));
         }
     }
+
+    @Test public void adviceFocusPresetSelectsItsCategoryOnlyWithAValidLimit() {
+        var options = BudgetFormViewModel.choices(ALL, List.of(), 0);
+        assertEquals(2, BudgetFormViewModel.presetIndex(options, 4, "25500"));
+        assertEquals(-1, BudgetFormViewModel.presetIndex(options, 4, "0"));
+        assertEquals(-1, BudgetFormViewModel.presetIndex(options, 4, "1.005"));
+        assertEquals(-1, BudgetFormViewModel.presetIndex(options, 4, null));
+        assertEquals(-1, BudgetFormViewModel.presetIndex(options, 1, "500"));  // income category: not offered
+        assertEquals(-1, BudgetFormViewModel.presetIndex(options, 0, "500"));
+    }
 }

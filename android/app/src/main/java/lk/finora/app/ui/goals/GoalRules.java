@@ -26,6 +26,17 @@ final class GoalRules {
         return result;
     }
 
+    /** T80.7: a pre-filled contribution from the advice focus card must itself be a valid amount. */
+    static boolean validPreset(String value) {
+        if (value == null) return false;
+        try {
+            parseAmount(value);
+            return true;
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
+    }
+
     /** Strict YYYY-MM-DD; null when the text is not a real date. */
     static LocalDate parseDate(String value) {
         String text = value.trim();

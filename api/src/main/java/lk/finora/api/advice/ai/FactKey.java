@@ -21,13 +21,22 @@ public enum FactKey {
     // When in the month the money went: days 1-10, 11-20 and 21 to the end
     SPEND_EARLY, SPEND_MIDDLE, SPEND_LATE, EARLY_SPEND_SHARE("PERCENT"),
     // Suggested split of this month's income
-    PLAN_NEEDS, PLAN_WANTS_CAP, PLAN_GOAL_TRANSFER, PLAN_WEEKLY_WANTS, PLAN_BUFFER;
+    PLAN_NEEDS, PLAN_WANTS_CAP, PLAN_GOAL_TRANSFER, PLAN_WEEKLY_WANTS, PLAN_BUFFER,
+
+    // T80.2 data sufficiency
+    RECORDED_TRANSACTIONS("COUNT"), RECORDED_DAYS("DAYS"), HISTORY_MONTHS("COUNT"),
+    // T80.3 realistic amounts
+    TOP_WANT_1_CUT_WEEKLY, TOP_WANT_2_CUT_WEEKLY, TOP_WANT_3_CUT_WEEKLY, TOP_WANT_1_BUDGET,
+    TYPICAL_MONTHLY_NEEDS, EXPECTED_REMAINING_NEEDS, PROTECTED_SAVINGS_HEADROOM, EMERGENCY_STEP_AMOUNT,
+    // T80.4 verified wins
+    WANTS_BELOW_USUAL, WANTS_BELOW_USUAL_PCT("PERCENT"), FOCUS_GOAL_PROGRESS_PCT("PERCENT"),
+    FOCUS_GOAL_NEXT_MILESTONE_PCT("PERCENT"), FOCUS_GOAL_MILESTONE_GAP, SAVINGS_STREAK_MONTHS("COUNT");
 
     private final String unit;
 
     FactKey() { this("LKR"); }
     FactKey(String unit) { this.unit = unit; }
 
-    /** LKR, PERCENT (whole number) or MONTHS (whole number). */
+    /** LKR, or a whole number of PERCENT, MONTHS, COUNT (transactions or months) or DAYS. */
     public String unit() { return unit; }
 }

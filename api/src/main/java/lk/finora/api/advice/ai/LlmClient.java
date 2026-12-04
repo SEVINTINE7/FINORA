@@ -7,6 +7,11 @@ public interface LlmClient {
     String provider();
     Result generate(FactSheet facts, List<AdviceItem> eligibleActions);
 
+    /** T80 coach V2: focus is the first eligible action. Defaults to the D58 call for simple test doubles. */
+    default Result coach(FactSheet facts, String focus, List<AdviceItem> eligibleActions) {
+        return generate(facts, eligibleActions);
+    }
+
     /** Separate OFFLINE structured-coaching experiment. Existing clients are unconfigured by default. */
     default Result chooseCoachingFocus(List<String> eligibleFocus) {
         return Result.failed(Failure.UNCONFIGURED);

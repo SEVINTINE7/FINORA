@@ -1,5 +1,6 @@
 package lk.finora.api.advice.rules;
 
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 
@@ -33,6 +34,20 @@ public class RuleAdviceService {
         var score = scores.forMonth(userId, month); // validates the month before parsing below
         YearMonth period = YearMonth.parse(month);
         return FactSheetFactory.from(metrics.forMonth(userId, period), score, coaching.load(userId, period, goalId));
+    }
+
+    /**
+     * T80: the coach plan for a completed month ({@code through} = its last day) or the current month's check-in
+     * ({@code through} = today). goalId must already be verified as the caller's goal.
+     */
+    @Transactional(readOnly = true)
+    public CoachPlanner.Plan plan(Long userId, String month, Long goalId, LocalDate through, boolean checkIn) {
+        var score = scores.forMonth(userId, month); // validates the month before parsing below
+        YearMonth period = YearMonth.parse(month);
+        if (!YearMonth.from(through).equals(period)) throw new IllegalArgumentException("through must be in the month");
+        var coached = FactSheetFactory.coach(metrics.forMonth(userId, period), score,
+                coaching.loadV2(userId, period, goalId, through, checkIn), through, checkIn);
+        return CoachPlanner.plan(coached, goalId);
     }
 
     @Transactional(readOnly = true)

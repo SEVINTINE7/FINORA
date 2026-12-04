@@ -24,6 +24,18 @@ import lk.finora.app.ui.accounts.AccountListActivity;
 
 /** T63.2/D65 add or edit a budget for one expense category and month (T17.3). */
 public final class BudgetFormActivity extends SecureActivity {
+    /** T80.7: a new budget opened from the advice focus card, pre-filled; the user still confirms with Save. */
+    static final String PRESET_CATEGORY = "budget_preset_category";
+    static final String PRESET_LIMIT = "budget_preset_limit";
+
+    public static android.content.Intent prefilled(android.content.Context context, YearMonth month, long categoryId,
+                                                   String limit) {
+        return new android.content.Intent(context, BudgetFormActivity.class)
+                .putExtra(BudgetListActivity.MONTH, month.toString())
+                .putExtra(PRESET_CATEGORY, categoryId)
+                .putExtra(PRESET_LIMIT, limit);
+    }
+
     /** Matches the API's NEAR threshold (T17.2). */
     private static final BigDecimal NEAR = new BigDecimal("0.80");
     private BudgetFormViewModel model;
@@ -63,6 +75,7 @@ public final class BudgetFormActivity extends SecureActivity {
         long[] ids = getIntent().getLongArrayExtra(BudgetListActivity.TAKEN);
         if (ids != null) for (long id : ids) taken.add(id);
         String month = getIntent().getStringExtra(BudgetListActivity.MONTH);
+        model.preset(getIntent().getLongExtra(PRESET_CATEGORY, 0), getIntent().getStringExtra(PRESET_LIMIT));
         model.load(getIntent().getLongExtra(AccountListActivity.ITEM_ID, 0),
                 month == null ? YearMonth.now().toString() : month, taken);
     }

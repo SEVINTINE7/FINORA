@@ -128,7 +128,8 @@ public final class T73ScreenshotTest {
                     R.string.loading_advice_totals, R.string.loading_advice_check);
         }
         // Rule 3: a slow answer that falls back to rule-based advice replaces the loader with no error in between.
-        String month = java.time.YearMonth.now(java.time.ZoneId.of("Asia/Colombo")).toString();
+        // T80.7: Advice opens on the last completed month.
+        String month = java.time.YearMonth.now(java.time.ZoneId.of("Asia/Colombo")).minusMonths(1).toString();
         adviceAnswer.set(String.format(RULE_ADVICE, month));
         try (var screen = ActivityScenario.launch(AdviceActivity.class)) {
             long end = SystemClock.uptimeMillis() + 20_000;

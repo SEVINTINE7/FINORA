@@ -23,4 +23,10 @@ public final class SingleSendEvaluationClient implements LlmClient {
     public Result generate(FactSheet facts, List<AdviceItem> eligibleActions) {
         return delegate.generateOnce(facts, eligibleActions);
     }
+
+    /** T80.8: the coach V2 prompt, also one send. */
+    @Override
+    public Result coach(FactSheet facts, String focus, List<AdviceItem> eligibleActions) {
+        return delegate.coachOnce(facts, focus, eligibleActions);
+    }
 }

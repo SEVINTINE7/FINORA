@@ -76,4 +76,12 @@ public class GoalRulesTest {
         assertEquals(R.drawable.finora_ic_pause, GoalRules.statusIcon("CANCELLED"));
         assertEquals(R.drawable.finora_ic_clock, GoalRules.statusIcon("ACTIVE"));
     }
+
+    @org.junit.Test public void adviceFocusPresetMustBeAValidContribution() {
+        org.junit.Assert.assertTrue(GoalRules.validPreset("15000"));
+        org.junit.Assert.assertTrue(GoalRules.validPreset("15000.50"));
+        org.junit.Assert.assertFalse(GoalRules.validPreset("0"));
+        org.junit.Assert.assertFalse(GoalRules.validPreset("-5"));
+        org.junit.Assert.assertFalse(GoalRules.validPreset(null));
+    }
 }

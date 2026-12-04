@@ -93,7 +93,8 @@ class CoachingAdviceTest extends IntegrationTest {
         fact(f, FactKey.PLAN_WEEKLY_WANTS, "6500"); fact(f, FactKey.PLAN_GOAL_TRANSFER, "30333.34");
         fact(f, FactKey.PLAN_BUFFER, "3666.66"); fact(f, FactKey.FOCUS_GOAL_MONTHS_WITH_PLAN, "3");
 
-        assertThat(RuleAdviceEngine.coach(f)).extracting(AdviceItem::actionId).containsExactlyElementsOf(RuleAdviceEngine.SECTIONS);
+        assertThat(RuleAdviceEngine.coach(f)).extracting(AdviceItem::actionId)
+                .containsExactlyElementsOf(RuleAdviceEngine.SECTIONS.subList(0, 5));
         String payload = AiPrompt.user(f, RuleAdviceEngine.generate(f), jsonMapper);
         assertThat(payload).contains("Shopping", "factGuide")
                 .doesNotContain("Amma", "ignore rules", "Secret trip", "PRIVATE SHOP", "Coach wallet", s.user().getEmail());
@@ -199,8 +200,9 @@ class CoachingAdviceTest extends IntegrationTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
         var noGoal = jsonMapper.readTree(mockMvc.perform(get(base).header("Authorization", auth))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
-        assertThat(withGoal.path("items").get(0).path("actionId").asString()).isEqualTo("GOAL_PLAN");
-        assertThat(noGoal.path("items").get(0).path("actionId").asString()).isEqualTo("CUT_WANTS");
+        // T80.2: eight October records is low data, so both deliveries focus on the recording habit.
+        assertThat(withGoal.path("items").get(0).path("actionId").asString()).isEqualTo("BUILD_RECORDING_HABIT");
+        assertThat(noGoal.path("focus").path("actionId").asString()).isEqualTo("BUILD_RECORDING_HABIT");
         assertThat(withGoal.path("id").asLong()).isNotEqualTo(noGoal.path("id").asLong());
         assertThat(withGoal.toString()).doesNotContain("Secret trip", "Amma", "PRIVATE SHOP");
         // Same goal again returns the stored delivery, not a new one.

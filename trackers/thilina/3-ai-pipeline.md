@@ -77,32 +77,32 @@ Execution 33 verified provider-disabled V1 delivered payload keys, decimal prove
 ---
 
 ### T80 · Supportive, realistic AI advice (coach V2) · `FR09 / FR10 / UX`
-**Lead:** Sevindu · **Support:** Thilina (facts, verifier, evaluation), Sahan (Android advice screen) · **Depends on:** T25, T26, T29, T30, T66 (D85) · **Detail:** expanded and approved by Sevindu on 2026-12-03; implementation deferred
+**Lead:** Sevindu · **Support:** Thilina (facts, verifier, evaluation), Sahan (Android advice screen) · **Depends on:** T25, T26, T29, T30, T66 (D85) · **Detail:** expanded and approved by Sevindu on 2026-12-03; implemented 2026-12-04 under D86
 **Touches:** `api:advice/` (`AdviceDeliveryService`, `AdviceDeliveryRepository`, `AdvicePipelineService`), `api:advice/ai/` (`FactKey`, `FactSheetFactory`, `CoachingInputs`, `AiPrompt`), `api:advice/rules/` (`RuleAdviceEngine`, `CoachingQueries`), `api:advice/verify/AdviceVerifier`, `mig:V29__advice_coach_v2.sql`, `and:ui/advice/` (`AdviceActivity`, `AdviceRules`, view model), `res:layout/activity_advice*.xml`, `res:values*/strings.xml`, `docs/ai-schema.md`, `docs/api-contract.md`
 
 Why: users find the advice critical, unrealistic and hard to act on. Causes found in the code: advice for the current month is generated on first view and frozen (day-2 advice for the whole month); cuts are 25–50% of a category (`suggestedCut`); no progress facts, so nothing positive can be said; no data-sufficiency check; up to five long sections; one failed section sends the whole reply to the rule templates (`AdvicePipelineService`). Sources: DeepSeek and ChatGPT proposals reviewed 2026-12-03 (ChatGPT's docx is not committed).
 
-- [ ] **T80.1 [API] Advice timing (frozen-advice fix)**
+- [x] **T80.1 [API] Advice timing (frozen-advice fix)**
   - V29: `advice.kind ENUM('MONTHLY','CHECKIN') NOT NULL DEFAULT 'MONTHLY'`, `advice.data_through DATE NULL`; delivery key becomes (user, month, goal, kind). Existing rows stay MONTHLY.
   - `GET /api/v1/advice?month=M`: M before the current Colombo month → MONTHLY advice for the completed month (generated on first view, stored). M = current month and day ≥ 15 → CHECKIN (generated once, month-to-date facts). M = current month and day < 15 → 200 `{kind:"NONE", checkInFrom:"YYYY-MM-15", items:[]}`; no LLM call.
   - Response adds `kind`, `dataThrough`, `focus` (see T80.5). Old fields unchanged for older apps.
-- [ ] **T80.2 [API] Data sufficiency**
+- [x] **T80.2 [API] Data sufficiency**
   - New facts: `RECORDED_TRANSACTIONS` (COUNT, income + expense in the period), `RECORDED_DAYS` (DAYS, distinct transaction dates), `HISTORY_MONTHS` (COUNT, earlier completed months with ≥ 10 transactions, max 3).
   - `LOW_DATA` = < 10 transactions or < 5 recorded days. Then no coaching sections; focus = new catalogue item `BUILD_RECORDING_HABIT` (fixed text with `RECORDED_TRANSACTIONS`).
   - Any "compared with usual" fact needs `HISTORY_MONTHS` ≥ 2, otherwise omitted.
   - Verifier and Android unit rendering accept `COUNT` and `DAYS` (whole numbers).
-- [ ] **T80.3 [API] Realistic amounts**
+- [x] **T80.3 [API] Realistic amounts**
   - Replace `suggestedCut`: `TOP_WANT_n_CUT` = round down to LKR 100 of min(15% of spend, spend − the user's lowest month for that category in history); no history → 10% of spend. Slot dropped when the cut < LKR 500. `WANTS_CUT_TOTAL` = sum of kept slots.
   - `TOP_WANT_n_CUT_WEEKLY` (check-in only) = cut ÷ weeks left in the month, round down to LKR 50.
   - `TYPICAL_MONTHLY_NEEDS` = median NEEDS over history. Check-in only: `EXPECTED_REMAINING_NEEDS` = median NEEDS spent after today's day-of-month in history months.
   - `PROTECTED_SAVINGS_HEADROOM` = max0(INCOME − CONSUMPTION − SAVINGS_ALLOCATED − EXPECTED_REMAINING_NEEDS) (monthly: remaining needs = 0). Replaces `AFFORDABLE_SAVINGS` in saving suggestions. `SAVINGS_TARGET` = min(5% of income, headroom); no savings ask when headroom < LKR 500.
   - `EMERGENCY_STEP_AMOUNT` = max0(`EMERGENCY_NEXT_TARGET` − `EMERGENCY_RESERVE`); text uses the step, not the target.
-- [ ] **T80.4 [API] Verified wins** (new section `WIN`, eligible only when at least one win fact exists; never invented)
+- [x] **T80.4 [API] Verified wins** (new section `WIN`, eligible only when at least one win fact exists; never invented)
   - `WANTS_BELOW_USUAL` (LKR) = max0(median wants for the same part of the month in history − WANTS); `WANTS_BELOW_USUAL_PCT`; win only when ≥ 5% and `HISTORY_MONTHS` ≥ 2.
   - `FOCUS_GOAL_PROGRESS_PCT` = 100 × min(saved, target) ÷ target; `FOCUS_GOAL_NEXT_MILESTONE_PCT` (next of 25/50/75/100); `FOCUS_GOAL_MILESTONE_GAP` (LKR).
   - `SAVINGS_STREAK_MONTHS` (COUNT) = consecutive completed months with savings allocated > 0; win only when ≥ 2.
   - Budgets kept and other win types are phase 2.
-- [ ] **T80.5 [API] One focus, chosen by the server** (first match wins; flags stay on the server)
+- [x] **T80.5 [API] One focus, chosen by the server** (first match wins; flags stay on the server)
   1. `LOW_DATA` → `BUILD_RECORDING_HABIT`
   2. Focus goal reached → `GOAL_PLAN` (celebrate, next goal)
   3. No recorded income → `NEEDS_BEHAVIOUR` (protect needs, no savings ask)
@@ -115,12 +115,12 @@ Why: users find the advice critical, unrealistic and hard to act on. Causes foun
   10. Unmarked loan bills → `REVIEW_UNMARKED_LOAN_BILLS`
   11. Otherwise → `WIN` only ("keep going")
   - The LLM gets the focus, `WIN` when eligible, and at most 3 other eligible sections (by the order above). The response adds `focus: {actionId, button}` where `button` is `SET_BUDGET {categoryId, amount}` (from the CUT_WANTS top slot: this month's spend − cut, as a fact) or `GOAL_TRANSFER {goalId, amount}` (from `PLAN_GOAL_TRANSFER` or the milestone gap), or null. IDs stay on the server side of the LLM call.
-- [ ] **T80.6 [API] Prompt, per-section fallback, templates**
+- [x] **T80.6 [API] Prompt, per-section fallback, templates**
   - `AiPrompt.SYSTEM`: supportive and specific coach (name the category, the amount and the time frame); focus = win (if eligible) → one step → why, 2–4 sentences; tips 2–3 sentences; "you could/try" wording; banned: overspending, failure, waste, bad, must, should have; no invented equivalents ("one meal a week"); no repeated disclaimers (the app shows one footer). Number rules unchanged.
   - Per-section fallback: verify each item; a failed section is replaced by its rule template; if the focus fails, the whole reply falls back (current behaviour). Verification events record each failed section's reason.
   - Rewrite `RuleAdviceEngine` templates in the same voice (EN); Android `AdviceRules` SI wording to match.
   - Soft tone check (log only, no fallback): banned words, > 5 sentences, missing win when eligible.
-- [ ] **T80.7 [AND] Advice screen**
+- [x] **T80.7 [AND] Advice screen**
   - Opens on the last completed month; current month shows the check-in, or "Your check-in arrives on the 15th" for `kind:"NONE"`.
   - Focus card at the top with its button: "Set this budget" opens the budget form pre-filled; "Move LKR X to my goal" opens the goal contribution pre-filled. Nothing is saved without the user confirming.
   - "More tips" collapsed below; footer "Based on your records up to {dataThrough}". COUNT/DAYS units rendered. EN + SI strings.
@@ -141,4 +141,8 @@ Why: users find the advice critical, unrealistic and hard to act on. Causes foun
 
 **Handoff notes:**
 - 2026-12-03: outline written from D85 and approved by Sevindu; implementation deferred, no code yet.
+- 2026-12-04 (D86 early start): V29 + `CoachPlanner`, V2 facts in `FactSheetFactory.coach`/`CoachingQueries.loadV2`, V2 templates `RuleAdviceEngine.v2`, `AdviceVerifier.verifyPlan`, `AiPrompt.SYSTEM` (D58 prompt kept as `SYSTEM_D58` for evaluation), delivery MONTHLY/CHECKIN/NONE with a Colombo clock; Android focus card, button pre-fill, "More tips", footer, EN/SI strings.
+- Tests: API 26 new (`CoachV2Test`, `CoachDeliveryTest`) + updated delivery/coaching tests; Android `AdviceFocusRulesTest` + preset tests. Lint needs JDK 21+: run Gradle with `JAVA_HOME` = Android Studio `jbr` (JDK 17 crashes lint on `List.removeLast`).
+- T80.8 open: dry old-vs-new evaluation done (`docs/t80-evaluation.md`); live run waits for a provider key (`FINORA_T80_APPROVED=true`). D86 lists Claude's implementation choices for Sevindu's review; SI strings need language review.
+- `D58GoalPickerTest` still asserts D58 wording against the live server; re-baseline it in the emulator session. T66/T73 instrumentation tests updated for the focus card and the last-completed-month default.
 

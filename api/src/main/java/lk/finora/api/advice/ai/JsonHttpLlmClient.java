@@ -26,12 +26,18 @@ import tools.jackson.databind.json.JsonMapper;
 abstract class JsonHttpLlmClient implements LlmClient {
     static final int MAX_RESPONSE_BYTES = 64000;
     private static final Logger LOG = LoggerFactory.getLogger(JsonHttpLlmClient.class);
-    protected static final String TRANSPORT_SYSTEM = AiPrompt.SYSTEM.replace(
+    protected static final String TRANSPORT_SYSTEM = AiPrompt.SYSTEM_D58.replace(
             "Return only a JSON array matching the supplied response schema.",
             "Return only a JSON object with an advice array matching the supplied item schema.") + """
             Transport contract: return a JSON object with only an advice property containing the advice array.
             Copy eligible text and numeric provenance exactly for catalogue actions; write coaching sections in
             your own words under the number rules.
+            """;
+    /** T80 coach V2 system prompt with the same transport contract. */
+    protected static final String TRANSPORT_COACH = AiPrompt.SYSTEM.replace(
+            "Return only a JSON array matching the supplied response schema.",
+            "Return only a JSON object with an advice array matching the supplied item schema.") + """
+            Transport contract: return a JSON object with only an advice property containing the advice array.
             """;
     protected final JsonMapper mapper;
     protected final String model;
@@ -60,6 +66,19 @@ abstract class JsonHttpLlmClient implements LlmClient {
     @Override
     public Result generate(FactSheet facts, List<AdviceItem> eligibleActions) {
         return generate(facts, eligibleActions, 2, timeout);
+    }
+
+    @Override
+    public Result coach(FactSheet facts, String focus, List<AdviceItem> eligibleActions) {
+        if (!configured()) return Result.failed(Failure.UNCONFIGURED);
+        return send(payload(AiPrompt.coachUser(facts, focus, eligibleActions, mapper), TRANSPORT_COACH), 2, timeout);
+    }
+
+    /** Evaluation only: one send, long timeout. */
+    final Result coachOnce(FactSheet facts, String focus, List<AdviceItem> eligibleActions) {
+        if (!configured()) return Result.failed(Failure.UNCONFIGURED);
+        return send(payload(AiPrompt.coachUser(facts, focus, eligibleActions, mapper), TRANSPORT_COACH), 1,
+                Duration.ofSeconds(60));
     }
 
     final Result generateOnce(FactSheet facts, List<AdviceItem> eligibleActions) {

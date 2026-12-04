@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- T66.2/D65/D70 Advice: month switcher, Verified/Rule-based banner, goal chips, one card per advice item with its
-     checked figures, the 1–5 rating row and the disclaimer. -->
+     checked figures, the 1–5 rating row and the disclaimer. T80.7: the focus card with its pre-fill button comes
+     first, the other items sit under a collapsed "More tips", and a footer names the last date read. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/advice_scroll"
@@ -122,12 +123,59 @@
             android:text="@string/advice_empty"
             android:visibility="gone" />
 
+        <TextView
+            android:id="@+id/advice_focus_heading"
+            style="@style/FinoraText.RowTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:tag="@string/finora_heading_tag"
+            android:text="@string/advice_focus_title"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/advice_focus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/advice_focus_action"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:textSize="16sp"
+            android:visibility="gone"
+            app:cornerRadius="28dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/advice_more"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:text="@string/advice_more_tips"
+            android:visibility="gone" />
+
         <LinearLayout
             android:id="@+id/advice_items"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="vertical" />
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/advice_data_through"
+            style="@style/FinoraText.Caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp"
+            android:textColor="@color/finora_muted"
+            android:visibility="gone" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/advice_rating_card"

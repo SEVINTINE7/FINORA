@@ -28,6 +28,14 @@ public final class BudgetFormViewModel extends ViewModel {
     List<CategoryDto> options = Collections.emptyList();
     private List<Long> taken = Collections.emptyList();
     private long categoryId;
+    private long presetCategory;
+    private String presetLimit;
+
+    /** T80.7: category and limit suggested by the advice focus card for a new budget (not saved until Save). */
+    void preset(long category, String limit) {
+        presetCategory = category;
+        presetLimit = limit;
+    }
 
     void load(long recordId, String recordMonth, List<Long> takenIds) {
         id = recordId;
@@ -37,6 +45,11 @@ public final class BudgetFormViewModel extends ViewModel {
         work.run(categories::list, CategoryRepository::rows, all -> {
             if (id == 0) {
                 options = choices(all, taken, 0);
+                int preset = presetIndex(options, presetCategory, presetLimit);
+                if (preset >= 0) {
+                    category = preset;
+                    limit = presetLimit;
+                }
                 ready = true;
             } else {
                 work.run(() -> budgets.get(id), BudgetRepository::readRow, item -> {
@@ -67,6 +80,17 @@ public final class BudgetFormViewModel extends ViewModel {
             }
         }
         return result;
+    }
+
+    /** The preset category's position when it is offered and the limit is valid, otherwise -1. */
+    static int presetIndex(List<CategoryDto> options, long categoryId, String limit) {
+        if (categoryId <= 0 || limit == null) return -1;
+        try {
+            parseLimit(limit);
+        } catch (IllegalArgumentException invalid) {
+            return -1;
+        }
+        return indexOf(options, categoryId);
     }
 
     static int indexOf(List<CategoryDto> items, long categoryId) {

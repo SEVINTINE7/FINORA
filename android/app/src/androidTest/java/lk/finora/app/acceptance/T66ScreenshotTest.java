@@ -182,7 +182,8 @@ public final class T66ScreenshotTest {
         var app = InstrumentationRegistry.getInstrumentation().getTargetContext();
         var intent = new Intent(app, AdviceActivity.class).putExtra(AdviceActivity.MONTH, "2026-10");
         try (ActivityScenario<AdviceActivity> screen = ActivityScenario.launch(intent)) {
-            await(screen, a -> ((ViewGroup) a.findViewById(R.id.advice_items)).getChildCount() > 0, "advice loaded");
+            // T80.7: the focus card holds the first item; the others wait under "More tips".
+            await(screen, a -> ((ViewGroup) a.findViewById(R.id.advice_focus)).getChildCount() > 0, "advice loaded");
             screen.onActivity(a -> {
                 if (checks) {
                     assertEquals(a.getString(R.string.advice_rules),
@@ -193,17 +194,23 @@ public final class T66ScreenshotTest {
                     assertTrue("Nearest goal chosen", near.isChecked());
                     assertEquals(a.getString(R.string.advice_goal_none),
                             ((Chip) goals.getChildAt(goals.getChildCount() - 1)).getText().toString());
-                    View first = ((ViewGroup) a.findViewById(R.id.advice_items)).getChildAt(0);
-                    assertEquals(a.getString(R.string.advice_section_goal),
-                            ((TextView) first.findViewById(R.id.advice_item_title)).getText().toString());
-                    assertTrue(((ViewGroup) first.findViewById(R.id.advice_figures)).getChildCount() > 0);
+                    View first = ((ViewGroup) a.findViewById(R.id.advice_focus)).getChildAt(0);
+                    assertEquals(View.VISIBLE, a.findViewById(R.id.advice_focus_heading).getVisibility());
+                    assertTrue(((TextView) first.findViewById(R.id.advice_item_title)).getText().length() > 0);
+                    assertEquals(View.GONE, a.findViewById(R.id.advice_items).getVisibility());
+                    assertEquals(View.VISIBLE, a.findViewById(R.id.advice_data_through).getVisibility());
                     assertEquals(View.VISIBLE, a.findViewById(R.id.advice_rating_card).getVisibility());
                     assertTrue(!a.findViewById(R.id.advice_submit).isEnabled());
                 }
                 T62ScreenshotTest.capture(a, new File(out, tag + "-advice.png"));
-                ((ScrollView) a.findViewById(R.id.advice_scroll)).scrollTo(0,
-                        ((ViewGroup) a.findViewById(R.id.advice_items)).getChildAt(1).getTop()
-                                + a.findViewById(R.id.advice_items).getTop());
+                View more = a.findViewById(R.id.advice_more);
+                if (more.getVisibility() == View.VISIBLE) more.performClick();
+            });
+            T62ScreenshotTest.settle();
+            screen.onActivity(a -> {
+                ViewGroup tips = a.findViewById(R.id.advice_items);
+                if (checks && tips.getChildCount() > 0) assertEquals(View.VISIBLE, tips.getVisibility());
+                ((ScrollView) a.findViewById(R.id.advice_scroll)).scrollTo(0, tips.getTop());
             });
             T62ScreenshotTest.settle();
             screen.onActivity(a -> {

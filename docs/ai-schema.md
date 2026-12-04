@@ -55,6 +55,40 @@ investments, borrowing, guarantees, links and cuts to need categories, and requi
 sections keep the provider wording with server-built number objects. Catalogue actions keep the exact-text policy below.
 Delivery is frozen per user, month and focus goal (V24). Coaching wording is English; app headings are EN/SI.
 
+## T80 coach V2 (2026-12-04, D85/D86, pending Thilina review)
+
+The production pipeline now uses coach V2 (`RuleAdviceService.plan` → `CoachPlanner` → `AiPrompt.SYSTEM`); the
+D58 facts, templates and prompt (`AiPrompt.SYSTEM_D58`) stay only for the old-versus-new evaluation.
+
+- **Period.** A completed month uses the whole month (MONTHLY); the current month's check-in (CHECKIN, from the
+  15th) uses the 1st to today. History = the three months before with ≥ 10 transactions; history amounts cover the
+  same days of the month.
+- **Data sufficiency.** `RECORDED_TRANSACTIONS` (COUNT), `RECORDED_DAYS` (DAYS), `HISTORY_MONTHS` (COUNT). Fewer than
+  10 transactions or 5 recorded days = low data: only the fixed `BUILD_RECORDING_HABIT` item, no provider call.
+  Averages ("usual") and medians need two history months.
+- **Amounts.** `TOP_WANT_n_CUT` = round down to LKR 100 of min(15% of spend, spend − lowest history month), 10%
+  without history; slots under LKR 500 are dropped. `TOP_WANT_n_CUT_WEEKLY` (check-in) = cut ÷ weeks left, down to
+  LKR 50. `TOP_WANT_1_BUDGET` = spend − cut (completed month) or usual full month − cut (check-in, only above the
+  spend so far). `TYPICAL_MONTHLY_NEEDS`, `EXPECTED_REMAINING_NEEDS` = medians. `PROTECTED_SAVINGS_HEADROOM` =
+  max0(income − consumption − savings − remaining needs); a check-in without history has none. `SAVINGS_TARGET` =
+  min(5% of income, headroom), only when headroom ≥ LKR 500 and no loan bill is unmarked. `EMERGENCY_STEP_AMOUNT` =
+  next milestone − reserve, against the larger of this period's and a typical month's needs.
+- **Wins** (only facts): `WANTS_BELOW_USUAL` / `_PCT` (≥ 5%, two history months), `FOCUS_GOAL_PROGRESS_PCT` (a win
+  from 25%), `FOCUS_GOAL_NEXT_MILESTONE_PCT`, `FOCUS_GOAL_MILESTONE_GAP`, `SAVINGS_STREAK_MONTHS` (≥ 2).
+- **Focus.** First match of: low data → `BUILD_RECORDING_HABIT`; goal reached → `GOAL_PLAN`; no income or needs >
+  income → `NEEDS_BEHAVIOUR`; consumption > income with cuts ≥ 500 → `CUT_WANTS`; emergency below its first step
+  with headroom ≥ 500 → `BUILD_EMERGENCY_BUFFER`; goal behind → `GOAL_PLAN`; cuts ≥ 500 → `CUT_WANTS`; headroom ≥ 500
+  and goal open → `SALARY_PLAN`; unmarked loan bills → `REVIEW_UNMARKED_LOAN_BILLS`; else `WIN`, or the fixed
+  `KEEP_GOING`. Items = focus, `WIN` (when a win exists), then at most three more matches (plus `SPENDING_PATTERN`
+  when ≥ 50% was spent in the first ten days). Flags, category ids and goal ids never reach the LLM; the payload adds
+  only `focus` (an action id).
+- **Verification.** `verifyPlan` checks each item: coaching sections (`GOAL_PLAN`, `CUT_WANTS`, `NEEDS_BEHAVIOUR`,
+  `SPENDING_PATTERN`, `SALARY_PLAN`, `WIN`) under the D58 number rules (COUNT and DAYS as whole numbers); fixed items
+  (`BUILD_*`, `REVIEW_*`, `KEEP_GOING`) as exact copies. A failed or missing section is replaced by its rule
+  template and recorded in `advice_verification_events.section`; a failed focus or a structural error sends the
+  whole reply to the rule templates. A soft tone check (blame words, more than five sentences, missing win) only
+  logs the action id.
+
 ## Preparatory T27–T29 integration (pending team acceptance)
 
 HTTP transports request an object containing only `advice`, whose array uses the item schema above.

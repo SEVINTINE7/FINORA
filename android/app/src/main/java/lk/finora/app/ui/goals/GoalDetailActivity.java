@@ -28,6 +28,15 @@ import lk.finora.app.ui.transactions.TransactionRows;
  * remove, edit/cancel/resume/delete (T19.3).
  */
 public final class GoalDetailActivity extends SecureActivity {
+    /** T80.7: the advice focus card opens the goal with this contribution amount typed in; Add still saves it. */
+    static final String PRESET_AMOUNT = "goal_preset_amount";
+
+    public static Intent contribute(android.content.Context context, long goalId, String amount) {
+        return new Intent(context, GoalDetailActivity.class)
+                .putExtra(AccountListActivity.ITEM_ID, goalId)
+                .putExtra(PRESET_AMOUNT, amount);
+    }
+
     private GoalDetailViewModel model;
     private ActivityGoalDetailBinding view;
 
@@ -51,6 +60,8 @@ public final class GoalDetailActivity extends SecureActivity {
         });
         FinancialDatePicker.restore(this, this::selectDate);
         model.id = getIntent().getLongExtra(AccountListActivity.ITEM_ID, 0);
+        String preset = getIntent().getStringExtra(PRESET_AMOUNT);
+        if (state == null && GoalRules.validPreset(preset)) view.contributionAmount.setText(preset);
         showDate();
 
         view.contributionAdd.setOnClickListener(ignored -> addContribution());

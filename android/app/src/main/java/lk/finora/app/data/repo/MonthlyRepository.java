@@ -48,7 +48,24 @@ public final class MonthlyRepository {
     public record Month(String month, BigDecimal income, BigDecimal expense, BigDecimal net, Integer score,
                         List<Pattern> insights, boolean refreshPending, String reconstructedAt) {}
     public record Pattern(String type, Map<String, BigDecimal> facts) {}
-    public record Advice(String month, Long id, String source, boolean verified, List<Item> items, Integer rating) {}
+    /**
+     * T80.1: kind is MONTHLY (completed month), CHECKIN (current month from the 15th) or NONE (checkInFrom says
+     * when it arrives); dataThrough is the last date the advice read; focus is the server-chosen first item.
+     * Older servers send none of these, so they may be null.
+     */
+    public record Advice(String month, Long id, String source, boolean verified, List<Item> items, Integer rating,
+                         String kind, String dataThrough, String checkInFrom, Focus focus) {
+        public Advice(String month, Long id, String source, boolean verified, List<Item> items, Integer rating) {
+            this(month, id, source, verified, items, rating, null, null, null, null);
+        }
+
+        public Advice withRating(Integer value) {
+            return new Advice(month, id, source, verified, items, value, kind, dataThrough, checkInFrom, focus);
+        }
+    }
+    /** T80.5 focus card action: SET_BUDGET (categoryId) or GOAL_TRANSFER (goalId); amount is a checked fact. */
+    public record Focus(String actionId, Button button) {}
+    public record Button(String type, Long categoryId, Long goalId, BigDecimal amount) {}
     public record Item(String actionId, String text, List<Fact> numbers) {}
     public record Fact(String factKey, BigDecimal value, String unit, String period) {}
     public record Rating(Integer rating) {}

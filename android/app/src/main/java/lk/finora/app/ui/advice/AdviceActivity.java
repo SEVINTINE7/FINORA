@@ -41,9 +41,12 @@ import lk.finora.app.ui.accounts.AccountListActivity;
 import lk.finora.app.ui.accounts.AccountListViewModel.Work;
 import lk.finora.app.ui.common.LoadingView;
 
-/** T66.2/D65/D70 Advice: banner, goal chips, one card per item with its checked figures, 1–5 rating. */
+/**
+ * T66.2/D65/D70 Advice: banner, goal chips, one card per item with its checked figures, 1–5 rating. T80.7: opens
+ * on the last completed month; the focus card and its pre-fill button come first, other items under "More tips".
+ */
 public final class AdviceActivity extends SecureActivity {
-    /** T66.2: the month to open (yyyy-MM), e.g. from Insights; defaults to the current month. */
+    /** T66.2: the month to open (yyyy-MM), e.g. from Insights; T80.7 defaults to the last completed month. */
     public static final String MONTH = "lk.finora.app.ADVICE_MONTH";
     private Model model;
     private ActivityAdviceBinding view;
@@ -70,6 +73,8 @@ public final class AdviceActivity extends SecureActivity {
         view.adviceSwitch.switchNext.setOnClickListener(ignored -> model.shift(1));
         view.adviceRetry.setOnClickListener(ignored -> model.load());
         view.adviceSubmit.setOnClickListener(ignored -> model.rate());
+        view.adviceMore.setOnClickListener(ignored -> { model.tipsOpen = !model.tipsOpen; render(); });
+        view.adviceFocusAction.setOnClickListener(ignored -> openFocusAction());
         for (int value = 1; value <= 5; value++) {
             var button = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
             button.setId(View.generateViewId());
@@ -120,11 +125,22 @@ public final class AdviceActivity extends SecureActivity {
         renderGoalPicker();
 
         view.adviceItems.removeAllViews();
+        view.adviceFocus.removeAllViews();
         boolean ready = !model.reconcile && !busy && model.result != null;
         boolean any = ready && !model.result.items().isEmpty();
         view.adviceEmpty.setVisibility(ready && !any ? View.VISIBLE : View.GONE);
+        if (ready && AdviceRules.none(model.result) && model.result.checkInFrom() != null) {
+            view.adviceEmpty.setText(getString(R.string.advice_checkin_soon, dayLabel(model.result.checkInFrom())));
+        } else {
+            view.adviceEmpty.setText(R.string.advice_empty);
+        }
         view.adviceBanner.setVisibility(any ? View.VISIBLE : View.GONE);
         view.adviceRatingCard.setVisibility(any ? View.VISIBLE : View.GONE);
+        view.adviceFocusHeading.setVisibility(any ? View.VISIBLE : View.GONE);
+        view.adviceFocusAction.setVisibility(View.GONE);
+        view.adviceMore.setVisibility(View.GONE);
+        view.adviceItems.setVisibility(View.GONE);
+        view.adviceDataThrough.setVisibility(any && model.result.dataThrough() != null ? View.VISIBLE : View.GONE);
         if (!any) return;
         boolean verified = model.result.verified();
         view.adviceBannerTitle.setText(verified ? R.string.advice_verified : R.string.advice_rules);
@@ -137,12 +153,51 @@ public final class AdviceActivity extends SecureActivity {
         view.adviceBanner.setCardBackgroundColor(getColor(verified ? R.color.finora_success_surface : R.color.finora_neutral_surface));
         view.adviceBannerTitle.setTextColor(getColor(verified ? R.color.finora_green : R.color.finora_ink));
         view.adviceBannerIcon.setImageTintList(ColorStateList.valueOf(getColor(verified ? R.color.finora_green : R.color.finora_muted)));
-        for (var item : model.result.items()) showItem(item);
+        showItem(AdviceRules.focusItem(model.result), view.adviceFocus);
+        var button = AdviceRules.button(model.result);
+        if (button != null) {
+            view.adviceFocusAction.setText("SET_BUDGET".equals(button.type()) ? getString(R.string.advice_button_budget)
+                    : getString(R.string.advice_button_goal, Money.rupees(this, button.amount())));
+            view.adviceFocusAction.setEnabled(!busy);
+            view.adviceFocusAction.setVisibility(View.VISIBLE);
+        }
+        var tips = AdviceRules.tips(model.result);
+        if (!tips.isEmpty()) {
+            view.adviceMore.setVisibility(View.VISIBLE);
+            view.adviceMore.setText(model.tipsOpen ? R.string.advice_fewer_tips : R.string.advice_more_tips);
+            view.adviceItems.setVisibility(model.tipsOpen ? View.VISIBLE : View.GONE);
+            for (var item : tips) showItem(item, view.adviceItems);
+        }
+        if (model.result.dataThrough() != null) {
+            view.adviceDataThrough.setText(getString(R.string.advice_based_on, dayLabel(model.result.dataThrough())));
+        }
         renderRating();
     }
 
-    private void showItem(MonthlyRepository.Item item) {
-        var card = ItemAdviceBinding.inflate(getLayoutInflater(), view.adviceItems, false);
+    /** "15 December 2026" in the app language. */
+    private String dayLabel(String isoDate) {
+        try {
+            return java.time.LocalDate.parse(isoDate).format(DateTimeFormatter.ofPattern("d MMMM yyyy", locale()));
+        } catch (java.time.format.DateTimeParseException invalid) {
+            return isoDate;
+        }
+    }
+
+    /** T80.7: open the budget or goal form pre-filled. Nothing is saved until the user confirms there. */
+    private void openFocusAction() {
+        var button = AdviceRules.button(model.result);
+        if (button == null || model.work.busy()) return;
+        String amount = AdviceRules.formAmount(button.amount());
+        if ("SET_BUDGET".equals(button.type())) {
+            startActivity(lk.finora.app.ui.budgets.BudgetFormActivity.prefilled(this,
+                    YearMonth.now(ZoneId.of("Asia/Colombo")), button.categoryId(), amount));
+        } else {
+            startActivity(lk.finora.app.ui.goals.GoalDetailActivity.contribute(this, button.goalId(), amount));
+        }
+    }
+
+    private void showItem(MonthlyRepository.Item item, ViewGroup parent) {
+        var card = ItemAdviceBinding.inflate(getLayoutInflater(), parent, false);
         int section = AdviceRules.section(item.actionId());
         card.adviceItemTitle.setText(section != 0 ? section : R.string.advice_next_step);
         ViewCompat.setAccessibilityHeading(card.adviceItemTitle, true);
@@ -166,17 +221,14 @@ public final class AdviceActivity extends SecureActivity {
         var figures = AdviceRules.distinct(item.numbers());
         card.adviceFigures.setVisibility(figures.isEmpty() ? View.GONE : View.VISIBLE);
         for (var fact : figures) card.adviceFigures.addView(figure(fact));
-        view.adviceItems.addView(card.getRoot());
+        parent.addView(card.getRoot());
     }
 
     private TextView figure(MonthlyRepository.Fact fact) {
         var label = new TextView(this);
         String value = AdviceRules.plain(fact.value());
-        label.setText(switch (fact.unit()) {
-            case "PERCENT" -> getString(R.string.advice_unit_percent, value);
-            case "MONTHS" -> getString(R.string.advice_unit_months, value);
-            default -> Money.rupees(this, fact.value());
-        });
+        int unit = AdviceRules.unitLabel(fact.unit());
+        label.setText(unit == 0 ? Money.rupees(this, fact.value()) : getString(unit, value));
         label.setTextSize(13);
         label.setTypeface(null, android.graphics.Typeface.BOLD);
         label.setTextColor(getColor(R.color.finora_ink));
@@ -222,11 +274,11 @@ public final class AdviceActivity extends SecureActivity {
         }
     }
 
-    /** D58 coaching sections and their headings; other action ids are the T25 catalogue. */
+    /** D58/T80 coaching sections and their headings; other action ids are fixed catalogue items. */
     static final Map<String, Integer> SECTIONS = Map.of(
             "GOAL_PLAN", R.string.advice_section_goal, "CUT_WANTS", R.string.advice_section_wants,
             "NEEDS_BEHAVIOUR", R.string.advice_section_needs, "SPENDING_PATTERN", R.string.advice_section_pattern,
-            "SALARY_PLAN", R.string.advice_section_salary);
+            "SALARY_PLAN", R.string.advice_section_salary, "WIN", R.string.advice_section_win);
 
     private void renderGoalPicker() {
         boolean show = model.goals != null && !model.goals.isEmpty();
@@ -250,6 +302,16 @@ public final class AdviceActivity extends SecureActivity {
 
     private String adviceText(MonthlyRepository.Item item) {
         if (!"si".equals(locale().getLanguage())) return item.text();
+        int v2 = AdviceRules.localCatalogue(item);
+        if (v2 != 0) {
+            Object[] values = new Object[item.numbers().size()];
+            for (int i = 0; i < values.length; i++) {
+                var fact = item.numbers().get(i);
+                if (!model.month.toString().equals(fact.period())) return item.text();
+                values[i] = "LKR".equals(fact.unit()) ? fact.value().toPlainString() : AdviceRules.plain(fact.value());
+            }
+            return getString(v2, values);
+        }
         return switch (item.actionId()) {
             case "REVIEW_SPENDING_DEFICIT" -> localText(item, R.string.advice_action_deficit, "SPENDING_DEFICIT");
             case "REVIEW_HIGH_WANTS" -> localText(item, R.string.advice_action_wants, "WANTS", "WANTS_REFERENCE");
@@ -279,7 +341,9 @@ public final class AdviceActivity extends SecureActivity {
     public static final class Model extends ViewModel {
         final Work work = new Work(() -> { result = null; selected = 0; reconcile = false; goals = null; goalId = null; });
         private final MonthlyRepository repository = work.requests == null ? null : new MonthlyRepository(work.requests);
-        YearMonth month = YearMonth.now(ZoneId.of("Asia/Colombo"));
+        YearMonth month = AdviceRules.defaultMonth(java.time.LocalDate.now(ZoneId.of("Asia/Colombo")));
+        /** T80.7: "More tips" starts collapsed for each delivery. */
+        boolean tipsOpen;
         private final GoalRepository goalRepository = work.requests == null ? null : new GoalRepository(work.requests);
         Advice result;
         int selected;
@@ -318,6 +382,7 @@ public final class AdviceActivity extends SecureActivity {
         private void loadAdvice() {
             if (!work.isCurrent() || work.busy()) return;
             result = null;
+            tipsOpen = false;
             YearMonth forMonth = month;
             Long forGoal = goalId;
             work.run(() -> repository.advice(forMonth, forGoal), response -> {
@@ -325,6 +390,8 @@ public final class AdviceActivity extends SecureActivity {
                 if (!forMonth.toString().equals(data.month()) || data.items() == null
                         || data.items().size() > 12 || data.rating() != null && !validRating(data.rating())
                         || data.items().isEmpty() && (data.id() != null || data.rating() != null)
+                        || "NONE".equals(data.kind()) && !data.items().isEmpty()
+                        || data.focus() != null && data.focus().actionId() == null
                         || !data.items().isEmpty() && (data.id() == null || data.id() <= 0)
                         || !(data.verified() && "AI".equals(data.source())
                              || !data.verified() && "RULE".equals(data.source()))) {
@@ -359,8 +426,7 @@ public final class AdviceActivity extends SecureActivity {
                 Rating rating = AccountRepository.read(response, Rating.class);
                 if (!Integer.valueOf(expected).equals(rating.rating())) throw new IOException("Invalid rating confirmation");
                 return rating;
-            }, value -> result = new Advice(previous.month(), previous.id(), previous.source(), previous.verified(),
-                    previous.items(), value.rating()), false, failure -> {
+            }, value -> result = previous.withRating(value.rating()), false, failure -> {
                 if (!(failure instanceof AccountRepository.HttpFailure http) || http.status >= 500 || http.status == 409) {
                     reconcile = true;
                     work.error = R.string.advice_rating_uncertain;

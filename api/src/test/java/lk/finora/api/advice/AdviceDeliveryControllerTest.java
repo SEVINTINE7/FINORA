@@ -25,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 class AdviceDeliveryControllerTest extends IntegrationTest {
+    private static final java.time.LocalDate NOV_END = java.time.LocalDate.of(2026, 11, 30);
     @Autowired private JdbcTemplate jdbc;
     @Autowired private AdviceDeliveryRepository repository;
 
@@ -35,7 +36,7 @@ class AdviceDeliveryControllerTest extends IntegrationTest {
         var pipeline = mock(AdvicePipelineService.class);
         var entered = new CountDownLatch(1);
         var finish = new CountDownLatch(1);
-        when(pipeline.forCurrentUser("2026-11")).thenAnswer(call -> {
+        when(pipeline.coach("2026-11", null, NOV_END, false)).thenAnswer(call -> {
             entered.countDown();
             assertTrue(finish.await(10, TimeUnit.SECONDS));
             return fallback();
@@ -61,7 +62,7 @@ class AdviceDeliveryControllerTest extends IntegrationTest {
             var delivered = secondInstance.get("2026-11", "V1");
             assertEquals(id, delivered.id());
             assertEquals(5, delivered.rating());
-            verify(pipeline, times(1)).forCurrentUser("2026-11");
+            verify(pipeline, times(1)).coach("2026-11", null, NOV_END, false);
         } finally {
             finish.countDown();
             SecurityContextHolder.clearContext();
@@ -88,7 +89,7 @@ class AdviceDeliveryControllerTest extends IntegrationTest {
     void processingFailureReleasesClaimForImmediateRetry() {
         long owner = createUser(Role.USER).getId();
         var pipeline = mock(AdvicePipelineService.class);
-        when(pipeline.forCurrentUser("2026-11"))
+        when(pipeline.coach("2026-11", null, NOV_END, false))
                 .thenThrow(new IllegalStateException("Synthetic processing failure"))
                 .thenReturn(fallback());
         var service = new AdviceDeliveryService(repository, pipeline);
@@ -192,27 +193,30 @@ class AdviceDeliveryControllerTest extends IntegrationTest {
                 .andReturn();
         String deliveredJson = first.getResponse().getContentAsString();
         var delivered = jsonMapper.readTree(deliveredJson);
-        assertThat(delivered.propertyNames()).containsExactlyInAnyOrder("month", "id", "source", "verified", "items", "rating");
+        assertThat(delivered.propertyNames()).containsExactlyInAnyOrder("month", "id", "source", "verified", "items",
+                "rating", "kind", "dataThrough", "checkInFrom", "focus");
         assertThat(delivered.path("month").asString()).isEqualTo("2026-11");
+        assertThat(delivered.path("kind").asString()).isEqualTo("MONTHLY");
+        assertThat(delivered.path("dataThrough").asString()).isEqualTo("2026-11-30");
+        assertThat(delivered.path("checkInFrom").isNull()).isTrue();
         assertThat(delivered.path("rating").isNull()).isTrue();
         assertThat(delivered.path("verified").asBoolean()).isFalse();
+        // T80.2: two records is low data, so the only item is the fixed recording-habit focus.
+        assertThat(delivered.path("focus").path("actionId").asString()).isEqualTo("BUILD_RECORDING_HABIT");
+        assertThat(delivered.path("focus").path("button").isNull()).isTrue();
         var items = delivered.path("items");
-        // D58: uncategorised spending gives the pattern and salary-plan sections plus the T25 deficit action.
-        assertThat(items.size()).isEqualTo(3);
-        assertThat(items.get(0).path("actionId").asString()).isEqualTo("SPENDING_PATTERN");
-        assertThat(items.get(1).path("actionId").asString()).isEqualTo("SALARY_PLAN");
-        var item = items.get(2);
+        assertThat(items.size()).isEqualTo(1);
+        var item = items.get(0);
         assertThat(item.propertyNames()).containsExactlyInAnyOrder("actionId", "text", "numbers");
-        assertThat(item.path("actionId").asString()).isEqualTo("REVIEW_SPENDING_DEFICIT");
-        assertThat(item.path("text").asString()).isEqualTo(
-                "Recorded spending exceeds recorded income by LKR 50.23. Review the shortfall while protecting essential costs.");
+        assertThat(item.path("actionId").asString()).isEqualTo("BUILD_RECORDING_HABIT");
+        assertThat(item.path("text").asString()).startsWith("You have recorded 2 transactions in November.");
         assertThat(item.path("numbers").size()).isEqualTo(1);
         var number = item.path("numbers").get(0);
         assertThat(number.propertyNames()).containsExactlyInAnyOrder("factKey", "value", "unit", "period");
-        assertThat(number.path("factKey").asString()).isEqualTo("SPENDING_DEFICIT");
+        assertThat(number.path("factKey").asString()).isEqualTo("RECORDED_TRANSACTIONS");
         assertThat(number.path("value").isNumber()).isTrue();
-        assertThat(number.path("value").decimalValue()).isEqualByComparingTo("50.23");
-        assertThat(number.path("unit").asString()).isEqualTo("LKR");
+        assertThat(number.path("value").decimalValue()).isEqualByComparingTo("2");
+        assertThat(number.path("unit").asString()).isEqualTo("COUNT");
         assertThat(number.path("period").asString()).isEqualTo("2026-11");
         assertThat(deliveredJson).doesNotContain("fixture-private-merchant", "fixture-private-note", "Advice wallet",
                 owner.getEmail(), owner.getFullName(), auth);
@@ -229,12 +233,11 @@ class AdviceDeliveryControllerTest extends IntegrationTest {
                 .content("{\"rating\":1}")).andExpect(status().isConflict());
         mockMvc.perform(get(monthly).header("Authorization", auth)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id)).andExpect(jsonPath("$.rating").value(5));
-        var empty = mockMvc.perform(get(monthly).header("Authorization", foreign)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.items").isEmpty()).andReturn();
-        var emptyAdvice = jsonMapper.readTree(empty.getResponse().getContentAsString());
-        assertThat(emptyAdvice.propertyNames()).containsExactlyInAnyOrder("month", "id", "source", "verified", "items", "rating");
-        assertThat(emptyAdvice.path("source").asString()).isEqualTo("RULE");
-        assertThat(emptyAdvice.path("id").isNull()).isTrue();
-        assertThat(emptyAdvice.path("rating").isNull()).isTrue();
+        // Another user without records gets their own recording-habit advice, never this user's delivery.
+        var others = jsonMapper.readTree(mockMvc.perform(get(monthly).header("Authorization", foreign))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(others.path("id").asLong()).isNotEqualTo(id);
+        assertThat(others.path("rating").isNull()).isTrue();
+        assertThat(others.path("items").get(0).path("text").asString()).startsWith("You have recorded 0 transactions");
     }
 }
