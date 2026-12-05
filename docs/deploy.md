@@ -40,9 +40,14 @@ The script (safe to re-run):
 - installs the systemd units and enables the nightly backup timer
 - gets the Let's Encrypt certificate and enables `deploy/nginx/finora.conf` (TLS 1.2/1.3, HSTS, only `/api/**` and `/actuator/health` are proxied)
 
-For a fresh MySQL 8 account, keep the loopback JDBC URL at `sslMode=REQUIRED`.
-This uses the server's MySQL TLS support for the first `caching_sha2_password` login.
-On an existing installation, update the `sslMode` parameter in the protected operator
+**Driver (T53.3):** since 29 Nov 2026 the jar contains only the MariaDB Connector/J driver.
+Every JDBC URL in `/etc/finora/finora.env` (and any override such as `SPRING_DATASOURCE_URL`,
+`SPRING_FLYWAY_URL`, a systemd drop-in or a config file in `/opt/finora`) must start with
+`jdbc:mariadb://`; a leftover `jdbc:mysql://` makes start-up fail with
+`ClassNotFoundException: com.mysql.cj.jdbc.Driver` and `finora-release` rolls back.
+Use MariaDB `sslMode` values: `trust` (encrypted, certificate not checked, the old `REQUIRED`)
+or `verify-full` once the MySQL CA is trusted (`&serverSslCert=/etc/finora/mysql-ca.pem`).
+On an existing installation, update the URL in the protected operator
 environment file before starting a release that relies on this setting. Setup reconciles
 the V22 temporary-table grant on the migration role without rotating credentials.
 Verify external HTTPS independently using the approved hostname and trusted certificate.
