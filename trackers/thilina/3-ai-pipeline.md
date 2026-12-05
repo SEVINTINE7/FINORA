@@ -167,3 +167,21 @@ Why: users find the advice critical, unrealistic and hard to act on. Causes foun
 - Emulator check 2026-12-04 passed (Pixel_8, EN, rule text): `T80EmulatorCheckTest` phases `monthly` and `checkin` (API via `api-test:advice/T80CheckInServer`, advice clock fixed at 20 Nov), fixtures `scripts/t80_seed_advice_fixtures.py`; table in `docs/t80-evaluation.md`. SI/large text/TalkBack not checked.
 - `D58GoalPickerTest` not re-baselined: it needs the T55 benchmark fixtures and asserts the current month is Nov 2026, so it cannot run now; its D58 wording checks need replacing when T55 picks a new benchmark month. T66/T73 instrumentation tests updated for the focus card and the last-completed-month default.
 
+
+### T81 · Refreshed advice shows only "What is going well" · `FR09 / bug`
+**Lead:** Sevindu · **Depends on:** T80 (T80.9) · **Touches:** `api:advice/rules/CoachPlanner`, `api:advice/ai/FactSheetFactory`, `api:advice/rules/CoachingQueries`, `api:advice/AdviceDeliveryService`, `api-test:advice/CoachDeliveryTest`
+
+Reported 2026-12-06 by Sevindu on the live server: after adding a past goal saving dated in a completed month and tapping **Refresh advice**, the new advice showed only `WIN`; "Where to cut wants" (`CUT_WANTS`) and "Your needs spending" (`NEEDS_BEHAVIOUR`), shown before the refresh, were gone.
+
+Found so far (code reading + test): the app shows every item the server returns (focus card + "More tips"); `AdviceVerifier.verifyPlan` always returns every planned item (a failed section falls back to its rule text, it is not dropped); a goal contribution is not a transaction and does not change `INCOME`, `NEEDS` or the wants cuts. So "only WIN" means `CoachPlanner.plan` matched none of rules 2–10 for the refreshed month: some other fact changed (e.g. income or needs for that month, history months, or the focus goal sent with the refresh), or a rule depends on a fact in a way the tests do not cover. The seeded reproduction keeps every section.
+
+- [ ] T81.1 Collect from the server (read-only): both versions of that month (sections, focus, source, verified, `data_through`, created/replaced, focus goal) and the verification events after the refresh.
+- [ ] T81.2 Rebuild that month's facts locally from the account's numbers only (no names or merchants) and find which planner rules stopped matching, and why.
+- [ ] T81.3 Fix the cause. If "a win and nothing to fix" turns out to be correct for that data, decide whether a completed month should still show its needs/wants overview, and record it in `docs/decisions.md`.
+- [ ] T81.4 Regression test with the reported data shape; full `./mvnw verify`.
+- [x] T81.5 Seeded refresh after a later goal saving keeps every section: `CoachDeliveryTest.aGoalSavingAddedLaterKeepsTheOtherSectionsOnRefresh` (CoachDeliveryTest 13/13).
+
+**Done when**
+- Refreshing a completed month after adding a goal saving keeps every section that still applies to the data; full API tests pass.
+
+**Handoff notes:**

@@ -271,6 +271,23 @@ class CoachDeliveryTest extends IntegrationTest {
     }
 
     @Test
+    void aGoalSavingAddedLaterKeepsTheOtherSectionsOnRefresh() {
+        // T81: the server keeps every section when a past goal saving is added and the month is refreshed.
+        long[] s = seed();
+        var provider = new FakeProvider(); // rule templates
+        authenticate(s[0]);
+        var service = service(provider, "2026-12-02");
+        var before = service.get("2026-11", "V1", s[1]);
+        assertThat(before.items()).extracting(AdviceItem::actionId)
+                .containsExactly("GOAL_PLAN", "CUT_WANTS", "SALARY_PLAN", "SPENDING_PATTERN");
+        jdbc.update("INSERT INTO goal_contributions(goal_id,amount,contrib_date) VALUES (?,30000,'2026-11-20')", s[1]);
+        var after = service.refresh("2026-11", "V1", s[1]);
+        assertThat(after.items()).extracting(AdviceItem::actionId)
+                .containsExactly("GOAL_PLAN", "WIN", "CUT_WANTS", "SALARY_PLAN", "SPENDING_PATTERN");
+        assertThat(after.focus().actionId()).isEqualTo("GOAL_PLAN");
+    }
+
+    @Test
     void refreshSeesDataAddedAfterTheFirstAdvice() {
         long[] s = seed();
         var provider = new FakeProvider(); // rule templates
