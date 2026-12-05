@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
 import lk.finora.app.R;
 import lk.finora.app.data.repo.AccountRepository.ProtectedRequests;
+import lk.finora.app.ui.auth.SessionNavigation;
 import lk.finora.app.ui.login.LoginActivity;
 
 /**
@@ -34,6 +35,7 @@ public final class AlertNotifications {
             case "BILL_DUE": return R.string.alert_bill_due;
             case "GOAL_DATE_NEAR": return R.string.alert_goal_near;
             case "SUPPORT_REPLY": return R.string.alert_support_reply;
+            case "ADVICE_READY": return R.string.alert_advice_ready;
             default: return 0;
         }
     }
@@ -62,12 +64,20 @@ public final class AlertNotifications {
         Context localized = inAppLanguage(context);
         createChannel(localized);
         Intent open = new Intent(context, LoginActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        PendingIntent tap = PendingIntent.getActivity(context, 0, open,
+        String text = localized.getString(message);
+        if ("ADVICE_READY".equals(type)) {
+            // T80.9/D87: the push carries only its type; the month is the one that has just ended.
+            java.time.YearMonth ended = java.time.YearMonth.now(java.time.ZoneId.of("Asia/Colombo")).minusMonths(1);
+            text = localized.getString(message, ended.format(java.time.format.DateTimeFormatter.ofPattern("LLLL",
+                    localized.getResources().getConfiguration().getLocales().get(0))));
+            open.putExtra(SessionNavigation.OPEN_ADVICE, ended.toString());
+        }
+        PendingIntent tap = PendingIntent.getActivity(context, type.hashCode(), open,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification notification = new Notification.Builder(localized, CHANNEL)
                 .setSmallIcon(R.drawable.ic_alert)
                 .setContentTitle(localized.getString(R.string.app_name))
-                .setContentText(localized.getString(message))
+                .setContentText(text)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(tap)
                 .setAutoCancel(true)

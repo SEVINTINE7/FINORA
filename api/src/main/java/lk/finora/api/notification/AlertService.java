@@ -85,7 +85,8 @@ public class AlertService {
                 """ + ELIGIBLE + """
                 AND ((e.type IN ('BUDGET_NEAR', 'BUDGET_OVER') AND u.alert_budget)
                      OR (e.type = 'BILL_DUE' AND u.alert_bill)
-                     OR (e.type = 'GOAL_DATE_NEAR' AND u.alert_goal))
+                     OR (e.type = 'GOAL_DATE_NEAR' AND u.alert_goal)
+                     OR e.type = 'ADVICE_READY')
                 ORDER BY e.id LIMIT 500
                 """, (rs, n) -> new Pending(rs.getLong(1), rs.getLong(2), AlertType.valueOf(rs.getString(3))));
         int delivered = 0;
@@ -101,6 +102,22 @@ public class AlertService {
             }
         }
         return delivered;
+    }
+
+    /**
+     * T80.9/D87: on the 1st, records ADVICE_READY for every eligible user who recorded at least one transaction in
+     * the month that just ended, then sends. The advice itself is generated only when the user opens it.
+     */
+    public int runAdviceReady(LocalDate today) {
+        YearMonth ended = YearMonth.from(today).minusMonths(1);
+        int created = jdbc.update("""
+                INSERT IGNORE INTO alert_events (user_id, type, ref_id, period)
+                SELECT u.id, 'ADVICE_READY', 0, ? FROM users u
+                WHERE EXISTS (SELECT 1 FROM transactions t WHERE t.user_id = u.id AND t.txn_date BETWEEN ? AND ?) AND
+                """ + ELIGIBLE, ended.toString(), java.sql.Date.valueOf(ended.atDay(1)),
+                java.sql.Date.valueOf(ended.atEndOfMonth()));
+        sendPending();
+        return created;
     }
 
     List<Recipient> recipients() {

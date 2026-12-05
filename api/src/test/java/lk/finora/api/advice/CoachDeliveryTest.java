@@ -225,4 +225,129 @@ class CoachDeliveryTest extends IntegrationTest {
                 .extracting(r -> r.get("month") + "|" + r.get("monthly_delivery") + "|" + r.get("data_through"))
                 .containsExactly("2026-08|true|2026-08-31", "2026-09|null|null");
     }
+
+    // ---- T80.9 / D87 refresh, earlier versions and the Home notice ----
+
+    private static String code(Runnable call) {
+        try {
+            call.run();
+        } catch (lk.finora.api.common.error.ApiException e) {
+            return e.getStatus().value() + " " + e.getCode();
+        }
+        throw new AssertionError("expected an ApiException");
+    }
+
+    @Test
+    void refreshReplacesTheAdviceAndKeepsTheOldOneWithItsRating() {
+        long[] s = seed();
+        var provider = new FakeProvider();
+        provider.reply = items -> echo(items, m -> m);
+        authenticate(s[0]);
+        var service = service(provider, "2026-12-02");
+        var first = service.get("2026-11", "V1", s[1]);
+        assertThat(first.refreshesLeft()).isEqualTo(3);
+        assertThat(first.earlierCount()).isZero();
+        repository.rate(s[0], first.id(), 4);
+
+        var refreshed = service.refresh("2026-11", "V1", s[1]);
+        assertThat(refreshed.id()).isNotEqualTo(first.id());
+        assertThat(refreshed.kind()).isEqualTo(Kind.MONTHLY);
+        assertThat(refreshed.rating()).isNull();
+        assertThat(refreshed.refreshesLeft()).isEqualTo(2);
+        assertThat(refreshed.earlierCount()).isEqualTo(1);
+        assertThat(provider.calls.get()).isEqualTo(2);
+        // GET now returns the new version with the same counter.
+        var again = service.get("2026-11", "V1", s[1]);
+        assertThat(again.id()).isEqualTo(refreshed.id());
+        assertThat(again.refreshesLeft()).isEqualTo(2);
+
+        var earlier = service.earlier("2026-11", "V1", s[1]);
+        assertThat(earlier).hasSize(1);
+        assertThat(earlier.get(0).id()).isEqualTo(first.id());
+        assertThat(earlier.get(0).rating()).isEqualTo(4);
+        assertThat(earlier.get(0).items()).isEqualTo(first.items());
+        // Only the current version can be rated.
+        assertThat(code(() -> repository.rate(s[0], first.id(), 5))).isEqualTo("404 NOT_FOUND");
+    }
+
+    @Test
+    void refreshSeesDataAddedAfterTheFirstAdvice() {
+        long[] s = seed();
+        var provider = new FakeProvider(); // rule templates
+        authenticate(s[0]);
+        var service = service(provider, "2026-12-02");
+        var before = service.get("2026-11", "V1", s[1]);
+        assertThat(before.items()).extracting(AdviceItem::actionId).doesNotContain("WIN");
+        // The user's case: a saving dated in November, added after November's advice was made.
+        jdbc.update("INSERT INTO goal_contributions(goal_id,amount,contrib_date) VALUES (?,30000,'2026-11-20')", s[1]);
+        assertThat(service.get("2026-11", "V1", s[1]).id()).as("stored, not rebuilt").isEqualTo(before.id());
+        var after = service.refresh("2026-11", "V1", s[1]);
+        assertThat(after.items()).extracting(AdviceItem::actionId).contains("WIN");
+        assertThat(after.items().toString()).contains("40%");
+    }
+
+    @Test
+    void threeRefreshesPerMonthAreSharedAcrossFocusGoals() {
+        long[] s = seed();
+        var provider = new FakeProvider();
+        authenticate(s[0]);
+        var service = service(provider, "2026-12-02");
+        service.get("2026-11", "V1", s[1]);
+        assertThat(service.refresh("2026-11", "V1", null).refreshesLeft()).as("first no-goal advice is free").isEqualTo(3);
+        assertThat(service.refresh("2026-11", "V1", s[1]).refreshesLeft()).isEqualTo(2);
+        assertThat(service.refresh("2026-11", "V1", null).refreshesLeft()).isEqualTo(1);
+        var last = service.refresh("2026-11", "V1", s[1]);
+        assertThat(last.refreshesLeft()).isZero();
+        assertThat(last.earlierCount()).as("earlier versions are per goal").isEqualTo(2);
+        assertThat(code(() -> service.refresh("2026-11", "V1", null))).isEqualTo("409 ADVICE_REFRESH_LIMIT");
+        assertThat(code(() -> service.refresh("2026-11", "V1", s[1]))).isEqualTo("409 ADVICE_REFRESH_LIMIT");
+        // Another month has its own three.
+        service.get("2026-10", "V1", s[1]);
+        assertThat(service.refresh("2026-10", "V1", s[1]).refreshesLeft()).isEqualTo(2);
+    }
+
+    @Test
+    void theCurrentAndFutureMonthsCannotBeRefreshed() {
+        long[] s = seed();
+        var provider = new FakeProvider();
+        authenticate(s[0]);
+        var service = service(provider, "2026-11-20");
+        var checkIn = service.get("2026-11", "V1", s[1]);
+        assertThat(checkIn.refreshesLeft()).as("no counter on a check-in").isNull();
+        assertThat(code(() -> service.refresh("2026-11", "V1", s[1]))).isEqualTo("400 VALIDATION_ERROR");
+        assertThat(code(() -> service.refresh("2026-12", "V1", s[1]))).isEqualTo("400 VALIDATION_ERROR");
+        assertThat(provider.calls.get()).as("only the check-in itself").isEqualTo(1);
+    }
+
+    @Test
+    void aBusyRefreshIsNotCounted() {
+        long[] s = seed();
+        var provider = new FakeProvider();
+        authenticate(s[0]);
+        var service = service(provider, "2026-12-02");
+        service.get("2026-11", "V1", s[1]);
+        jdbc.update("""
+                INSERT INTO advice_generation_leases (user_id, month, focus_key, kind, lease_token, expires_at)
+                VALUES (?, '2026-11', ?, 'MONTHLY', 'other-request', UTC_TIMESTAMP(6) + INTERVAL 60 SECOND)
+                """, s[0], s[1]);
+        assertThat(code(() -> service.refresh("2026-11", "V1", s[1]))).isEqualTo("503 ADVICE_PENDING");
+        assertThat(repository.refreshesUsed(s[0], "2026-11")).isZero();
+    }
+
+    @Test
+    void theHomeNoticeShowsOncePerMonthAndOnlyWithLastMonthsRecords() {
+        long[] s = seed();
+        authenticate(s[0]);
+        var service = service(new FakeProvider(), "2026-12-02");
+        assertThat(service.notice()).isEqualTo(new AdviceDeliveryService.Notice("2026-11", true));
+        assertThat(code(() -> service.noticeShown("2026-10"))).isEqualTo("400 VALIDATION_ERROR");
+        service.noticeShown("2026-11");
+        assertThat(service.notice().show()).isFalse();
+        // January: December had no records in this seed, so nothing to announce.
+        assertThat(service(new FakeProvider(), "2027-01-01").notice()).isEqualTo(new AdviceDeliveryService.Notice("2026-12", false));
+
+        long newcomer = createUser(Role.USER).getId();
+        authenticate(newcomer);
+        assertThat(service.notice().show()).isFalse();
+    }
 }

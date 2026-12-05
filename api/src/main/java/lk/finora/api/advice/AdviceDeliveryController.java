@@ -27,6 +27,32 @@ public class AdviceDeliveryController {
         return service.get(month, mode, goalId);
     }
 
+    /** T80.9/D87: regenerates a completed month's advice (3 per month, shared across focus goals). */
+    @PostMapping("/refresh")
+    public AdviceDeliveryRepository.Delivered refresh(@RequestParam String month, @RequestParam String mode,
+                                                      @RequestParam(required = false) Long goalId) {
+        return service.refresh(month, mode, goalId);
+    }
+
+    /** T80.9/D87: earlier (replaced) versions of a month's advice for this focus goal, newest first. */
+    @GetMapping("/earlier")
+    public java.util.List<AdviceDeliveryRepository.Earlier> earlier(@RequestParam String month, @RequestParam String mode,
+                                                                   @RequestParam(required = false) Long goalId) {
+        return service.earlier(month, mode, goalId);
+    }
+
+    /** D87 Home pop-up: {month, show} for last month. */
+    @GetMapping("/notice")
+    public AdviceDeliveryService.Notice notice() { return service.notice(); }
+
+    @PostMapping("/notice")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void noticeShown(@RequestBody JsonNode body) {
+        JsonNode month = body.path("month");
+        if (!body.isObject() || body.size() != 1 || !month.isString()) throw ApiException.badRequest("month is required");
+        service.noticeShown(month.asString());
+    }
+
     @PostMapping("/{id}/rating")
     @ResponseStatus(HttpStatus.CREATED)
     public Rating rate(@PathVariable long id, @RequestBody JsonNode body) {

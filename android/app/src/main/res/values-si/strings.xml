@@ -376,12 +376,40 @@
     <string name="advice_based_on">%1$s දක්වා ඔබේ වාර්තා මත පදනම්ව</string>
     <string name="advice_button_budget">මෙම අයවැය සකසන්න</string>
     <string name="advice_button_goal">%1$s මගේ ඉලක්කයට යොදන්න</string>
-    <string name="advice_checkin_soon">මෙම මාසයේ මැද සමාලෝචනය %1$s දින ලැබේ. ඒ දක්වා, පසුගිය මාසයේ උපදෙස් එක් තට්ටුවකින් බලන්න.</string>
     <string name="advice_action_habit">ඔබ ගනුදෙනු %1$sක් වාර්තා කර ඇත. සති කිහිපයක් පුරා සෑම වියදමක්ම සහ ආදායමක්ම සිදුවන විටම එක් කළහොත්, FINORA හට ඔබේ මාසයට ගැළපෙන උපදෙස් දිය හැක.</string>
     <string name="advice_action_keep_going">මේ මොහොතේ නිවැරදි කළ යුතු කිසිවක් නැත. දිගටම වාර්තා කරන්න; ඊළඟ උපදෙස් වලින් හොඳින් සිදුවන දේ පෙන්වනු ඇත.</string>
     <string name="advice_action_reserve_step">ඔබේ හදිසි අරමුදල රු. %1$s කි. රු. %2$s ක් එක් කළහොත් ඊළඟ ආරක්ෂිත පියවරට ළඟා වේ.</string>
     <string name="advice_action_reserve_start">ඔබේ හදිසි අරමුදල රු. %1$s කි. රු. %2$s ක් එක් කළහොත් ඊළඟ ආරක්ෂිත පියවරට ළඟා වේ. ඔබේ අවශ්‍යතා ආවරණය වූ පසු, මෙම මාසයේ රු. %3$s කින් ආරම්භ කළ හැක.</string>
     <string name="advice_action_loan_v2">රු. %1$s ක ණය බිල්පත් තවමත් ගෙවූ ලෙස සලකුණු කර නැත. ඔබ ඒවා ගෙවා ඇත්නම්, ගෙවූ ලෙස සලකුණු කිරීමෙන් ඔබේ සැලැස්ම නිවැරදිව පවතී.</string>
+    <!-- T80.9/D87 refresh, earlier advice, copy, advice-ready notice (Sahan to review, T39) -->
+    <string name="advice_month_ongoing">මෙම මාසය තවම අවසන් නැහැ. %1$s දින ඔබට එක් මැද සමාලෝචනයක් ලැබේ. මාසය අවසන් වූ පසු ඔබට සම්පූර්ණ මාසික උපදෙස් ලැබෙන අතර, එය 3 වතාවක් දක්වා අලුත් කළ හැකියි.</string>
+    <string name="advice_checkin_note">මෙය ඔබේ මැද මාස සමාලෝචනයයි. මාසය අවසන් වූ පසු ඔබට සම්පූර්ණ මාසික උපදෙස් ලැබෙන අතර, එය 3 වතාවක් දක්වා අලුත් කළ හැකියි.</string>
+    <plurals name="advice_refresh">
+        <item quantity="one">උපදෙස් අලුත් කරන්න (%2$d න් %1$d ක් ඉතිරියි)</item>
+        <item quantity="other">උපදෙස් අලුත් කරන්න (%2$d න් %1$d ක් ඉතිරියි)</item>
+    </plurals>
+    <string name="advice_refresh_help">මෙම මාසයේ වාර්තා එකතු කළාද හෝ වෙනස් කළාද? ඒවා ඇතුළත් උපදෙස් ලබා ගැනීමට අලුත් කරන්න.</string>
+    <string name="advice_refresh_confirm_title">උපදෙස් අලුත් කරන්නද?</string>
+    <plurals name="advice_refresh_confirm">
+        <item quantity="one">FINORA ඔබේ නවතම වාර්තා භාවිතයෙන් %1$s සඳහා නව උපදෙස් සකසයි. මෙය මෙම මාසයේ ඔබේ අවසාන අලුත් කිරීමයි. ඔබේ වත්මන් උපදෙස් පෙර උපදෙස් යටතේ තිබේ.</item>
+        <item quantity="other">FINORA ඔබේ නවතම වාර්තා භාවිතයෙන් %1$s සඳහා නව උපදෙස් සකසයි. මෙයින් ඔබට ඉතිරි අලුත් කිරීම් %2$d න් එකක් භාවිත වේ. ඔබේ වත්මන් උපදෙස් පෙර උපදෙස් යටතේ තිබේ.</item>
+    </plurals>
+    <string name="advice_refresh_go">අලුත් කරන්න</string>
+    <string name="advice_refresh_cancel">අවලංගු කරන්න</string>
+    <string name="advice_refresh_limit">මෙම මාසය සඳහා සියලු අලුත් කිරීම් ඔබ භාවිත කර ඇත.</string>
+    <string name="advice_earlier_show">පෙර උපදෙස් (%1$d)</string>
+    <string name="advice_earlier_hide">පෙර උපදෙස් සඟවන්න</string>
+    <string name="advice_earlier_made">සකසූ දිනය %1$s · ප්‍රතිස්ථාපනය කළ දිනය %2$s</string>
+    <string name="advice_earlier_rated">ඔබ එයට 5 න් %1$s ක් ලබා දුන්නා</string>
+    <string name="advice_copy_section">මෙම උපදෙස පිටපත් කරන්න</string>
+    <string name="advice_copy_all">සියල්ල පිටපත් කරන්න</string>
+    <string name="advice_copied">උපදෙස් පිටපත් කළා</string>
+    <string name="advice_copy_title">%1$s සඳහා FINORA උපදෙස්</string>
+    <string name="advice_ready_title">ඔබේ %1$s උපදෙස් සූදානම්</string>
+    <string name="advice_ready_text">%1$s ගත වූ ආකාරය සහ ඊළඟට උත්සාහ කළ හැකි එක් දෙයක් බලන්න.</string>
+    <string name="advice_ready_view">උපදෙස් බලන්න</string>
+    <string name="advice_ready_later">පසුව</string>
+    <string name="alert_advice_ready">ඔබේ %1$s උපදෙස් සූදානම්.</string>
     <string name="sms_report_problem">FINORA හට කියවිය නොහැකි වූ පණිවිඩයක් වාර්තා කරන්න</string>
     <string name="sms_report_preview">බැංකුව: %1$s\nආකෘති අනුවාදය: නොදනී\nදෝෂ කේතය: %2$s\n\nමෙම වාර්තාව සමඟ යවනු ලබන්නේ මෙම තොරතුරු පමණි. ඔබේ මුල් SMS පණිවිඩය සහ මූල්‍ය තොරතුරු මෙම වාර්තාවට ඇතුළත් නොවේ.</string>
     <string name="sms_report_send">වාර්තාව යවන්න</string>

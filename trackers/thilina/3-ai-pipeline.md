@@ -129,6 +129,15 @@ Why: users find the advice critical, unrealistic and hard to act on. Causes foun
   - Synthetic profiles (no live calls without Sevindu's OK): new user; no income; income at month end; high needs with irregular income; goal progress; unrealistic goal date; festival-month spike; zero headroom. Run old and new prompts, score each 1–5 on supportive / realistic / specific / doable, and record the fallback rate.
   - Android JVM tests for focus card, button pre-fill and `NONE`; instrumentation suites updated.
 
+- [ ] **T80.9 Refresh, earlier advice, copy and "advice ready" (D87)**
+  - [x] T80.9.1 [API] V30: `advice.replaced_at DATETIME(6) NULL`; `users.advice_notice_month CHAR(7) NULL`; `alert_events.type` adds `ADVICE_READY`.
+  - [x] T80.9.2 [API] `POST /api/v1/advice/refresh?month&mode&goalId`: completed months only (current/future → 400), 3 per user and month across goals (→ 409 `ADVICE_REFRESH_LIMIT`), same lease as delivery; the old row gets `monthly_delivery = NULL`, `replaced_at = now` in the same transaction as the insert; an empty pipeline result is not counted. MONTHLY responses add `refreshesLeft` and `earlierCount`.
+  - [x] T80.9.3 [API] `GET /api/v1/advice/earlier?month&goalId`: replaced MONTHLY versions for that month and goal, newest first, with `createdAt` and rating (read-only).
+  - [x] T80.9.4 [API] `ADVICE_READY` alert: 09:00 Colombo on the 1st, users with ≥ 1 transaction last month (eligibility as T34), stored once per user and month, type-only push. `GET /api/v1/advice/notice` → `{month, show}`; `POST /api/v1/advice/notice {month}` marks it shown.
+  - [ ] T80.9.5 [AND] Advice screen: current-month message, Refresh button with count and confirmation, "Earlier advice (n)", copy icon per section, "Copy all", selectable text; EN + SI strings.
+  - [ ] T80.9.6 [AND] `ADVICE_READY` notification opens last month's advice; Home pop-up (View advice / Later) on the first open in a new month.
+  - [x] T80.9.7 Tests: API refresh/limit/shared-across-goals/not-counted/earlier/rating, alert recording and notice; Android JVM tests for the refresh label, copy text and notice month.
+
 **Phase 2 (not in this task):** conservative income for irregular earners, wants in the 7 days after a major income, budgets kept last month, emergency cover in days, festival planning the month before (labels only from user settings), Sinhala advice written directly by the LLM (the API has no advice language today).
 
 **Approved 2026-12-03 (Sevindu):** thresholds (10 transactions / 5 days, 15% cut, LKR 500 floor, day 15); `kind:"NONE"` before the 15th; the 3-tip limit; button types.
@@ -141,6 +150,8 @@ Why: users find the advice critical, unrealistic and hard to act on. Causes foun
 
 **Handoff notes:**
 - 2026-12-03: outline written from D85 and approved by Sevindu; implementation deferred, no code yet.
+- 2026-12-05 (D87, T80.9): V30; `AdviceDeliveryService.refresh/earlier/notice`, `AdviceDeliveryRepository.replace/claimRefresh/earlier`; `AlertService.runAdviceReady` + 09:00-on-the-1st cron; Android Refresh button/confirm, "Earlier advice", copy icon + "Copy all", `AdviceNoticeModel` Home pop-up, ADVICE_READY tap → `SessionNavigation.OPEN_ADVICE` → Advice.
+  Tests: API 604/604 (2 skipped) incl. 6 new delivery, 1 controller, 2 alert tests; Android 231/231 unit incl. `AdviceRefreshRulesTest`; lint 0 errors. T80.9.5/.6 not yet checked on a device; SI strings need Sahan's review; push needs `FIREBASE_CREDENTIALS` on the server.
 - 2026-12-04 (D86 early start): V29 + `CoachPlanner`, V2 facts in `FactSheetFactory.coach`/`CoachingQueries.loadV2`, V2 templates `RuleAdviceEngine.v2`, `AdviceVerifier.verifyPlan`, `AiPrompt.SYSTEM` (D58 prompt kept as `SYSTEM_D58` for evaluation), delivery MONTHLY/CHECKIN/NONE with a Colombo clock; Android focus card, button pre-fill, "More tips", footer, EN/SI strings.
 - Tests: API 26 new (`CoachV2Test`, `CoachDeliveryTest`) + updated delivery/coaching tests; Android `AdviceFocusRulesTest` + preset tests. Lint needs JDK 21+: run Gradle with `JAVA_HOME` = Android Studio `jbr` (JDK 17 crashes lint on `List.removeLast`).
 - 2026-12-04 (to review): T80.8 ticked. `./mvnw test` 596 tests, 0 failures/errors, 2 skipped (gated live ITs); `CoachV2Test` 20/20, `CoachDeliveryTest` 6/6. Android `testV1DebugUnitTest` 227/227 (`AdviceFocusRulesTest` 7/7), assemble + lint OK. Open review point: rule 8 `CUT_WANTS` when wants are below usual (see `docs/t80-evaluation.md`).

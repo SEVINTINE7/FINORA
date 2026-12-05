@@ -12,6 +12,8 @@ import lk.finora.app.ui.staff.StaffHomeActivity;
 
 public final class SessionNavigation {
     public static final String STORAGE_ERROR = "lk.finora.app.storage_error";
+    /** T80.9/D87: set by the ADVICE_READY notification (yyyy-MM); Home opens that month's advice once signed in. */
+    public static final String OPEN_ADVICE = "lk.finora.app.open_advice";
 
     private SessionNavigation() {}
 
@@ -28,7 +30,10 @@ public final class SessionNavigation {
             case "STAFF": home = StaffHomeActivity.class; break;
             default: return false;
         }
-        replace(from, new Intent(from, home));
+        Intent target = new Intent(from, home);
+        String advice = from.getIntent() == null ? null : from.getIntent().getStringExtra(OPEN_ADVICE);
+        if (advice != null && home == MainActivity.class) target.putExtra(OPEN_ADVICE, advice);
+        replace(from, target);
         return true;
     }
 

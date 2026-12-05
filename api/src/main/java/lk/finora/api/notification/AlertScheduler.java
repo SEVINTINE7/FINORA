@@ -28,6 +28,13 @@ class AlertScheduler {
         LoggerFactory.getLogger(AlertScheduler.class).info("Daily alert check created {} events", created);
     }
 
+    /** T80.9/D87: "your advice is ready" at 09:00 Sri Lanka time on the 1st. */
+    @Scheduled(cron = "${finora.alerts.advice-cron:0 0 9 1 * *}", zone = "Asia/Colombo")
+    void adviceReady() {
+        int created = alerts.runAdviceReady(LocalDate.now(COLOMBO));
+        LoggerFactory.getLogger(AlertScheduler.class).info("Advice-ready alerts created {} events", created);
+    }
+
     @Scheduled(initialDelayString = "${finora.alerts.retry-delay-ms:900000}",
             fixedDelayString = "${finora.alerts.retry-delay-ms:900000}")
     void retry() {

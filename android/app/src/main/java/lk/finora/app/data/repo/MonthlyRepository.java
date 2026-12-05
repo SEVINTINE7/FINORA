@@ -40,6 +40,35 @@ public final class MonthlyRepository {
         return call;
     }
 
+    /** T80.9/D87: regenerates a completed month's advice (3 per month); the reply is the new Advice. */
+    public Call refresh(YearMonth month, Long goalId) {
+        HttpUrl.Builder url = path("advice").addPathSegment("refresh").addQueryParameter("month", month.toString())
+                .addQueryParameter("mode", BuildConfig.ADVICE_MODE);
+        if (goalId != null) url.addQueryParameter("goalId", Long.toString(goalId));
+        Call call = requests.call(new Request.Builder().url(url.build())
+                .post(okhttp3.RequestBody.create(new byte[0])).build());
+        call.timeout().timeout(ADVICE_TIMEOUT_SECONDS, java.util.concurrent.TimeUnit.SECONDS);
+        return call;
+    }
+
+    /** T80.9/D87: replaced versions of the month's advice for this focus goal, newest first. */
+    public Call earlier(YearMonth month, Long goalId) {
+        HttpUrl.Builder url = path("advice").addPathSegment("earlier").addQueryParameter("month", month.toString())
+                .addQueryParameter("mode", BuildConfig.ADVICE_MODE);
+        if (goalId != null) url.addQueryParameter("goalId", Long.toString(goalId));
+        return requests.call(new Request.Builder().url(url.build()).build());
+    }
+
+    /** D87 Home pop-up: {month, show} for last month. */
+    public Call notice() {
+        return requests.call(new Request.Builder().url(path("advice").addPathSegment("notice").build()).build());
+    }
+
+    public Call noticeShown(String month) {
+        return requests.call(new Request.Builder().url(path("advice").addPathSegment("notice").build())
+                .post(AccountRepository.json(new NoticeShown(month))).build());
+    }
+
     public Call rate(long id, int value) {
         return requests.call(new Request.Builder().url(path("advice").addPathSegment(Long.toString(id))
                 .addPathSegment("rating").build()).post(AccountRepository.json(new Rating(value))).build());
@@ -54,15 +83,27 @@ public final class MonthlyRepository {
      * Older servers send none of these, so they may be null.
      */
     public record Advice(String month, Long id, String source, boolean verified, List<Item> items, Integer rating,
-                         String kind, String dataThrough, String checkInFrom, Focus focus) {
+                         String kind, String dataThrough, String checkInFrom, Focus focus,
+                         Integer refreshesLeft, Integer earlierCount) {
         public Advice(String month, Long id, String source, boolean verified, List<Item> items, Integer rating) {
             this(month, id, source, verified, items, rating, null, null, null, null);
         }
 
+        public Advice(String month, Long id, String source, boolean verified, List<Item> items, Integer rating,
+                      String kind, String dataThrough, String checkInFrom, Focus focus) {
+            this(month, id, source, verified, items, rating, kind, dataThrough, checkInFrom, focus, null, null);
+        }
+
         public Advice withRating(Integer value) {
-            return new Advice(month, id, source, verified, items, value, kind, dataThrough, checkInFrom, focus);
+            return new Advice(month, id, source, verified, items, value, kind, dataThrough, checkInFrom, focus,
+                    refreshesLeft, earlierCount);
         }
     }
+    /** T80.9/D87: an earlier (replaced) version; createdAt/replacedAt are UTC date-times. Read-only. */
+    public record Earlier(Long id, String createdAt, String replacedAt, String source, boolean verified,
+                          List<Item> items, Integer rating, String dataThrough, Focus focus) {}
+    public record Notice(String month, boolean show) {}
+    public record NoticeShown(String month) {}
     /** T80.5 focus card action: SET_BUDGET (categoryId) or GOAL_TRANSFER (goalId); amount is a checked fact. */
     public record Focus(String actionId, Button button) {}
     public record Button(String type, Long categoryId, Long goalId, BigDecimal amount) {}

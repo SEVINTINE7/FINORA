@@ -194,7 +194,7 @@ class AdviceDeliveryControllerTest extends IntegrationTest {
         String deliveredJson = first.getResponse().getContentAsString();
         var delivered = jsonMapper.readTree(deliveredJson);
         assertThat(delivered.propertyNames()).containsExactlyInAnyOrder("month", "id", "source", "verified", "items",
-                "rating", "kind", "dataThrough", "checkInFrom", "focus");
+                "rating", "kind", "dataThrough", "checkInFrom", "focus", "refreshesLeft", "earlierCount");
         assertThat(delivered.path("month").asString()).isEqualTo("2026-11");
         assertThat(delivered.path("kind").asString()).isEqualTo("MONTHLY");
         assertThat(delivered.path("dataThrough").asString()).isEqualTo("2026-11-30");
@@ -239,5 +239,31 @@ class AdviceDeliveryControllerTest extends IntegrationTest {
         assertThat(others.path("id").asLong()).isNotEqualTo(id);
         assertThat(others.path("rating").isNull()).isTrue();
         assertThat(others.path("items").get(0).path("text").asString()).startsWith("You have recorded 0 transactions");
+    }
+
+    /** T80.9/D87 endpoints: USER only, input checks, and another user's month is never visible. */
+    @Test void refreshEarlierAndNoticeEndpoints() throws Exception {
+        var user = createUser(Role.USER);
+        String auth = "Bearer " + tokenFor(user);
+        String current = java.time.YearMonth.now(java.time.ZoneId.of("Asia/Colombo")).toString();
+        mockMvc.perform(post("/api/v1/advice/refresh?month=" + current + "&mode=V1").header("Authorization", auth))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        mockMvc.perform(get("/api/v1/advice/earlier?month=2026-11&mode=V1").header("Authorization", auth))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        mockMvc.perform(get("/api/v1/advice/notice").header("Authorization", auth))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.show").value(false));
+        mockMvc.perform(post("/api/v1/advice/notice").header("Authorization", auth)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"month\":2026}"))
+                .andExpect(status().isBadRequest());
+        String last = java.time.YearMonth.now(java.time.ZoneId.of("Asia/Colombo")).minusMonths(1).toString();
+        mockMvc.perform(post("/api/v1/advice/notice").header("Authorization", auth)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"month\":\"" + last + "\"}"))
+                .andExpect(status().isNoContent());
+        assertEquals(last, jdbc.queryForObject("SELECT advice_notice_month FROM users WHERE id = ?", String.class, user.getId()));
+
+        String staff = "Bearer " + tokenFor(createUser(Role.STAFF));
+        mockMvc.perform(post("/api/v1/advice/refresh?month=2026-11&mode=V1").header("Authorization", staff))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/advice/notice").header("Authorization", staff)).andExpect(status().isForbidden());
     }
 }

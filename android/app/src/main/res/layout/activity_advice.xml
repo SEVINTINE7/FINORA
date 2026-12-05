@@ -99,6 +99,18 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- T80.9/D87: copies the whole advice as plain text. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/advice_copy_all"
+            style="@style/Widget.Material3.Button.TextButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:minHeight="48dp"
+            android:text="@string/advice_copy_all"
+            android:visibility="gone"
+            app:icon="@drawable/finora_ic_copy" />
+
         <TextView
             android:id="@+id/advice_goal_label"
             style="@style/Finora.FormLabel"
@@ -247,6 +259,45 @@
                     app:drawableTint="@color/finora_green" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        <!-- T80.9/D87: refresh (completed months only) or the current-month note, then earlier versions. -->
+        <TextView
+            android:id="@+id/advice_refresh_note"
+            style="@style/FinoraText.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textColor="@color/finora_muted"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/advice_refresh"
+            style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:minHeight="56dp"
+            android:textSize="16sp"
+            android:visibility="gone"
+            app:cornerRadius="28dp"
+            app:icon="@drawable/finora_ic_refresh" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/advice_earlier"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/advice_earlier_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
 
         <TextView
             style="@style/FinoraText.Caption"

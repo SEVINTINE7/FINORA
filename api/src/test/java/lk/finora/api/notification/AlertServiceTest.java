@@ -260,4 +260,29 @@ class AlertServiceTest extends IntegrationTest {
 
         assertThat(sender.forToken(otherToken)).containsExactly("BILL_DUE");
     }
+
+    @Test
+    void adviceReadyGoesOnceToUsersWithLastMonthsRecordsOnly() {
+        budget(user, "Food", "10000", "500");      // one February transaction
+        User quiet = alertUser();                  // consent and a phone, but nothing recorded in February
+        String quietToken = "synthetic-device-" + quiet.getId();
+        jdbc.update("INSERT INTO device_tokens (user_id, token) VALUES (?, ?)", quiet.getId(), quietToken);
+
+        LocalDate first = LocalDate.of(2026, 3, 1);
+        alerts.runAdviceReady(first);
+        alerts.runAdviceReady(first);   // a repeated run stores and sends nothing new
+
+        assertThat(sender.forToken(token)).containsExactly("ADVICE_READY");
+        assertThat(sender.forToken(quietToken)).isEmpty();
+        assertThat(jdbc.queryForObject("SELECT period FROM alert_events WHERE user_id = ? AND type = 'ADVICE_READY'",
+                String.class, user.getId())).isEqualTo("2026-02");
+    }
+
+    @Test
+    void adviceReadyNeedsConsent() {
+        budget(user, "Food", "10000", "500");
+        jdbc.update("UPDATE consents SET withdrawn_at = NOW(6) WHERE user_id = ?", user.getId());
+        alerts.runAdviceReady(LocalDate.of(2026, 3, 1));
+        assertThat(sender.forToken(token)).isEmpty();
+    }
 }

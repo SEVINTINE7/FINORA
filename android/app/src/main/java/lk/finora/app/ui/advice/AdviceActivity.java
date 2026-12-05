@@ -44,6 +44,8 @@ import lk.finora.app.ui.common.LoadingView;
 /**
  * T66.2/D65/D70 Advice: banner, goal chips, one card per item with its checked figures, 1–5 rating. T80.7: opens
  * on the last completed month; the focus card and its pre-fill button come first, other items under "More tips".
+ * T80.9/D87: a completed month can be refreshed up to 3 times (the current month explains why not), replaced versions
+ * stay readable under "Earlier advice", and each section or the whole advice can be copied as plain text.
  */
 public final class AdviceActivity extends SecureActivity {
     /** T66.2: the month to open (yyyy-MM), e.g. from Insights; T80.7 defaults to the last completed month. */
@@ -75,6 +77,9 @@ public final class AdviceActivity extends SecureActivity {
         view.adviceSubmit.setOnClickListener(ignored -> model.rate());
         view.adviceMore.setOnClickListener(ignored -> { model.tipsOpen = !model.tipsOpen; render(); });
         view.adviceFocusAction.setOnClickListener(ignored -> openFocusAction());
+        view.adviceCopyAll.setOnClickListener(ignored -> copyAll());
+        view.adviceRefresh.setOnClickListener(ignored -> confirmRefresh());
+        view.adviceEarlier.setOnClickListener(ignored -> model.toggleEarlier());
         for (int value = 1; value <= 5; value++) {
             var button = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
             button.setId(View.generateViewId());
@@ -130,7 +135,7 @@ public final class AdviceActivity extends SecureActivity {
         boolean any = ready && !model.result.items().isEmpty();
         view.adviceEmpty.setVisibility(ready && !any ? View.VISIBLE : View.GONE);
         if (ready && AdviceRules.none(model.result) && model.result.checkInFrom() != null) {
-            view.adviceEmpty.setText(getString(R.string.advice_checkin_soon, dayLabel(model.result.checkInFrom())));
+            view.adviceEmpty.setText(getString(R.string.advice_month_ongoing, dayLabel(model.result.checkInFrom())));
         } else {
             view.adviceEmpty.setText(R.string.advice_empty);
         }
@@ -141,6 +146,9 @@ public final class AdviceActivity extends SecureActivity {
         view.adviceMore.setVisibility(View.GONE);
         view.adviceItems.setVisibility(View.GONE);
         view.adviceDataThrough.setVisibility(any && model.result.dataThrough() != null ? View.VISIBLE : View.GONE);
+        view.adviceCopyAll.setVisibility(any ? View.VISIBLE : View.GONE);
+        view.adviceCopyAll.setEnabled(!busy);
+        renderRefresh(ready, any, busy);
         if (!any) return;
         boolean verified = model.result.verified();
         view.adviceBannerTitle.setText(verified ? R.string.advice_verified : R.string.advice_rules);
@@ -172,6 +180,107 @@ public final class AdviceActivity extends SecureActivity {
             view.adviceDataThrough.setText(getString(R.string.advice_based_on, dayLabel(model.result.dataThrough())));
         }
         renderRating();
+    }
+
+    /**
+     * T80.9/D87: completed month → "Refresh advice (n of 3 left)" and earlier versions; current month → a short
+     * note that refreshing opens when the month ends.
+     */
+    private void renderRefresh(boolean ready, boolean any, boolean busy) {
+        boolean monthly = ready && any && AdviceRules.refreshable(model.result);
+        boolean checkIn = ready && any && AdviceRules.checkIn(model.result);
+        int left = monthly ? model.result.refreshesLeft() : 0;
+        view.adviceRefresh.setVisibility(monthly ? View.VISIBLE : View.GONE);
+        if (monthly) {
+            view.adviceRefresh.setText(left > 0
+                    ? getResources().getQuantityString(R.plurals.advice_refresh, left, left, AdviceRules.REFRESH_LIMIT)
+                    : getString(R.string.advice_refresh_limit));
+            view.adviceRefresh.setEnabled(left > 0 && !busy);
+        }
+        int note = checkIn ? R.string.advice_checkin_note : monthly && left > 0 ? R.string.advice_refresh_help : 0;
+        view.adviceRefreshNote.setVisibility(note == 0 ? View.GONE : View.VISIBLE);
+        if (note != 0) view.adviceRefreshNote.setText(note);
+
+        int earlier = monthly && model.result.earlierCount() != null ? model.result.earlierCount() : 0;
+        view.adviceEarlier.setVisibility(earlier > 0 ? View.VISIBLE : View.GONE);
+        view.adviceEarlier.setText(model.earlierOpen ? getString(R.string.advice_earlier_hide)
+                : getString(R.string.advice_earlier_show, earlier));
+        view.adviceEarlier.setEnabled(!busy);
+        view.adviceEarlierList.removeAllViews();
+        boolean list = earlier > 0 && model.earlierOpen && model.earlier != null;
+        view.adviceEarlierList.setVisibility(list ? View.VISIBLE : View.GONE);
+        if (!list) return;
+        for (var version : model.earlier) {
+            var label = earlierLabel(getString(R.string.advice_earlier_made, localDay(version.createdAt()),
+                    localDay(version.replacedAt())));
+            label.setPadding(0, dp(12), 0, version.rating() == null ? dp(6) : 0);
+            ViewCompat.setAccessibilityHeading(label, true);
+            view.adviceEarlierList.addView(label);
+            if (version.rating() != null) {
+                var rated = earlierLabel(getString(R.string.advice_earlier_rated, version.rating().toString()));
+                rated.setPadding(0, 0, 0, dp(6));
+                view.adviceEarlierList.addView(rated);
+            }
+            for (var item : version.items()) showItem(item, view.adviceEarlierList);
+        }
+    }
+
+    private TextView earlierLabel(String text) {
+        var label = new TextView(this);
+        label.setText(text);
+        label.setTextSize(13);
+        label.setTextColor(getColor(R.color.finora_muted));
+        return label;
+    }
+
+    private void confirmRefresh() {
+        if (model.work.busy() || !AdviceRules.refreshable(model.result) || model.result.refreshesLeft() <= 0) return;
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.advice_refresh_confirm_title)
+                .setMessage(getResources().getQuantityString(R.plurals.advice_refresh_confirm,
+                        model.result.refreshesLeft(), monthLabel(), model.result.refreshesLeft()))
+                .setNegativeButton(R.string.advice_refresh_cancel, null)
+                .setPositiveButton(R.string.advice_refresh_go, (dialog, which) -> model.refresh())
+                .show();
+    }
+
+    private String monthLabel() {
+        return model.month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale()));
+    }
+
+    /** T80.9/D87: the advice exactly as shown (headings and text in the app language), as plain text. */
+    private void copyAll() {
+        if (model.result == null || model.result.items().isEmpty()) return;
+        var sections = new java.util.ArrayList<String[]>();
+        var focus = AdviceRules.focusItem(model.result);
+        if (focus != null) sections.add(section(focus));
+        for (var item : AdviceRules.tips(model.result)) sections.add(section(item));
+        copy(AdviceRules.copyText(getString(R.string.advice_copy_title, monthLabel()), sections));
+    }
+
+    private String[] section(MonthlyRepository.Item item) {
+        int heading = AdviceRules.section(item.actionId());
+        return new String[] {getString(heading != 0 ? heading : R.string.advice_next_step), shownText(item)};
+    }
+
+    private void copy(String text) {
+        var clipboard = getSystemService(android.content.ClipboardManager.class);
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.advice_copy_all), text));
+        // Android 13+ shows its own "copied" confirmation.
+        if (android.os.Build.VERSION.SDK_INT < 33) {
+            android.widget.Toast.makeText(this, R.string.advice_copied, android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** A server UTC date-time ("2026-12-05T16:34:25.123") as the local day, e.g. "5 December 2026". */
+    private String localDay(String utc) {
+        try {
+            return java.time.LocalDateTime.parse(utc).atZone(java.time.ZoneOffset.UTC)
+                    .withZoneSameInstant(ZoneId.systemDefault())
+                    .format(DateTimeFormatter.ofPattern("d MMMM yyyy", locale()));
+        } catch (RuntimeException invalid) {
+            return utc;
+        }
     }
 
     /** "15 December 2026" in the app language. */
@@ -207,8 +316,11 @@ public final class AdviceActivity extends SecureActivity {
             coaching.setSpan(new LocaleSpan(Locale.ENGLISH), 0, coaching.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             card.adviceItemText.setText(coaching);
         } else {
-            card.adviceItemText.setText(section != 0 ? item.text() : adviceText(item));
+            card.adviceItemText.setText(shownText(item));
         }
+        String[] copied = section(item);
+        card.adviceCopy.setContentDescription(getString(R.string.advice_copy_section) + ": " + copied[0]);
+        card.adviceCopy.setOnClickListener(ignored -> copy(copied[0] + "\n" + copied[1]));
         card.adviceIcon.setImageResource(AdviceRules.icon(item.actionId()));
         int[][] tones = {
                 {R.color.finora_success_surface, R.color.finora_green},
@@ -300,6 +412,11 @@ public final class AdviceActivity extends SecureActivity {
         chip.setOnClickListener(ignored -> model.selectGoal(id));
     }
 
+    /** The text shown for an item: coaching prose as sent, catalogue items in the app language. */
+    private String shownText(MonthlyRepository.Item item) {
+        return AdviceRules.section(item.actionId()) != 0 ? item.text() : adviceText(item);
+    }
+
     private String adviceText(MonthlyRepository.Item item) {
         if (!"si".equals(locale().getLanguage())) return item.text();
         int v2 = AdviceRules.localCatalogue(item);
@@ -353,6 +470,9 @@ public final class AdviceActivity extends SecureActivity {
         Long goalId;
         /** The launch month extra is applied once. */
         boolean opened;
+        /** T80.9/D87: earlier versions of this month and goal; null until "Earlier advice" is opened. */
+        List<MonthlyRepository.Earlier> earlier;
+        boolean earlierOpen;
 
         void load() {
             if (!work.isCurrent() || work.busy()) return;
@@ -383,29 +503,71 @@ public final class AdviceActivity extends SecureActivity {
             if (!work.isCurrent() || work.busy()) return;
             result = null;
             tipsOpen = false;
+            earlier = null;
+            earlierOpen = false;
             YearMonth forMonth = month;
             Long forGoal = goalId;
-            work.run(() -> repository.advice(forMonth, forGoal), response -> {
-                Advice data = AccountRepository.read(response, Advice.class);
-                if (!forMonth.toString().equals(data.month()) || data.items() == null
-                        || data.items().size() > 12 || data.rating() != null && !validRating(data.rating())
-                        || data.items().isEmpty() && (data.id() != null || data.rating() != null)
-                        || "NONE".equals(data.kind()) && !data.items().isEmpty()
-                        || data.focus() != null && data.focus().actionId() == null
-                        || !data.items().isEmpty() && (data.id() == null || data.id() <= 0)
-                        || !(data.verified() && "AI".equals(data.source())
-                             || !data.verified() && "RULE".equals(data.source()))) {
-                    throw new IOException("Invalid advice delivery");
+            work.run(() -> repository.advice(forMonth, forGoal), response -> decode(response, forMonth),
+                    data -> { result = data; reconcile = false; }, false);
+        }
+
+        /** T80.9/D87: replaces this month's advice; on failure the current advice stays on screen. */
+        void refresh() {
+            if (work.busy() || reconcile || !AdviceRules.refreshable(result) || result.refreshesLeft() <= 0) return;
+            var previous = result;
+            YearMonth forMonth = month;
+            Long forGoal = goalId;
+            result = null;
+            tipsOpen = false;
+            earlier = null;
+            earlierOpen = false;
+            selected = 0;
+            work.run(() -> repository.refresh(forMonth, forGoal), response -> decode(response, forMonth),
+                    data -> result = data, false, failure -> {
+                        result = previous;
+                        if (failure instanceof AccountRepository.HttpFailure http && "ADVICE_REFRESH_LIMIT".equals(http.code)) {
+                            work.error = R.string.advice_refresh_limit;
+                        }
+                    });
+        }
+
+        void toggleEarlier() {
+            if (work.busy() || result == null) return;
+            earlierOpen = !earlierOpen;
+            if (!earlierOpen || earlier != null) { work.changed(); return; }
+            YearMonth forMonth = month;
+            Long forGoal = goalId;
+            work.run(() -> repository.earlier(forMonth, forGoal), response -> {
+                var rows = AccountRepository.read(response, MonthlyRepository.Earlier[].class);
+                for (var row : rows) {
+                    if (row == null || row.items() == null || row.createdAt() == null || row.replacedAt() == null
+                            || row.items().stream().anyMatch(i -> i == null || i.actionId() == null || i.text() == null
+                                    || i.numbers() == null)) throw new IOException("Invalid earlier advice");
                 }
-                for (var item : data.items()) {
-                    if (item == null || item.actionId() == null || item.text() == null || item.numbers() == null
-                            || item.numbers().stream().anyMatch(f -> f == null || f.value() == null
-                                    || f.unit() == null || f.period() == null)) {
-                        throw new IOException("Invalid advice item");
-                    }
+                return java.util.List.of(rows);
+            }, rows -> earlier = rows, false, failure -> earlierOpen = false);
+        }
+
+        private static Advice decode(okhttp3.Response response, YearMonth forMonth) throws IOException {
+            Advice data = AccountRepository.read(response, Advice.class);
+            if (!forMonth.toString().equals(data.month()) || data.items() == null
+                    || data.items().size() > 12 || data.rating() != null && !validRating(data.rating())
+                    || data.items().isEmpty() && (data.id() != null || data.rating() != null)
+                    || "NONE".equals(data.kind()) && !data.items().isEmpty()
+                    || data.focus() != null && data.focus().actionId() == null
+                    || !data.items().isEmpty() && (data.id() == null || data.id() <= 0)
+                    || !(data.verified() && "AI".equals(data.source())
+                         || !data.verified() && "RULE".equals(data.source()))) {
+                throw new IOException("Invalid advice delivery");
+            }
+            for (var item : data.items()) {
+                if (item == null || item.actionId() == null || item.text() == null || item.numbers() == null
+                        || item.numbers().stream().anyMatch(f -> f == null || f.value() == null
+                                || f.unit() == null || f.period() == null)) {
+                    throw new IOException("Invalid advice item");
                 }
-                return data;
-            }, data -> { result = data; reconcile = false; }, false);
+            }
+            return data;
         }
 
         void shift(int by) {

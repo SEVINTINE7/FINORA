@@ -70,6 +70,7 @@ public final class MainActivity extends ProtectedHomeActivity {
         // T34.5: alert channel + push token (no-op until Firebase is configured, D57)
         lk.finora.app.notifications.AlertNotifications.createChannel(this);
         lk.finora.app.notifications.PushRegistration.register(getApplicationContext());
+        bindAdviceNotice(state);
         int margin = getResources().getDimensionPixelSize(R.dimen.finora_screen_margin);
         title.setPadding(margin, margin, margin, 0);
         ((LinearLayout.LayoutParams) title.getLayoutParams()).gravity = Gravity.START;
@@ -178,6 +179,35 @@ public final class MainActivity extends ProtectedHomeActivity {
         // Rows added from the form or edited elsewhere appear when returning to the Records tab.
         if (records != null && destination == 1 && resumedOnce) records.show();
         resumedOnce = true;
+    }
+
+    /**
+     * T80.9/D87: the ADVICE_READY notification opens last month's advice (and counts as seeing the notice);
+     * otherwise the first Home of a new month shows "Your November advice is ready" once.
+     */
+    private void bindAdviceNotice(Bundle state) {
+        var notice = new ViewModelProvider(this).get(lk.finora.app.ui.advice.AdviceNoticeModel.class);
+        String fromAlert = getIntent().getStringExtra(lk.finora.app.ui.auth.SessionNavigation.OPEN_ADVICE);
+        if (state == null && fromAlert != null && fromAlert.matches("[1-9][0-9]{3}-(0[1-9]|1[0-2])")) {
+            getIntent().removeExtra(lk.finora.app.ui.auth.SessionNavigation.OPEN_ADVICE);
+            notice.markShown(fromAlert);
+            startActivity(new Intent(this, AdviceActivity.class).putExtra(AdviceActivity.MONTH, fromAlert));
+        } else {
+            notice.check();
+        }
+        notice.work().changes.observe(this, ignored -> {
+            String month = notice.take();
+            if (month == null || isFinishing()) return;
+            String name = java.time.YearMonth.parse(month).format(java.time.format.DateTimeFormatter.ofPattern("LLLL",
+                    getResources().getConfiguration().getLocales().get(0)));
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(getString(R.string.advice_ready_title, name))
+                    .setMessage(getString(R.string.advice_ready_text, name))
+                    .setNegativeButton(R.string.advice_ready_later, null)
+                    .setPositiveButton(R.string.advice_ready_view, (dialog, which) -> startActivity(
+                            new Intent(this, AdviceActivity.class).putExtra(AdviceActivity.MONTH, month)))
+                    .show();
+        });
     }
 
     /** T68.2/D72 More tab: profile card and grouped rows; Language and Sign out reuse the shell's controls. */

@@ -377,12 +377,40 @@
     <string name="advice_based_on">Based on your records up to %1$s</string>
     <string name="advice_button_budget">Set this budget</string>
     <string name="advice_button_goal">Move %1$s to my goal</string>
-    <string name="advice_checkin_soon">Your check-in for this month arrives on %1$s. Until then, last month’s advice is one tap back.</string>
     <string name="advice_action_habit">You have recorded %1$s transactions. Adding each expense and income as it happens, for a couple of weeks, lets FINORA give you advice that fits your month.</string>
     <string name="advice_action_keep_going">Nothing needs fixing right now. Keep recording as you go, and your next advice will show what is working.</string>
     <string name="advice_action_reserve_step">Your emergency fund is LKR %1$s. Adding LKR %2$s would reach your next safety step.</string>
     <string name="advice_action_reserve_start">Your emergency fund is LKR %1$s. Adding LKR %2$s would reach your next safety step. You could start with LKR %3$s this month, once your needs are covered.</string>
     <string name="advice_action_loan_v2">Loan bills of LKR %1$s are not marked as paid yet. If you have paid them, marking them paid keeps your plan accurate.</string>
+    <!-- T80.9/D87 refresh, earlier advice, copy, advice-ready notice -->
+    <string name="advice_month_ongoing">This month is still going. You’ll get one check-in on %1$s. When the month ends, you’ll get your full monthly advice, and you can refresh it up to 3 times.</string>
+    <string name="advice_checkin_note">This is your mid-month check-in. When the month ends, you’ll get your full monthly advice, and you can refresh it up to 3 times.</string>
+    <plurals name="advice_refresh">
+        <item quantity="one">Refresh advice (%1$d of %2$d left)</item>
+        <item quantity="other">Refresh advice (%1$d of %2$d left)</item>
+    </plurals>
+    <string name="advice_refresh_help">Added or changed records for this month? Refresh to get advice that includes them.</string>
+    <string name="advice_refresh_confirm_title">Refresh advice?</string>
+    <plurals name="advice_refresh_confirm">
+        <item quantity="one">FINORA will make new advice for %1$s from your latest records. This uses your last refresh for this month. Your current advice stays under Earlier advice.</item>
+        <item quantity="other">FINORA will make new advice for %1$s from your latest records. This uses 1 of the %2$d refreshes you have left. Your current advice stays under Earlier advice.</item>
+    </plurals>
+    <string name="advice_refresh_go">Refresh</string>
+    <string name="advice_refresh_cancel">Cancel</string>
+    <string name="advice_refresh_limit">You’ve used all the refreshes for this month.</string>
+    <string name="advice_earlier_show">Earlier advice (%1$d)</string>
+    <string name="advice_earlier_hide">Hide earlier advice</string>
+    <string name="advice_earlier_made">Made on %1$s · replaced on %2$s</string>
+    <string name="advice_earlier_rated">You rated it %1$s out of 5</string>
+    <string name="advice_copy_section">Copy this advice</string>
+    <string name="advice_copy_all">Copy all</string>
+    <string name="advice_copied">Advice copied</string>
+    <string name="advice_copy_title">FINORA advice for %1$s</string>
+    <string name="advice_ready_title">Your %1$s advice is ready</string>
+    <string name="advice_ready_text">See how %1$s went and one thing you could try next.</string>
+    <string name="advice_ready_view">View advice</string>
+    <string name="advice_ready_later">Later</string>
+    <string name="alert_advice_ready">Your %1$s advice is ready.</string>
     <string name="sms_report_problem">Report a message FINORA could not read</string>
     <string name="sms_report_preview">Bank: %1$s\nFormat version: unknown\nError code: %2$s\n\nOnly these details will be sent in this report. Your original SMS and financial details will not be included.</string>
     <string name="sms_report_send">Send report</string>

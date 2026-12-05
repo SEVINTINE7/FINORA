@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import lk.finora.app.R;
+import lk.finora.app.data.repo.MonthlyRepository;
 import lk.finora.app.data.repo.MonthlyRepository.Advice;
 import lk.finora.app.data.repo.MonthlyRepository.Button;
 import lk.finora.app.data.repo.MonthlyRepository.Fact;
@@ -80,6 +81,33 @@ public final class AdviceRules {
     /** Opens on the last completed month: the current month's advice is a check-in from the 15th. */
     public static YearMonth defaultMonth(LocalDate today) {
         return YearMonth.from(today).minusMonths(1);
+    }
+
+    /** T80.9/D87: refreshes allowed for any month (shown on the button as "n of 3 left"). */
+    public static final int REFRESH_LIMIT = 3;
+
+    /** T80.9/D87: only stored MONTHLY advice (a month that has ended) carries a refresh counter. */
+    public static boolean refreshable(Advice advice) {
+        return advice != null && "MONTHLY".equals(advice.kind()) && advice.id() != null
+                && advice.refreshesLeft() != null;
+    }
+
+    public static boolean checkIn(Advice advice) {
+        return advice != null && "CHECKIN".equals(advice.kind());
+    }
+
+    /** T80.9/D87 copy: a title, then each section as its heading and text, separated by blank lines. */
+    public static String copyText(String title, List<String[]> sections) {
+        StringBuilder out = new StringBuilder(title);
+        for (String[] section : sections) {
+            out.append("\n\n").append(section[0]).append('\n').append(section[1]);
+        }
+        return out.toString();
+    }
+
+    /** D87 Home pop-up: show only the server's notice for the month that has just ended. */
+    public static boolean showNotice(MonthlyRepository.Notice notice, LocalDate today) {
+        return notice != null && notice.show() && defaultMonth(today).toString().equals(notice.month());
     }
 
     public static boolean none(Advice advice) {

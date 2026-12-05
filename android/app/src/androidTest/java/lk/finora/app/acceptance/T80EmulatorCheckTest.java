@@ -146,7 +146,7 @@ public final class T80EmulatorCheckTest {
         try (var screen = open(month)) {
             await(screen, a -> a.findViewById(R.id.advice_empty).getVisibility() == View.VISIBLE, "NONE shown");
             screen.onActivity(a -> {
-                assertEquals(a.getString(R.string.advice_checkin_soon, day(from)), text(a, R.id.advice_empty));
+                assertEquals(a.getString(R.string.advice_month_ongoing, day(from)), text(a, R.id.advice_empty));
                 assertEquals(View.GONE, a.findViewById(R.id.advice_focus_heading).getVisibility());
                 assertEquals(View.GONE, a.findViewById(R.id.advice_rating_card).getVisibility());
                 T62ScreenshotTest.capture(a, new File(out, "coach-none.png"));

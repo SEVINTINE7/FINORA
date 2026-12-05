@@ -23,6 +23,7 @@ public class AlertNotificationsTest {
         assertEquals(R.string.alert_budget_near, AlertNotifications.message("BUDGET_NEAR"));
         assertEquals(R.string.alert_budget_over, AlertNotifications.message("BUDGET_OVER"));
         assertEquals(R.string.alert_bill_due, AlertNotifications.message("BILL_DUE"));
+        assertEquals(R.string.alert_advice_ready, AlertNotifications.message("ADVICE_READY"));
         assertEquals(R.string.alert_goal_near, AlertNotifications.message("GOAL_DATE_NEAR"));
     }
 

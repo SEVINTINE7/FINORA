@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- T66.2/D70 one advice item: icon, heading, the advice text and its checked figures as small labels. -->
+<!-- T66.2/D70 one advice item: icon, heading, the advice text and its checked figures as small labels.
+     T80.9/D87: copy button and selectable text. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     style="@style/Widget.Finora.Card"
@@ -37,6 +38,17 @@
                 android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:tag="@string/finora_heading_tag" />
+            <!-- T80.9/D87: copies this section as plain text. -->
+            <ImageButton
+                android:id="@+id/advice_copy"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/advice_copy_section"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/finora_ic_copy"
+                app:tint="@color/finora_muted" />
         </LinearLayout>
 
         <TextView
@@ -46,7 +58,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:lineSpacingMultiplier="1.15"
-            android:textColor="@color/finora_ink" />
+            android:textColor="@color/finora_ink"
+            android:textIsSelectable="true" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/advice_figures"

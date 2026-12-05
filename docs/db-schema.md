@@ -46,7 +46,7 @@ erDiagram
 
 | Table | Migration | Purpose | Key constraints |
 |---|---|---|---|
-| `users` | V1 | Accounts for USER / ADMIN / STAFF; V23 adds `alert_budget`, `alert_bill`, `alert_goal` (default TRUE) | `email` unique; role, status, language enums |
+| `users` | V1 | Accounts for USER / ADMIN / STAFF; V23 adds `alert_budget`, `alert_bill`, `alert_goal` (default TRUE); V30 `advice_notice_month` (D87 Home pop-up, last month shown) | `email` unique; role, status, language enums |
 | `consents` | V1 | Over-18 + consent version, withdrawal time | FK user cascade |
 | `refresh_tokens` | V1 | SHA-256 hashes of refresh tokens (D07) | `token_hash` unique |
 | `accounts` | V2 | Bank / cash / card / wallet | unique (user, name) |
@@ -60,10 +60,10 @@ erDiagram
 | `insights` | V4 | Detected patterns with their facts (JSON) | index (user, month) |
 | `health_scores` | V4 | Monthly score 0–100 + parts (JSON) | unique (user, month); 0 ≤ total ≤ 100 |
 | `score_inputs` | V7 | D20 user declarations: nullable emergency reserve/date and no-applicable-debt/goals flags; UTC confirmation time | unique (user, month); user deletion cascades; nonnegative reserve/date pair in month |
-| `advice` | V4, V11, V24 | RULE / AI advice, mode BETA / V1 (D03), `verified` flag; V24 `focus_goal_id` (no FK) and stored `focus_key` = COALESCE(focus_goal_id, 0) (D58) | index (user, month); unique (user, month, focus_key, monthly_delivery) |
+| `advice` | V4, V11, V24, V29, V30 | RULE / AI advice, mode BETA / V1 (D03), `verified` flag; V24 `focus_goal_id` (no FK) and stored `focus_key` = COALESCE(focus_goal_id, 0) (D58); V29 `kind` MONTHLY/CHECKIN, `data_through`, `focus`; V30 `replaced_at` (refreshed, kept as an earlier version, D87) | index (user, month); unique (user, month, focus_key, kind, monthly_delivery) |
 | `advice_ratings` | V4 | 1–5 rating | unique (advice, user); 1 ≤ rating ≤ 5 |
 | `device_tokens` | V5 | FCM tokens (T34.1: max 10 per user) | `token` unique |
-| `alert_events` | V23 | T34 alert events: type, ref_id, period, sent_at; no amounts or text | unique (user_id, type, ref_id, period); cascade on user delete |
+| `alert_events` | V23, V30 | T34 alert events: type (V30 adds `ADVICE_READY`, period = YYYY-MM), ref_id, period, sent_at; no amounts or text | unique (user_id, type, ref_id, period); cascade on user delete |
 | `sms_formats` | V5 | Versioned bank SMS templates (D04) — no real SMS | unique (bank_code, version) |
 | `support_tickets` | V5, V28 | User help requests, optional staff assignee; V28 `closed_at` (6-month erase clock, T79) | staff FK set null |
 | `ticket_replies` | V5, V28 | Chat messages on tickets; V28 `author_role` USER/STAFF (T79) | author FK set null; cascade with ticket |
