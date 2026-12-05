@@ -67,9 +67,8 @@ public final class MainActivity extends ProtectedHomeActivity {
         View planActions = bindPlan();
         View insightActions = bindInsights();
 
-        // T34.5: alert channel + push token (no-op until Firebase is configured, D57)
-        lk.finora.app.notifications.AlertNotifications.createChannel(this);
-        lk.finora.app.notifications.PushRegistration.register(getApplicationContext());
+        // D88: alerts are checked on the phone (daily at 09:00 and now), no Firebase
+        lk.finora.app.notifications.LocalAlerts.start(this);
         bindAdviceNotice(state);
         int margin = getResources().getDimensionPixelSize(R.dimen.finora_screen_margin);
         title.setPadding(margin, margin, margin, 0);

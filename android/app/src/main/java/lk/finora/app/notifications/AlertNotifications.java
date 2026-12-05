@@ -18,8 +18,8 @@ import lk.finora.app.ui.auth.SessionNavigation;
 import lk.finora.app.ui.login.LoginActivity;
 
 /**
- * T34.5 alert notifications. The push from the server carries only the alert type; the text is a fixed
- * string per type, so the lock screen never shows amounts, names or merchants (T34.3).
+ * T34.5/D88 alert notifications, raised on the phone by {@link LocalAlertWorker}. The text is a fixed string per
+ * type, so the lock screen never shows amounts, names or merchants (T34.3).
  */
 public final class AlertNotifications {
     public static final String CHANNEL = "finora_alerts";
@@ -58,18 +58,19 @@ public final class AlertNotifications {
     }
 
     /** Shows one alert, only while a USER is signed in on this phone and notifications are allowed. */
-    static void show(Context context, String type) {
+    static boolean show(Context context, String type) {
         int message = message(type);
-        if (message == 0 || ProtectedRequests.currentUser() == null || !allowed(context)) return;
+        if (message == 0 || ProtectedRequests.currentUser() == null || !allowed(context)) return false;
         Context localized = inAppLanguage(context);
         createChannel(localized);
         Intent open = new Intent(context, LoginActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         String text = localized.getString(message);
         if ("ADVICE_READY".equals(type)) {
-            // T80.9/D87: the push carries only its type; the month is the one that has just ended.
+            // D88: the month is the one that has just ended; the text invites the user to check, not "ready".
             java.time.YearMonth ended = java.time.YearMonth.now(java.time.ZoneId.of("Asia/Colombo")).minusMonths(1);
-            text = localized.getString(message, ended.format(java.time.format.DateTimeFormatter.ofPattern("LLLL",
-                    localized.getResources().getConfiguration().getLocales().get(0))));
+            String name = ended.format(java.time.format.DateTimeFormatter.ofPattern("LLLL",
+                    localized.getResources().getConfiguration().getLocales().get(0)));
+            text = localized.getString(message, name, name);
             open.putExtra(SessionNavigation.OPEN_ADVICE, ended.toString());
         }
         PendingIntent tap = PendingIntent.getActivity(context, type.hashCode(), open,
@@ -83,6 +84,7 @@ public final class AlertNotifications {
                 .setAutoCancel(true)
                 .build();
         context.getSystemService(NotificationManager.class).notify(type.hashCode(), notification);
+        return true;
     }
 
     private static Context inAppLanguage(Context context) {

@@ -405,11 +405,11 @@
     <string name="advice_copy_all">සියල්ල පිටපත් කරන්න</string>
     <string name="advice_copied">උපදෙස් පිටපත් කළා</string>
     <string name="advice_copy_title">%1$s සඳහා FINORA උපදෙස්</string>
-    <string name="advice_ready_title">ඔබේ %1$s උපදෙස් සූදානම්</string>
-    <string name="advice_ready_text">%1$s ගත වූ ආකාරය සහ ඊළඟට උත්සාහ කළ හැකි එක් දෙයක් බලන්න.</string>
+    <string name="advice_ready_title">%1$s මාසය අවසන්</string>
+    <string name="advice_ready_text">ඔබේ %1$s උපදෙස් බලන්න: මාසය ගත වූ ආකාරය සහ ඊළඟට උත්සාහ කළ හැකි එක් දෙයක්.</string>
     <string name="advice_ready_view">උපදෙස් බලන්න</string>
     <string name="advice_ready_later">පසුව</string>
-    <string name="alert_advice_ready">ඔබේ %1$s උපදෙස් සූදානම්.</string>
+    <string name="alert_advice_ready">%1$s මාසය අවසන්. FINORA හි ඔබේ %1$s උපදෙස් බලන්න.</string>
     <string name="sms_report_problem">FINORA හට කියවිය නොහැකි වූ පණිවිඩයක් වාර්තා කරන්න</string>
     <string name="sms_report_preview">බැංකුව: %1$s\nආකෘති අනුවාදය: නොදනී\nදෝෂ කේතය: %2$s\n\nමෙම වාර්තාව සමඟ යවනු ලබන්නේ මෙම තොරතුරු පමණි. ඔබේ මුල් SMS පණිවිඩය සහ මූල්‍ය තොරතුරු මෙම වාර්තාවට ඇතුළත් නොවේ.</string>
     <string name="sms_report_send">වාර්තාව යවන්න</string>
@@ -499,7 +499,7 @@
     <string name="alert_channel_description">අයවැයක් සීමාවට ආසන්න වූ විට හෝ ඉක්මවූ විට, බිල්පතක් ළඟදීම ගෙවිය යුතු විට හෝ ඉලක්ක දිනයක් ළං වූ විට සිහිකැඳවීම්.</string>
     <string name="alert_budget_near">අයවැයක් සීමාවට ආසන්නයි.</string>
     <string name="alert_budget_over">අයවැයක් සීමාව ඉක්මවා ඇත.</string>
-    <string name="alert_bill_due">බිල්පතක් දින 2කින් ගෙවිය යුතුය.</string>
+    <string name="alert_bill_due">බිල්පතක් දින 2ක් ඇතුළත ගෙවිය යුතුය.</string>
     <string name="alert_goal_near">ඉතිරි කිරීමේ ඉලක්ක දිනයක් ළං වෙමින් පවතී.</string>
     <string name="settings_alerts">දැනුම්දීම්</string>
     <string name="settings_alerts_info">දැනුම්දීම්වල කිසිවිටෙක මුදල් ප්‍රමාණ නොපෙන්වයි. ඔබට අවශ්‍ය නැති ඒවා අක්‍රිය කරන්න.</string>

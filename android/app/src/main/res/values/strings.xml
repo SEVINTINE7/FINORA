@@ -406,11 +406,11 @@
     <string name="advice_copy_all">Copy all</string>
     <string name="advice_copied">Advice copied</string>
     <string name="advice_copy_title">FINORA advice for %1$s</string>
-    <string name="advice_ready_title">Your %1$s advice is ready</string>
-    <string name="advice_ready_text">See how %1$s went and one thing you could try next.</string>
+    <string name="advice_ready_title">%1$s has ended</string>
+    <string name="advice_ready_text">Check your %1$s advice: how the month went and one thing you could try next.</string>
     <string name="advice_ready_view">View advice</string>
     <string name="advice_ready_later">Later</string>
-    <string name="alert_advice_ready">Your %1$s advice is ready.</string>
+    <string name="alert_advice_ready">%1$s has ended. Check your %1$s advice in FINORA.</string>
     <string name="sms_report_problem">Report a message FINORA could not read</string>
     <string name="sms_report_preview">Bank: %1$s\nFormat version: unknown\nError code: %2$s\n\nOnly these details will be sent in this report. Your original SMS and financial details will not be included.</string>
     <string name="sms_report_send">Send report</string>
@@ -500,7 +500,7 @@
     <string name="alert_channel_description">Reminders when a budget is near or over its limit, a bill is due soon or a goal date is close.</string>
     <string name="alert_budget_near">A budget is close to its limit.</string>
     <string name="alert_budget_over">A budget is over its limit.</string>
-    <string name="alert_bill_due">A bill is due in 2 days.</string>
+    <string name="alert_bill_due">A bill is due within 2 days.</string>
     <string name="alert_goal_near">A savings goal date is coming up.</string>
     <string name="settings_alerts">Alerts</string>
     <string name="settings_alerts_info">Alerts never show amounts. Turn off the ones you do not want.</string>
