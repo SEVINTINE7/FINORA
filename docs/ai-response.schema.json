@@ -19,6 +19,10 @@
           "NEEDS_BEHAVIOUR",
           "SPENDING_PATTERN",
           "SALARY_PLAN",
+          "WIN",
+          "MONTH_OVERVIEW",
+          "KEEP_GOING",
+          "BUILD_RECORDING_HABIT",
           "REVIEW_SPENDING_DEFICIT",
           "REVIEW_HIGH_WANTS",
           "REVIEW_UNMARKED_LOAN_BILLS",
@@ -58,7 +62,9 @@
               "enum": [
                 "LKR",
                 "PERCENT",
-                "MONTHS"
+                "MONTHS",
+                "COUNT",
+                "DAYS"
               ]
             },
             "period": {

@@ -175,13 +175,16 @@ Reported 2026-12-06 by Sevindu on the live server: after adding a past goal savi
 
 Found so far (code reading + test): the app shows every item the server returns (focus card + "More tips"); `AdviceVerifier.verifyPlan` always returns every planned item (a failed section falls back to its rule text, it is not dropped); a goal contribution is not a transaction and does not change `INCOME`, `NEEDS` or the wants cuts. So "only WIN" means `CoachPlanner.plan` matched none of rules 2–10 for the refreshed month: some other fact changed (e.g. income or needs for that month, history months, or the focus goal sent with the refresh), or a rule depends on a fact in a way the tests do not cover. The seeded reproduction keeps every section.
 
-- [ ] T81.1 Collect from the server (read-only): both versions of that month (sections, focus, source, verified, `data_through`, created/replaced, focus goal) and the verification events after the refresh.
-- [ ] T81.2 Rebuild that month's facts locally from the account's numbers only (no names or merchants) and find which planner rules stopped matching, and why.
-- [ ] T81.3 Fix the cause. If "a win and nothing to fix" turns out to be correct for that data, decide whether a completed month should still show its needs/wants overview, and record it in `docs/decisions.md`.
-- [ ] T81.4 Regression test with the reported data shape; full `./mvnw verify`.
+- [x] T81.1 Collect from the server (read-only): both versions of that month (sections, focus, source, verified, `data_through`, created/replaced, focus goal) and the verification events after the refresh.
+- [x] T81.2 Rebuild that month's facts locally from the account's numbers only (no names or merchants) and find which planner rules stopped matching, and why.
+- [x] T81.3 Fix the cause. If "a win and nothing to fix" turns out to be correct for that data, decide whether a completed month should still show its needs/wants overview, and record it in `docs/decisions.md`. → correct for the data; Sevindu chose an overview section (D89).
+- [x] T81.4 Regression test with the reported data shape; full `./mvnw verify`: `CoachV2Test.aCompletedMonthWithNothingToCutStillShowsItsNeedsAndWantsOverview`; verify 606 tests, 0 failures, 2 skipped, coverage met.
 - [x] T81.5 Seeded refresh after a later goal saving keeps every section: `CoachDeliveryTest.aGoalSavingAddedLaterKeepsTheOtherSectionsOnRefresh` (CoachDeliveryTest 13/13).
 
 **Done when**
 - Refreshing a completed month after adding a goal saving keeps every section that still applies to the data; full API tests pass.
 
 **Handoff notes:**
+- 2026-12-06 cause (server data, read-only): replaced version id 6 was written by the D58 rules on 2026-11-30, before V29 (2026-12-05 16:48 UTC); the refresh (id 11) was the first T80 run for that goal. Under T80: 1 history month, wants cuts < LKR 500 (Shopping 2,890 / Other 1,283.33 at 10%), needs 29% of income, and the 200,000 saving put the goal on pace → only SALARY_PLAN + WIN. No storage, verifier or app defect.
+- D89: new section `MONTH_OVERVIEW` (`CoachPlanner`, `RuleAdviceEngine.v2`, `RuleAdviceEngine.SECTIONS`, `AiPrompt.SYSTEM`), completed months with income only, when no NEEDS_BEHAVIOUR/CUT_WANTS; never the focus. Android heading "Your month at a glance" (`advice_section_overview`, EN + SI), wallet icon. Docs: `ai-schema.md`, `ai-response.schema.json` (also added the missing T80 ids and COUNT/DAYS).
+- Updated `CoachV2Test.cutsThenSalaryPlanThenLoanBillsThenWinOrKeepGoing` (calm month now KEEP_GOING/WIN + overview). Android `testV1DebugUnitTest` 239/239, `assembleV1Debug` OK, lint 0 errors (4 old warnings). Existing stored advice is unchanged until refreshed. SI heading needs Sahan's review (T39); not yet checked on a device.

@@ -20,6 +20,8 @@ import lk.finora.api.advice.ai.FactSheetFactory;
 public final class CoachPlanner {
     private static final BigDecimal FLOOR = new BigDecimal("500");
     private static final int MAX_OTHER = 3;
+    /** D89: completed-month needs/wants overview tip. */
+    public static final String OVERVIEW = "MONTH_OVERVIEW";
 
     private CoachPlanner() {}
 
@@ -65,6 +67,9 @@ public final class CoachPlanner {
         if (cuts) order.add("CUT_WANTS");                                                            // 8
         if (roomToSave && goalOpen) order.add("SALARY_PLAN");                                        // 9
         if (value(f, FactKey.UNMARKED_LOAN_BILLS).signum() > 0) order.add("REVIEW_UNMARKED_LOAN_BILLS"); // 10
+        // D89: a completed month always keeps a needs/wants picture; never the focus, never a cut.
+        if (!checkIn && income.signum() > 0 && !order.contains("NEEDS_BEHAVIOUR") && !order.contains("CUT_WANTS"))
+            order.add(OVERVIEW);
         // Extra tip after the ranked rules: money spent mostly early in a completed month.
         if (value(f, FactKey.EARLY_SPEND_SHARE).compareTo(new BigDecimal("50")) >= 0) order.add("SPENDING_PATTERN");
 
@@ -76,13 +81,15 @@ public final class CoachPlanner {
         }
         AdviceItem win = RuleAdviceEngine.v2(winFacts(f, coached.goalReached()), "WIN", checkIn);
         List<AdviceItem> items = new ArrayList<>();
+        AdviceItem ranked = built.values().stream().filter(item -> !OVERVIEW.equals(item.actionId())).findFirst()
+                .orElse(null);
         AdviceItem focus;
-        if (!built.isEmpty()) {
-            focus = built.values().iterator().next();
+        if (ranked != null) {
+            focus = ranked;
             items.add(focus);
             if (win != null) items.add(win);
         } else {
-            // 11: nothing to fix: a verified win, or the fixed "keep going" item.
+            // 11: nothing to fix: a verified win, or the fixed "keep going" item (the overview stays a tip).
             focus = win != null ? win : RuleAdviceEngine.v2(f, "KEEP_GOING", checkIn);
             items.add(focus);
         }

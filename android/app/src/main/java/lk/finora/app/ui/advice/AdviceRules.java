@@ -30,6 +30,7 @@ public final class AdviceRules {
             case "NEEDS_BEHAVIOUR" -> R.drawable.finora_ic_cat_cart;
             case "SPENDING_PATTERN" -> R.drawable.finora_ic_sun;
             case "SALARY_PLAN" -> R.drawable.finora_ic_cat_salary;
+            case "MONTH_OVERVIEW" -> R.drawable.finora_ic_wallet;
             case "BUILD_EMERGENCY_BUFFER", "SAVE_WITHIN_AVAILABLE_HEADROOM" -> R.drawable.finora_ic_cat_savings;
             case "WIN", "KEEP_GOING" -> R.drawable.finora_ic_star;
             default -> R.drawable.finora_ic_info;

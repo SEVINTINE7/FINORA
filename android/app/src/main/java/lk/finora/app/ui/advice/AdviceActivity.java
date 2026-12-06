@@ -390,7 +390,8 @@ public final class AdviceActivity extends SecureActivity {
     static final Map<String, Integer> SECTIONS = Map.of(
             "GOAL_PLAN", R.string.advice_section_goal, "CUT_WANTS", R.string.advice_section_wants,
             "NEEDS_BEHAVIOUR", R.string.advice_section_needs, "SPENDING_PATTERN", R.string.advice_section_pattern,
-            "SALARY_PLAN", R.string.advice_section_salary, "WIN", R.string.advice_section_win);
+            "SALARY_PLAN", R.string.advice_section_salary, "WIN", R.string.advice_section_win,
+            "MONTH_OVERVIEW", R.string.advice_section_overview);
 
     private void renderGoalPicker() {
         boolean show = model.goals != null && !model.goals.isEmpty();

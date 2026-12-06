@@ -18,7 +18,7 @@ public final class RuleAdviceEngine {
 
     /** D58 goal-coaching sections, in display order. Their wording may be rewritten by the LLM; numbers may not. */
     public static final List<String> SECTIONS = List.of("GOAL_PLAN", "CUT_WANTS", "NEEDS_BEHAVIOUR",
-            "SPENDING_PATTERN", "SALARY_PLAN", "WIN");
+            "SPENDING_PATTERN", "SALARY_PLAN", "WIN", "MONTH_OVERVIEW");
 
     /** T80 fixed catalogue items (copied exactly by the LLM). */
     public static final Set<String> V2_CATALOGUE = Set.of("BUILD_RECORDING_HABIT", "BUILD_EMERGENCY_BUFFER",
@@ -230,6 +230,25 @@ public final class RuleAdviceEngine {
                     }
                     c.text("Paying these first keeps the essentials safe.");
                 }
+            }
+            case "MONTH_OVERVIEW" -> {
+                // D89: a picture of the completed month only; no cut, no saving ask.
+                if (checkIn || !positive(f, FactKey.INCOME) || !c.has(FactKey.NEEDS_SHARE, FactKey.WANTS_SHARE)) return null;
+                boolean needs = positive(f, FactKey.NEEDS);
+                boolean wants = positive(f, FactKey.WANTS);
+                if (!needs && !wants) return null;
+                if (needs && wants) {
+                    c.say("Needs took %s%% of your income " + when + " (LKR %s) and wants took %s%% (LKR %s).",
+                            FactKey.NEEDS_SHARE, FactKey.NEEDS, FactKey.WANTS_SHARE, FactKey.WANTS);
+                } else if (needs) {
+                    c.say("Needs took %s%% of your income " + when + " (LKR %s), with nothing recorded on wants.",
+                            FactKey.NEEDS_SHARE, FactKey.NEEDS);
+                } else {
+                    c.say("Wants took %s%% of your income " + when + " (LKR %s).", FactKey.WANTS_SHARE, FactKey.WANTS);
+                }
+                String label = f.slotLabels().get("TOP_NEED_1");
+                if (label != null) c.say(label + " was your largest need at LKR %s.", FactKey.TOP_NEED_1_SPEND);
+                c.text("This is just a picture of where your money went, to compare with next month.");
             }
             case "SPENDING_PATTERN" -> {
                 if (!c.has(FactKey.SPEND_EARLY, FactKey.EARLY_SPEND_SHARE)) return null;

@@ -370,6 +370,7 @@
     <string name="advice_unit_count">%1$s</string>
     <string name="advice_unit_days">දින %1$s</string>
     <string name="advice_section_win">හොඳින් සිදුවන දේ</string>
+    <string name="advice_section_overview">ඔබේ මාසය කෙටියෙන්</string>
     <string name="advice_focus_title">ඔබේ අවධානය</string>
     <string name="advice_more_tips">තවත් උපදෙස්</string>
     <string name="advice_fewer_tips">උපදෙස් සඟවන්න</string>

@@ -79,11 +79,13 @@ D58 facts, templates and prompt (`AiPrompt.SYSTEM_D58`) stay only for the old-ve
   income → `NEEDS_BEHAVIOUR`; consumption > income with cuts ≥ 500 → `CUT_WANTS`; emergency below its first step
   with headroom ≥ 500 → `BUILD_EMERGENCY_BUFFER`; goal behind → `GOAL_PLAN`; cuts ≥ 500 → `CUT_WANTS`; headroom ≥ 500
   and goal open → `SALARY_PLAN`; unmarked loan bills → `REVIEW_UNMARKED_LOAN_BILLS`; else `WIN`, or the fixed
-  `KEEP_GOING`. Items = focus, `WIN` (when a win exists), then at most three more matches (plus `SPENDING_PATTERN`
-  when ≥ 50% was spent in the first ten days). Flags, category ids and goal ids never reach the LLM; the payload adds
+  `KEEP_GOING`. Items = focus, `WIN` (when a win exists), then at most three more matches (plus `MONTH_OVERVIEW`,
+  then `SPENDING_PATTERN` when ≥ 50% was spent in the first ten days). D89: `MONTH_OVERVIEW` (needs and wants as %
+  and LKR of income, the largest need; no cut or saving ask) is added for a completed month with income when neither
+  `NEEDS_BEHAVIOUR` nor `CUT_WANTS` is in the plan; it is never the focus. Flags, category ids and goal ids never reach the LLM; the payload adds
   only `focus` (an action id).
 - **Verification.** `verifyPlan` checks each item: coaching sections (`GOAL_PLAN`, `CUT_WANTS`, `NEEDS_BEHAVIOUR`,
-  `SPENDING_PATTERN`, `SALARY_PLAN`, `WIN`) under the D58 number rules (COUNT and DAYS as whole numbers); fixed items
+  `SPENDING_PATTERN`, `SALARY_PLAN`, `WIN`, `MONTH_OVERVIEW`) under the D58 number rules (COUNT and DAYS as whole numbers); fixed items
   (`BUILD_*`, `REVIEW_*`, `KEEP_GOING`) as exact copies. A failed or missing section is replaced by its rule
   template and recorded in `advice_verification_events.section`; a failed focus or a structural error sends the
   whole reply to the rule templates. A soft tone check (blame words, more than five sentences, missing win) only

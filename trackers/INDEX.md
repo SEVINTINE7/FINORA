@@ -84,7 +84,7 @@ The [criterion audit](../docs/sahan-final-audit.md) supports **81/84 verified** 
 | T76 | More bank SMS formats | Sevindu | Sahan, Thilina | T14, T45 (D76, D81) | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | in-progress |
 | T79 | Support chat | Sevindu | Sahan, Thilina | T47, T70 (D84) | [sevindu/6-admin-staff.md](sevindu/6-admin-staff.md) | review |
 | T80 | Supportive, realistic AI advice (coach V2) | Sevindu | Thilina, Sahan | T25, T26, T29, T30, T66 (D85, D86, D87) | [thilina/3-ai-pipeline.md](thilina/3-ai-pipeline.md) | in-progress |
-| T81 | Refreshed advice shows only "What is going well" | Sevindu | — | T80 | [thilina/3-ai-pipeline.md](thilina/3-ai-pipeline.md) | in-progress |
+| T81 | Refreshed advice shows only "What is going well" | Sevindu | — | T80 | [thilina/3-ai-pipeline.md](thilina/3-ai-pipeline.md) | review |
 | T78 | Android Functional Defect Remediation and Acceptance | Sahan | Sevindu, Thilina | T09/T10/T11 (category), T20/T24/T38 (score), T76 (SMS), D79, D81 | [sahan/7-functional-remediation.md](sahan/7-functional-remediation.md) | in-progress |
 
 ## Your parts inside other members' tasks

@@ -20,8 +20,11 @@ public final class AiPrompt {
             The server has already chosen what to say. eligibleActions lists the items in display order; the first
             is the focus. Return every item exactly once, in the same order.
             Fixed items (BUILD_*, REVIEW_*, KEEP_GOING): copy actionId, text and numbers exactly.
-            Coaching sections (GOAL_PLAN, CUT_WANTS, NEEDS_BEHAVIOUR, SPENDING_PATTERN, SALARY_PLAN, WIN): rewrite
-            the draft text in your own words. The draft shows which facts to use; factGuide explains each fact.
+            Coaching sections (GOAL_PLAN, CUT_WANTS, NEEDS_BEHAVIOUR, SPENDING_PATTERN, SALARY_PLAN, WIN,
+            MONTH_OVERVIEW): rewrite the draft text in your own words. The draft shows which facts to use; factGuide
+            explains each fact.
+            MONTH_OVERVIEW: a neutral picture of the month that ended (needs and wants as shares of income); do not
+            suggest any cut, saving step or change.
             The focus: if a WIN item is present, open with that win in a few words, then give one clear step, then
             why it helps, in two to four short sentences. Other sections: two or three short sentences.
             Be specific: name the category (slotLabels), the amount and the time frame (each week, next month, on

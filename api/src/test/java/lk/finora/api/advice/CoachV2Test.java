@@ -360,12 +360,53 @@ class CoachV2Test {
         var calm = new Month();
         calm.wantBuckets = List.of(bucket("Shopping", "4000", null));
         calm.early = "10000"; calm.middle = "20000"; calm.late = "30000";
-        assertThat(ids(calm.plan())).containsExactly("KEEP_GOING");
+        // D89: nothing to fix still keeps the completed month's overview, as a tip and never the focus.
+        assertThat(ids(calm.plan())).containsExactly("KEEP_GOING", "MONTH_OVERVIEW");
         calm.history = new History(30, 20, List.of(d("40000"), d("40000")), List.of(d("0"), d("0")),
                 List.of(d("26000"), d("26000")), 2);
         plan = calm.plan();
-        assertThat(ids(plan)).containsExactly("WIN");
+        assertThat(ids(plan)).containsExactly("WIN", "MONTH_OVERVIEW");
+        assertThat(plan.focus().actionId()).isEqualTo("WIN");
         assertThat(plan.items().get(0).text()).contains("LKR 6,000 lower than usual", "2 months in a row");
+    }
+
+    /**
+     * T81/D89 regression, the reported 2026-11 shape: one history month, wants too small for a LKR 500 cut,
+     * needs below income, and a goal saving dated the month's last day added before the refresh.
+     */
+    @Test
+    void aCompletedMonthWithNothingToCutStillShowsItsNeedsAndWantsOverview() {
+        var month = new Month();
+        month.income = "83163.64"; month.needs = "23838.83"; month.wants = "4173.33";
+        month.wantBuckets = List.of(bucket("Shopping", "2890", null),
+                new Bucket("Other want", d("1283.33"), null, null, null, null));
+        month.needBuckets = List.of(new Bucket("Food", d("11372.62"), null, 3L, null, null));
+        month.history = new History(20, 12, List.of(d("20118.33")), List.of(d("10000")), List.of(d("7125")), 0);
+        month.early = "6505.01"; month.middle = "11100.34"; month.late = "10470.57";
+
+        // Before the goal saving: no pace, so the goal is behind and is the focus.
+        month.goal = new CoachingInputs.Goal(d("750000"), d("0"), d("0"), null);
+        assertThat(ids(month.plan())).containsExactly("GOAL_PLAN", "SALARY_PLAN", "MONTH_OVERVIEW");
+
+        // After the saving (the refresh): the goal is on pace; the overview is still there.
+        month.goal = new CoachingInputs.Goal(d("750000"), d("200000"), d("200000"), null);
+        var plan = month.plan();
+        assertThat(plan.facts().facts()).doesNotContainKeys(FactKey.WANTS_CUT_TOTAL, FactKey.TOP_WANT_1_CUT);
+        assertThat(ids(plan)).containsExactly("SALARY_PLAN", "WIN", "MONTH_OVERVIEW");
+        AdviceItem overview = plan.items().get(2);
+        assertThat(overview.text()).isEqualTo("Needs took 29% of your income in November (LKR 23,838.83) and wants "
+                + "took 5% (LKR 4,173.33). Food was your largest need at LKR 11,372.62. This is just a picture of "
+                + "where your money went, to compare with next month.");
+        assertThat(overview.numbers()).extracting(AdviceItem.NumberFact::factKey).containsExactly(FactKey.NEEDS_SHARE,
+                FactKey.NEEDS, FactKey.WANTS_SHARE, FactKey.WANTS, FactKey.TOP_NEED_1_SPEND);
+
+        // The overview is only for a completed month with income, and not next to the needs or wants sections.
+        month.checkIn = true; month.through = LocalDate.of(2026, 11, 20);
+        assertThat(ids(month.plan())).doesNotContain("MONTH_OVERVIEW");
+        var noIncome = new Month();
+        noIncome.income = "0";
+        assertThat(ids(noIncome.plan())).doesNotContain("MONTH_OVERVIEW");
+        assertThat(ids(new Month().plan())).contains("CUT_WANTS").doesNotContain("MONTH_OVERVIEW");
     }
 
     @Test
